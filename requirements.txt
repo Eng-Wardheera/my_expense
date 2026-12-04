@@ -1,42 +1,50 @@
-Flask
-Flask-Cors
-Flask-Login
-Flask-Mail
-Flask-WTF
-Flask-PyMongo
+# Core Flask
+Flask==3.1.1
+Werkzeug==3.1.3
+itsdangerous==2.2.0
+gunicorn==23.0.0
 
+# Flask Extensions
+Flask-Cors==5.0.0
+Flask-Login==0.6.3
+Flask-Mail==0.10.0
+Flask-WTF==1.2.2
+Flask-PyMongo==2.3.0
 Flask-SQLAlchemy==3.1.1
+
+# Database
 SQLAlchemy==2.0.36
 psycopg[binary]==3.2.3
+pymongo>=4.6.0,<5.0
+dnspython>=2.6.1,<3.0
 
-Werkzeug
-itsdangerous
-gunicorn
+# Authentication & Security
+bcrypt>=4.2.0,<5.0
+pyotp>=2.9.0,<3.0
+authlib>=1.3.2,<2.0
+itsdangerous==2.2.0
+email-validator>=2.2.0,<3.0
 
-pymongo>=4.0.0
-bcrypt
+# Notifications
+pywebpush>=2.0.0,<3.0
 
-pywebpush
+# Google AI
+google-genai>=1.0.0,<2.0
 
-google-genai
-requests
-python-dotenv
+# HTTP & Environment
+requests>=2.32.0,<3.0
+python-dotenv>=1.0.1,<2.0
 
-email-validator
-pytz
+# Utilities
+pytz>=2024.1
+pycountry>=24.6.1
+python-dateutil>=2.9.0,<3.0
+python-slugify>=8.0.4,<9.0
 
-pycountry
-pytz
-cloudinary
-xhtml2pdf
-dnspython
-apscheduler
-python-dateutil
-
-pyotp
-
-authlib
-
+# File Processing & PDF
 openpyxl==3.1.2
+xhtml2pdf>=0.2.16,<0.3
+cloudinary>=1.40.0,<2.0
 
-python-slugify
+# Scheduler
+APScheduler==3.10.4
