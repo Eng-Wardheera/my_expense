@@ -26,7 +26,8 @@ import copy
 from datetime import datetime, date
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
-
+import cloudinary
+import cloudinary.uploader
 
 import math
 import os
@@ -36,7 +37,6 @@ import secrets
 import traceback
 import uuid
 import pytz
-import cloudinary
 from flask import Blueprint, abort, current_app, flash, jsonify, make_response, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash

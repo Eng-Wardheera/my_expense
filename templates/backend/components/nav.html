@@ -136,8 +136,77 @@
                 
 
 
+                    <li class="nxl-item nxl-hasmenu">
+
+                        <a
+                            href="javascript:void(0);"
+                            class="nxl-link"
+                        >
+
+                            <span class="nxl-micon">
+                                <i data-feather="message-square"></i>
+                            </span>
+
+                            <span class="nxl-mtext">
+                                AI People History
+                            </span>
+
+                            <span class="nxl-arrow">
+                                <i data-feather="chevron-right"></i>
+                            </span>
+
+                        </a>
+
+                        <ul class="nxl-submenu">
+
+                            <li class="nxl-item">
+
+                                <a
+                                    class="nxl-link"
+                                    href="{{ url_for('main.ai_people_history') }}"
+                                >
+
+                                    <span>
+                                        <i data-feather="users"></i>
+                                    </span>
+
+                                    People Chats
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
               
-                
+                    <li class="nxl-item nxl-hasmenu">
+                        <a href="javascript:void(0);" class="nxl-link">
+                            <span class="nxl-micon">
+                                <i data-feather="message-circle"></i>
+                            </span>
+
+                            <span class="nxl-mtext">AI Chats</span>
+
+                            <span class="nxl-arrow">
+                                <i data-feather="chevron-right"></i>
+                            </span>
+                        </a>
+
+                        <ul class="nxl-submenu">
+                            <li class="nxl-item">
+                                <a class="nxl-link" href="{{ url_for('main.my_ai_conversations') }}">
+                                    <span class="nxl-micon">
+                                        <i data-feather="message-square"></i>
+                                    </span>
+                                    <span>AI Chats</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                                    
+
 
 
 
@@ -187,7 +256,30 @@
                         </ul>
                     </li>
 
-                  
+                    <li class="nxl-item nxl-hasmenu">
+                        <a href="javascript:void(0);" class="nxl-link">
+                            <span class="nxl-micon">
+                                <i data-feather="credit-card"></i>
+                            </span>
+                            <span class="nxl-mtext">Debts</span>
+                            <span class="nxl-arrow">
+                                <i data-feather="chevron-right"></i>
+                            </span>
+                        </a>
+
+                        <ul class="nxl-submenu">
+                            <li class="nxl-item">
+                                <a class="nxl-link" href="{{ url_for('main.all_debts') }}">
+                                    All Debts
+                                </a>
+                            </li>
+                            <li class="nxl-item">
+                                <a class="nxl-link" href="{{ url_for('main.add_debt') }}">
+                                    Add Debt
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
 
                     <li class="nxl-item nxl-hasmenu">
                         <a href="javascript:void(0);" class="nxl-link">
@@ -255,7 +347,35 @@
                     REPORTS
                     ============================================================ -->
 
+                    
+                    <li class="nxl-item nxl-hasmenu">
+                        <a href="javascript:void(0);" class="nxl-link">
+                            <span class="nxl-micon">
+                                <i data-feather="message-circle"></i>
+                            </span>
 
+                            <span class="nxl-mtext">AI Chats</span>
+
+                            <span class="nxl-arrow">
+                                <i data-feather="chevron-right"></i>
+                            </span>
+                        </a>
+
+                        <ul class="nxl-submenu">
+                            <li class="nxl-item">
+                                <a class="nxl-link" href="{{ url_for('main.my_ai_conversations') }}">
+                                    <span class="nxl-micon">
+                                        <i data-feather="message-square"></i>
+                                    </span>
+                                    <span>AI Chats</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+          
+                  
+
+                  
                     
                     {% elif current_user.role in 'customer' %}
                   

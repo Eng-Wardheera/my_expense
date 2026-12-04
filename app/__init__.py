@@ -130,6 +130,7 @@ def get_database_url():
 # CLOUDINARY
 # ============================================================
 
+
 def configure_cloudinary():
 
     cloud_name = os.getenv("CLOUDINARY_CLOUD_NAME")
@@ -145,11 +146,12 @@ def configure_cloudinary():
             secure=True,
         )
 
+        logging.info("Cloudinary configured successfully.")
+
     else:
         logging.warning(
             "Cloudinary credentials are incomplete."
         )
-
 
 # ============================================================
 # OAUTH
