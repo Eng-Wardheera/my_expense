@@ -128,23 +128,24 @@ def create_app():
     # PostgreSQL / Neon
     # --------------------------------------------------
 
-    database_url = (
-        os.getenv("DATABASE_URL")
-        or os.getenv("POSTGRES_URL")
-    )
+    database_url = os.getenv("DATABASE_URL")
 
-    if not database_url:
-        raise RuntimeError(
-            "DATABASE_URL environment variable is missing"
-        )
+    if database_url:
+        if database_url.startswith("postgres://"):
+            database_url = database_url.replace(
+                "postgres://",
+                "postgresql+psycopg://",
+                1
+            )
+        elif database_url.startswith("postgresql://"):
+            database_url = database_url.replace(
+                "postgresql://",
+                "postgresql+psycopg://",
+                1
+            )
 
-    # Normalize older PostgreSQL URL formats
-    if database_url.startswith("postgres://"):
-        database_url = database_url.replace(
-            "postgres://",
-            "postgresql://",
-            1
-        )
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+
 
     app.config.update(
         SQLALCHEMY_DATABASE_URI=database_url,
