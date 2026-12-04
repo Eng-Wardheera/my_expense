@@ -801,6 +801,207 @@ def is_valid_email_domain(email):
         return False
 
 
+@bp.route("/")
+def index():
+
+    # -----------------------------------------
+    # HOMEPAGE SLIDES
+    # -----------------------------------------
+
+    slides = [
+        {
+            "title": "Manage Your Expenses",
+            "description": (
+                "Track your income, expenses, savings "
+                "and budgets easily in one place."
+            ),
+            "image": "frontend/images/image.webp"
+        },
+        {
+            "title": "Control Your Money",
+            "description": (
+                "Monitor every transaction and stay "
+                "in control of your finances."
+            ),
+            "image": "frontend/images/image5.jpg"
+        },
+        {
+            "title": "Reach Your Saving Goals",
+            "description": (
+                "Create saving plans and watch your "
+                "balance grow over time."
+            ),
+            "image": "frontend/images/image3.jpg"
+        },
+        {
+            "title": "Smart Financial Reports",
+            "description": (
+                "Generate detailed reports and analyze "
+                "your financial performance instantly."
+            ),
+            "image": "frontend/images/image4.jpg"
+        }
+    ]
+
+    # -----------------------------------------
+    # HOMEPAGE FEATURES
+    # -----------------------------------------
+
+    features = [
+        {
+            "icon": "fa-wallet",
+            "title": "Accounts",
+            "text": "Manage multiple bank and cash accounts."
+        },
+        {
+            "icon": "fa-money-bill-wave",
+            "title": "Expenses",
+            "text": "Record every expense instantly."
+        },
+        {
+            "icon": "fa-piggy-bank",
+            "title": "Savings",
+            "text": "Track savings goals."
+        },
+        {
+            "icon": "fa-chart-line",
+            "title": "Reports",
+            "text": "Powerful financial reports."
+        }
+    ]
+
+    try:
+
+        # -----------------------------------------
+        # TOTAL USERS (EXCLUDING SUPER ADMIN)
+        # -----------------------------------------
+
+        total_users = (
+            db.session.query(func.count(User.id))
+            .filter(
+                User.role.in_(["admin", "user"]),
+                User.status.is_(True)
+            )
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # TOTAL ADMINS
+        # -----------------------------------------
+
+        total_admins = (
+            db.session.query(func.count(User.id))
+            .filter(
+                User.role == "admin",
+                User.status.is_(True)
+            )
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # TOTAL NORMAL MEMBERS
+        # -----------------------------------------
+
+        total_members = (
+            db.session.query(func.count(User.id))
+            .filter(
+                User.role == "user",
+                User.status.is_(True)
+            )
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # LATEST REGISTERED USERS
+        # Excludes superadmin
+        # -----------------------------------------
+
+        latest_users = (
+            User.query
+            .filter(
+                User.role.in_(["admin", "user"])
+            )
+            .order_by(
+                User.created_at.desc(),
+                User.id.desc()
+            )
+            .limit(8)
+            .all()
+        )
+
+        # -----------------------------------------
+        # TOTAL TRANSACTIONS
+        # -----------------------------------------
+
+        total_transactions = (
+            db.session.query(func.count(Transaction.id))
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # TOTAL ACCOUNTS
+        # -----------------------------------------
+
+        total_accounts = (
+            db.session.query(func.count(Account.id))
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # TOTAL SAVINGS
+        # -----------------------------------------
+
+        total_savings = (
+            db.session.query(func.count(Saving.id))
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # TOTAL SAVING TRANSACTIONS
+        # -----------------------------------------
+
+        total_saving_transactions = (
+            db.session.query(
+                func.count(SavingTransaction.id)
+            )
+            .scalar()
+        ) or 0
+
+        # -----------------------------------------
+        # RENDER HOMEPAGE
+        # -----------------------------------------
+
+        return render_template(
+            "frontend/home/index.html",
+
+            slides=slides,
+            features=features,
+
+            total_users=total_users,
+            total_admins=total_admins,
+            total_members=total_members,
+
+            latest_users=latest_users,
+
+            total_transactions=total_transactions,
+            total_accounts=total_accounts,
+            total_savings=total_savings,
+            total_saving_transactions=total_saving_transactions,
+
+            login_url="https://my-expense-new.vercel.app/login",
+            app_url="https://appsgeyser.io/19942993/Maareeye Expense"
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "HOMEPAGE POSTGRESQL DATABASE ERROR"
+        )
+
+        raise
+
 # ============================================================
 # REGISTER
 # ============================================================
