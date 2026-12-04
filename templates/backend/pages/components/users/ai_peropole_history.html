@@ -1,0 +1,6334 @@
+{% extends 'backend/home/base.html' %}
+{% block title %}AI People History{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ============================================================
+   ROOT
+============================================================ */
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --bg:#f8fafc;
+    --white:#ffffff;
+    --border:#e5e7eb;
+    --text:#0f172a;
+    --muted:#64748b;
+    --success:#22c55e;
+    --danger:#ef4444;
+}
+
+
+/* ============================================================
+   BODY
+============================================================ */
+
+body{
+    background:var(--bg);
+}
+
+
+/* ============================================================
+   WRAPPER
+============================================================ */
+
+.ai-wrapper{
+    display:flex;
+
+    height:calc(100vh - 150px);
+    min-height:650px;
+
+    background:#fff;
+
+    border:1px solid var(--border);
+    border-radius:18px;
+
+    overflow:hidden;
+
+    box-shadow:
+        0 12px 30px rgba(15,23,42,.08);
+}
+
+
+/* ============================================================
+   LEFT SIDEBAR
+============================================================ */
+
+.ai-sidebar{
+    width:290px;
+    min-width:290px;
+
+    display:flex;
+    flex-direction:column;
+
+    border-right:1px solid var(--border);
+
+    background:#fff;
+}
+
+.ai-sidebar-header{
+    padding:18px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.ai-sidebar-header h5{
+    margin:0;
+
+    font-weight:700;
+
+    color:var(--text);
+}
+
+.ai-sidebar-header small{
+    color:var(--muted);
+}
+
+
+/* ============================================================
+   SEARCH
+============================================================ */
+
+.ai-search-box{
+    position:relative;
+}
+
+.ai-search-box input{
+    width:100%;
+    height:42px;
+
+    border-radius:12px;
+
+    border:1px solid var(--border);
+
+    background:#f1f5f9;
+
+    padding:0 40px;
+
+    outline:none;
+
+    transition:.25s;
+}
+
+.ai-search-box input:focus{
+    background:#fff;
+
+    border-color:var(--primary);
+
+    box-shadow:
+        0 0 0 4px rgba(37,99,235,.08);
+}
+
+.search-icon{
+    position:absolute;
+
+    left:12px;
+    top:12px;
+
+    width:18px;
+
+    color:#94a3b8;
+}
+
+#clearSearch{
+    position:absolute;
+
+    right:10px;
+    top:7px;
+
+    border:none;
+
+    background:transparent;
+
+    font-size:20px;
+
+    color:#94a3b8;
+
+    display:none;
+
+    cursor:pointer;
+}
+
+#clearSearch:hover{
+    color:#475569;
+}
+
+
+/* ============================================================
+   USER LIST
+============================================================ */
+
+.ai-user-list{
+    flex:1;
+
+    overflow:auto;
+
+    padding:4px 0;
+}
+
+.ai-user-item{
+    position:relative;
+
+    display:flex;
+    align-items:center;
+
+    gap:10px;
+
+    padding:9px 12px;
+
+    cursor:pointer;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease;
+
+    border-bottom:1px solid #f1f5f9;
+}
+
+.ai-user-item:hover{
+    background:#f8fbff;
+}
+
+.ai-user-item.active{
+    background:#eff6ff;
+
+    border-left:3px solid var(--primary);
+
+    padding-left:9px;
+}
+
+
+/* ============================================================
+   AVATAR
+============================================================ */
+
+.ai-user-item .avatar{
+    position:relative;
+
+    width:42px;
+    height:42px;
+
+    min-width:42px;
+
+    border-radius:50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--primary-dark)
+        );
+
+    color:#fff;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-weight:700;
+    font-size:13px;
+
+    overflow:hidden;
+}
+
+.ai-user-item .avatar img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+}
+
+.ai-user-item .avatar::after{
+    content:"";
+
+    position:absolute;
+
+    width:9px;
+    height:9px;
+
+    right:1px;
+    bottom:1px;
+
+    background:var(--success);
+
+    border:2px solid #fff;
+
+    border-radius:50%;
+}
+
+
+/* ============================================================
+   USER INFO
+============================================================ */
+
+.user-info{
+    flex:1;
+
+    min-width:0;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+
+    overflow:hidden;
+}
+
+.user-info h6{
+    margin:0;
+
+    font-size:13px;
+    line-height:17px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+.user-info p{
+    margin:1px 0 0;
+
+    font-size:10.5px;
+    line-height:15px;
+
+    color:var(--muted);
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+
+/* ============================================================
+   USER META
+============================================================ */
+
+.user-meta{
+    min-width:45px;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:flex-end;
+    justify-content:center;
+
+    gap:3px;
+}
+
+.user-time{
+    font-size:9px;
+    line-height:12px;
+
+    color:#94a3b8;
+
+    white-space:nowrap;
+}
+
+.unread{
+    min-width:20px;
+    height:20px;
+
+    padding:0 5px;
+
+    border-radius:10px;
+
+    background:var(--primary);
+
+    color:#fff;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:9px;
+
+    line-height:1;
+
+    font-weight:700;
+}
+
+
+/* ============================================================
+   PAGINATION
+============================================================ */
+
+.ai-pagination-wrap{
+    flex-shrink:0;
+
+    padding:10px 12px;
+
+    border-top:1px solid var(--border);
+
+    background:#fff;
+}
+
+.ai-pagination-info{
+    text-align:center;
+
+    color:#64748b;
+
+    font-size:10px;
+
+    margin-bottom:8px;
+}
+
+.ai-pagination{
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    flex-wrap:wrap;
+
+    gap:4px;
+}
+
+.ai-page-btn{
+    min-width:29px;
+    height:29px;
+
+    padding:0 8px;
+
+    border:1px solid var(--border);
+
+    border-radius:7px;
+
+    background:#fff;
+
+    color:#475569;
+
+    font-size:10px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    transition:
+        background .18s ease,
+        color .18s ease,
+        border-color .18s ease,
+        transform .15s ease;
+}
+
+.ai-page-btn:hover:not(:disabled){
+    background:#eff6ff;
+
+    border-color:#bfdbfe;
+
+    color:var(--primary);
+
+    transform:translateY(-1px);
+}
+
+.ai-page-btn.active{
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:#fff;
+}
+
+.ai-page-btn:disabled{
+    opacity:.45;
+
+    cursor:not-allowed;
+}
+
+.ai-page-dots{
+    min-width:22px;
+
+    text-align:center;
+
+    color:#94a3b8;
+
+    font-size:11px;
+}
+
+
+/* ============================================================
+   EMPTY USER LIST
+============================================================ */
+
+.user-list-empty{
+    height:100%;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+
+    padding:30px;
+
+    color:#94a3b8;
+}
+
+.user-list-empty i{
+    width:42px;
+    height:42px;
+
+    margin-bottom:10px;
+
+    color:#cbd5e1;
+}
+
+.user-list-empty h6{
+    margin:0 0 4px;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    color:#64748b;
+}
+
+.user-list-empty p{
+    margin:0;
+
+    font-size:11px;
+}
+
+
+/* ============================================================
+   LOADING
+============================================================ */
+
+.ai-loading{
+    height:100%;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:center;
+    justify-content:center;
+
+    color:#64748b;
+}
+
+.ai-loading p{
+    font-size:12px;
+
+    margin-bottom:0;
+}
+
+
+/* ============================================================
+   CENTER CHAT
+============================================================ */
+
+.ai-chat-panel{
+    flex:1;
+
+    min-width:0;
+
+    display:flex;
+
+    flex-direction:column;
+
+    background:#f8fafc;
+}
+
+
+/* ============================================================
+   CHAT HEADER
+============================================================ */
+
+.ai-chat-header{
+    height:72px;
+
+    min-height:72px;
+
+    padding:14px 18px;
+
+    background:#fff;
+
+    border-bottom:1px solid var(--border);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+}
+
+.ai-chat-user{
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    min-width:0;
+}
+
+.ai-chat-user .avatar{
+    width:42px;
+    height:42px;
+
+    min-width:42px;
+
+    border-radius:50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--primary-dark)
+        );
+
+    color:#fff;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:13px;
+    font-weight:700;
+
+    overflow:hidden;
+}
+
+.ai-chat-user .avatar img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+}
+
+.ai-chat-user h6{
+    margin:0;
+
+    font-weight:700;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+.ai-chat-user span{
+    font-size:12px;
+
+    color:var(--success);
+}
+
+.ai-chat-actions{
+    display:flex;
+
+    gap:8px;
+
+    flex-shrink:0;
+}
+
+.ai-chat-actions button{
+    width:38px;
+    height:38px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#f1f5f9;
+
+    color:#64748b;
+
+    transition:.2s;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.ai-chat-actions button:hover{
+    background:var(--primary);
+
+    color:#fff;
+}
+
+
+/* ============================================================
+   CHAT BODY
+============================================================ */
+
+.ai-chat-body{
+    flex:1;
+
+    overflow:auto;
+
+    padding:22px;
+
+    background:#f8fafc;
+}
+
+
+/* ============================================================
+   DATE
+============================================================ */
+
+.chat-date{
+    text-align:center;
+
+    margin:18px 0;
+}
+
+.chat-date span{
+    background:#e2e8f0;
+
+    color:#64748b;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    font-size:11px;
+}
+
+
+/* ============================================================
+   MESSAGES
+============================================================ */
+
+.msg-row{
+    display:flex;
+
+    margin-bottom:14px;
+}
+
+.msg-row.user{
+    justify-content:flex-end;
+}
+
+.msg-row.ai{
+    justify-content:flex-start;
+}
+
+.msg{
+    max-width:72%;
+
+    position:relative;
+}
+
+.bubble{
+    padding:12px 14px;
+
+    border-radius:16px;
+
+    line-height:1.6;
+
+    font-size:13px;
+
+    /*
+       IMPORTANT:
+       Preserve real line breaks,
+       but don't preserve unwanted
+       template indentation.
+    */
+    white-space:normal;
+
+    word-break:break-word;
+
+    overflow-wrap:anywhere;
+}
+
+/* Actual message text: preserve intentional line breaks only. */
+.message-text{
+    white-space:pre-wrap;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    margin:0;
+}
+
+.msg-row.user .bubble .message-text{
+    white-space:pre-wrap;
+}
+
+.msg-row.user .bubble{
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--primary-dark)
+        );
+
+    color:#fff;
+
+    border-bottom-right-radius:4px;
+}
+
+.msg-row.ai .bubble{
+    background:#fff;
+
+    border:1px solid var(--border);
+
+    color:#334155;
+
+    border-bottom-left-radius:4px;
+}
+
+.time{
+    font-size:10px;
+
+    color:#94a3b8;
+
+    margin-top:4px;
+}
+
+.msg-row.user .time{
+    text-align:right;
+}
+
+
+/* ============================================================
+   AI MESSAGE ACTIONS
+============================================================ */
+
+.ai-message-actions{
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    width:max-content;
+
+    max-width:100%;
+
+    margin-top:7px;
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transform:translateY(-5px);
+
+    pointer-events:none;
+
+    transition:
+        opacity .20s ease,
+        visibility .20s ease,
+        transform .20s ease;
+}
+
+
+/* ============================================================
+   DESKTOP HOVER
+============================================================ */
+
+.msg-row.ai:hover .ai-message-actions{
+    opacity:1;
+
+    visibility:visible;
+
+    transform:translateY(0);
+
+    pointer-events:auto;
+}
+
+
+/* ============================================================
+   MOBILE / TOUCH ACTIVE
+============================================================ */
+
+.msg-row.ai.show-actions .ai-message-actions{
+    opacity:1;
+
+    visibility:visible;
+
+    transform:translateY(0);
+
+    pointer-events:auto;
+}
+
+
+/* ============================================================
+   AI ACTION BUTTONS
+============================================================ */
+
+.ai-message-actions button{
+    border:none;
+
+    border-radius:7px;
+
+    padding:5px 9px;
+
+    font-size:10px;
+
+    line-height:1.3;
+
+    cursor:pointer;
+
+    transition:
+        background .18s ease,
+        color .18s ease,
+        border-color .18s ease,
+        transform .15s ease;
+}
+
+
+/* ============================================================
+   EDIT
+============================================================ */
+
+.ai-edit-btn{
+    background:#eff6ff;
+
+    color:#2563eb;
+
+    border:1px solid #bfdbfe !important;
+}
+
+.ai-edit-btn:hover{
+    background:#2563eb;
+
+    color:#fff;
+
+    transform:translateY(-1px);
+}
+
+
+/* ============================================================
+   DELETE
+============================================================ */
+
+.ai-delete-btn{
+    background:#fef2f2;
+
+    color:#dc2626;
+
+    border:1px solid #fecaca !important;
+}
+
+.ai-delete-btn:hover{
+    background:#dc2626;
+
+    color:#fff;
+
+    transform:translateY(-1px);
+}
+
+
+
+.ai-message-actions button{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+
+.ai-message-actions button svg{
+    width:12px;
+    height:12px;
+    stroke-width:2;
+}
+
+/* ============================================================
+   CHAT FOOTER
+============================================================ */
+
+.ai-chat-footer{
+    padding:12px 18px;
+
+    border-top:1px solid var(--border);
+
+    background:#fff;
+}
+
+.typing-status{
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    color:#64748b;
+
+    font-size:12px;
+}
+
+
+/* ============================================================
+   RIGHT PROFILE
+============================================================ */
+
+.ai-profile-panel{
+    width:280px;
+
+    min-width:280px;
+
+    border-left:1px solid var(--border);
+
+    background:#fff;
+
+    overflow:auto;
+}
+
+.profile-top{
+    text-align:center;
+
+    padding:28px 18px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.profile-avatar{
+    width:78px;
+    height:78px;
+
+    margin:auto;
+
+    border-radius:50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--primary-dark)
+        );
+
+    color:#fff;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    font-size:26px;
+
+    font-weight:700;
+
+    overflow:hidden;
+}
+
+.profile-avatar img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+}
+
+.profile-top h5{
+    margin:14px 0 4px;
+
+    font-weight:700;
+}
+
+.profile-top p{
+    margin:0;
+
+    color:#64748b;
+
+    font-size:12px;
+
+    word-break:break-word;
+}
+
+.role-badge{
+    display:inline-block;
+
+    margin-top:10px;
+
+    background:#dbeafe;
+
+    color:var(--primary);
+
+    padding:5px 12px;
+
+    border-radius:30px;
+
+    font-size:11px;
+
+    font-weight:600;
+}
+
+.profile-section{
+    padding:18px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.profile-section h6{
+    margin-bottom:14px;
+
+    font-weight:700;
+
+    color:#334155;
+}
+
+.stat-grid{
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:12px;
+}
+
+.stat-card{
+    background:#eff6ff;
+
+    border-radius:12px;
+
+    padding:14px;
+
+    text-align:center;
+
+    min-width:0;
+}
+
+.stat-card h3{
+    margin:0;
+
+    color:var(--primary);
+
+    font-weight:700;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+.stat-card span{
+    font-size:11px;
+
+    color:#64748b;
+}
+
+.info-row{
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    gap:10px;
+
+    margin-bottom:12px;
+
+    font-size:12px;
+}
+
+.info-row:last-child{
+    margin-bottom:0;
+}
+
+.info-row span{
+    color:#64748b;
+
+    flex-shrink:0;
+}
+
+.info-row strong{
+    color:#111827;
+
+    max-width:130px;
+
+    text-align:right;
+
+    word-break:break-word;
+}
+
+
+/* ============================================================
+   EMPTY CHAT
+============================================================ */
+
+.ai-empty{
+    height:100%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    color:#94a3b8;
+
+    text-align:center;
+
+    padding:30px;
+}
+
+.empty-icon{
+    width:60px;
+
+    height:60px;
+
+    color:var(--primary);
+
+    margin-bottom:16px;
+}
+
+.ai-empty h5{
+    color:#475569;
+
+    font-weight:700;
+}
+
+.ai-empty p{
+    margin:0;
+
+    font-size:12px;
+}
+
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+
+.ai-user-list::-webkit-scrollbar,
+.ai-chat-body::-webkit-scrollbar,
+.ai-profile-panel::-webkit-scrollbar{
+    width:6px;
+}
+
+.ai-user-list::-webkit-scrollbar-thumb,
+.ai-chat-body::-webkit-scrollbar-thumb,
+.ai-profile-panel::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+
+    border-radius:20px;
+}
+
+
+/* ============================================================
+   LARGE TABLET
+============================================================ */
+
+@media (max-width:1300px){
+
+    .ai-sidebar{
+        width:250px;
+
+        min-width:250px;
+    }
+
+    .ai-profile-panel{
+        width:250px;
+
+        min-width:250px;
+    }
+
+    .ai-chat-body{
+        padding:18px;
+    }
+
+    .msg{
+        max-width:78%;
+    }
+
+}
+
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width:1050px){
+
+    .ai-wrapper{
+        height:calc(100vh - 135px);
+
+        min-height:600px;
+    }
+
+    .ai-sidebar{
+        width:220px;
+
+        min-width:220px;
+    }
+
+    .ai-profile-panel{
+        width:230px;
+
+        min-width:230px;
+    }
+
+    .ai-sidebar-header{
+        padding:14px;
+    }
+
+    .profile-top{
+        padding:22px 14px;
+    }
+
+    .profile-section{
+        padding:14px;
+    }
+
+    .msg{
+        max-width:82%;
+    }
+
+}
+
+
+/* ============================================================
+   SMALL TABLET / LARGE MOBILE
+============================================================ */
+
+@media (max-width:850px){
+
+    .ai-wrapper{
+        flex-direction:column;
+
+        height:auto;
+
+        min-height:0;
+
+        overflow:visible;
+    }
+
+
+    /* ========================================================
+       LEFT
+    ======================================================== */
+
+    .ai-sidebar{
+        width:100%;
+
+        min-width:100%;
+
+        height:270px;
+
+        min-height:270px;
+
+        border-right:none;
+
+        border-bottom:1px solid var(--border);
+    }
+
+    .ai-user-list{
+        min-height:0;
+    }
+
+
+    /* ========================================================
+       CENTER
+    ======================================================== */
+
+    .ai-chat-panel{
+        width:100%;
+
+        min-width:100%;
+
+        height:620px;
+
+        min-height:620px;
+    }
+
+
+    /* ========================================================
+       RIGHT
+    ======================================================== */
+
+    .ai-profile-panel{
+        width:100%;
+
+        min-width:100%;
+
+        height:auto;
+
+        max-height:none;
+
+        border-left:none;
+
+        border-top:1px solid var(--border);
+
+        overflow:visible;
+    }
+
+    .profile-top{
+        padding:22px 18px;
+    }
+
+    .msg{
+        max-width:86%;
+    }
+
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width:576px){
+
+    .ai-wrapper{
+        border-radius:12px;
+    }
+
+
+    .ai-sidebar{
+        height:250px;
+
+        min-height:250px;
+    }
+
+    .ai-sidebar-header{
+        padding:12px;
+    }
+
+    .ai-sidebar-header h5{
+        font-size:15px;
+    }
+
+    .ai-sidebar-header small{
+        font-size:11px;
+    }
+
+
+    .ai-user-item{
+        padding:8px 10px;
+    }
+
+    .ai-user-item .avatar{
+        width:38px;
+        height:38px;
+
+        min-width:38px;
+    }
+
+    .user-info h6{
+        font-size:12px;
+    }
+
+    .user-info p{
+        font-size:10px;
+    }
+
+
+    .ai-pagination-wrap{
+        padding:8px 8px;
+    }
+
+    .ai-pagination-info{
+        font-size:9px;
+
+        margin-bottom:6px;
+    }
+
+    .ai-page-btn{
+        min-width:27px;
+
+        height:27px;
+
+        padding:0 6px;
+
+        font-size:9px;
+    }
+
+
+    .ai-chat-panel{
+        height:560px;
+
+        min-height:560px;
+    }
+
+    .ai-chat-header{
+        height:64px;
+
+        min-height:64px;
+
+        padding:10px 12px;
+    }
+
+    .ai-chat-user{
+        gap:8px;
+
+        min-width:0;
+
+        max-width:50%;
+    }
+
+    .ai-chat-user .avatar{
+        width:36px;
+        height:36px;
+
+        min-width:36px;
+    }
+
+    .ai-chat-user h6{
+        font-size:13px;
+    }
+
+    .ai-chat-user span{
+        font-size:10px;
+    }
+
+    .ai-chat-actions{
+        gap:4px;
+    }
+
+    .ai-chat-actions button{
+        width:32px;
+        height:32px;
+    }
+
+    .ai-chat-actions button:nth-child(2),
+    .ai-chat-actions button:nth-child(3){
+        display:none;
+    }
+
+    .ai-chat-body{
+        padding:12px;
+    }
+
+
+    .msg{
+        max-width:92%;
+    }
+
+    .bubble{
+        padding:10px 12px;
+
+        font-size:12px;
+
+        line-height:1.55;
+    }
+
+
+    /* ========================================================
+       MOBILE ACTIONS
+    ======================================================== */
+
+    .ai-message-actions{
+        margin-top:6px;
+
+        gap:5px;
+    }
+
+    .ai-message-actions button{
+        padding:5px 10px;
+
+        font-size:10px;
+    }
+
+
+    .ai-chat-footer{
+        padding:10px 12px;
+    }
+
+
+    .profile-top{
+        padding:20px 14px;
+    }
+
+    .profile-avatar{
+        width:68px;
+        height:68px;
+
+        font-size:22px;
+    }
+
+    .profile-top h5{
+        font-size:16px;
+    }
+
+    .profile-top p{
+        font-size:11px;
+    }
+
+    .profile-section{
+        padding:14px;
+    }
+
+    .stat-grid{
+        gap:8px;
+    }
+
+    .stat-card{
+        padding:12px 8px;
+    }
+
+    .stat-card h3{
+        font-size:20px;
+    }
+
+    .info-row{
+        font-size:11px;
+    }
+
+    .info-row strong{
+        max-width:180px;
+    }
+
+}
+
+
+/* ============================================================
+   VERY SMALL MOBILE
+============================================================ */
+
+@media (max-width:400px){
+
+    .ai-sidebar{
+        height:235px;
+
+        min-height:235px;
+    }
+
+    .ai-chat-panel{
+        height:520px;
+
+        min-height:520px;
+    }
+
+    .ai-chat-actions button{
+        width:30px;
+        height:30px;
+    }
+
+    .msg{
+        max-width:95%;
+    }
+
+    .bubble{
+        font-size:11.5px;
+    }
+
+    .ai-page-btn{
+        min-width:25px;
+
+        height:25px;
+
+        padding:0 5px;
+
+        font-size:8.5px;
+    }
+
+}
+
+
+/* ============================================================
+   PAGE HEADER RESPONSIVE
+============================================================ */
+
+@media (max-width:576px){
+
+    .page-header{
+        flex-direction:column;
+
+        align-items:flex-start !important;
+
+        gap:12px;
+    }
+
+    .page-header-right{
+        width:100%;
+    }
+
+    .page-header-right .btn{
+        width:100%;
+    }
+
+}
+
+
+
+/* ============================================================
+   FINAL CHAT SPACING FIX
+   Prevent template indentation from becoming visible text.
+============================================================ */
+.chat-date{
+    margin:16px 0 18px !important;
+}
+.chat-date span{
+    display:inline-block;
+    line-height:1.2;
+    padding:7px 15px !important;
+}
+.ai-message-row{
+    margin-bottom:10px !important;
+}
+.ai-message-row.user .msg,
+.ai-message-row.assistant .msg{
+    min-width:0;
+}
+.ai-message-row.user .bubble,
+.ai-message-row.assistant .bubble{
+    white-space:normal !important;
+}
+.ai-message-time{
+    margin-top:4px !important;
+    padding:0 5px;
+}
+
+/* ============================================================
+   MESSAGE MARKDOWN / SPACING
+============================================================ */
+
+.ai-message-content{
+    line-height:1.65;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    white-space:normal;
+    font-size:13px;
+}
+
+.ai-message.assistant .ai-message-content{
+    line-height:1.65;
+    font-size:13px;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    white-space:normal;
+}
+
+.ai-message.assistant .ai-message-content > :first-child{
+    margin-top:0;
+}
+
+.ai-message.assistant .ai-message-content > :last-child{
+    margin-bottom:0;
+}
+
+.ai-message.assistant .ai-message-content p{
+    margin:0 0 10px;
+    line-height:1.65;
+}
+
+.ai-message.assistant .ai-message-content h1,
+.ai-message.assistant .ai-message-content h2,
+.ai-message.assistant .ai-message-content h3,
+.ai-message.assistant .ai-message-content h4,
+.ai-message.assistant .ai-message-content h5,
+.ai-message.assistant .ai-message-content h6{
+    color:inherit;
+    font-weight:700;
+    line-height:1.3;
+    margin:14px 0 7px;
+}
+
+.ai-message.assistant .ai-message-content h1{font-size:20px;}
+.ai-message.assistant .ai-message-content h2{font-size:18px;}
+.ai-message.assistant .ai-message-content h3{font-size:16px;}
+.ai-message.assistant .ai-message-content h4{font-size:14px;}
+.ai-message.assistant .ai-message-content h5{font-size:13px;}
+.ai-message.assistant .ai-message-content h6{font-size:12px;}
+
+.ai-message.assistant .ai-message-content ul,
+.ai-message.assistant .ai-message-content ol{
+    margin:6px 0 12px;
+    padding-left:24px;
+}
+
+.ai-message.assistant .ai-message-content li{
+    margin:0 0 8px;
+    padding:0;
+    line-height:1.55;
+}
+
+.ai-message.assistant .ai-message-content li > p{
+    margin:0;
+    padding:0;
+}
+
+.ai-message.assistant .ai-message-content h1 + ul,
+.ai-message.assistant .ai-message-content h1 + ol,
+.ai-message.assistant .ai-message-content h2 + ul,
+.ai-message.assistant .ai-message-content h2 + ol,
+.ai-message.assistant .ai-message-content h3 + ul,
+.ai-message.assistant .ai-message-content h3 + ol{
+    margin-top:3px;
+}
+
+.ai-message.assistant .ai-message-content blockquote{
+    margin:10px 0;
+    padding:8px 12px;
+    border-left:3px solid var(--primary);
+    background:#f8fafc;
+    color:#475569;
+    border-radius:0 8px 8px 0;
+}
+
+.ai-message.assistant .ai-message-content pre{
+    margin:10px 0;
+    padding:12px;
+    border-radius:10px;
+    background:#0f172a;
+    color:#e2e8f0;
+    overflow:auto;
+    font-size:11.5px;
+    line-height:1.55;
+}
+
+.ai-message.assistant .ai-message-content code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+    font-size:.92em;
+}
+
+.ai-message.assistant .ai-message-content :not(pre) > code{
+    background:#eef2ff;
+    color:#3730a3;
+    padding:2px 5px;
+    border-radius:5px;
+}
+
+.ai-message.assistant .ai-message-content table{
+    width:100%;
+    border-collapse:collapse;
+    margin:10px 0;
+    font-size:12px;
+}
+
+.ai-message.assistant .ai-message-content th,
+.ai-message.assistant .ai-message-content td{
+    border:1px solid var(--border);
+    padding:7px 8px;
+    vertical-align:top;
+}
+
+.ai-message.assistant .ai-message-content th{
+    background:#f1f5f9;
+    font-weight:700;
+}
+
+.ai-message.assistant .ai-message-content a{
+    color:var(--primary);
+    text-decoration:underline;
+}
+
+.ai-message.assistant .ai-message-content hr{
+    border:0;
+    border-top:1px solid var(--border);
+    margin:12px 0;
+}
+
+.ai-message.assistant .ai-message-content img{
+    max-width:100%;
+    height:auto;
+    border-radius:8px;
+}
+
+/* ============================================================
+   WHATSAPP-STYLE DATE SEPARATOR
+============================================================ */
+
+.chat-date{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:18px 0 14px;
+    position:relative;
+    z-index:2;
+}
+
+.chat-date span{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:5px 12px;
+    border:1px solid rgba(148,163,184,.22);
+    border-radius:14px;
+    background:#e2e8f0;
+    color:#475569;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.1px;
+}
+
+/* ============================================================
+   MESSAGE STRUCTURE
+============================================================ */
+
+.ai-message{
+    position:relative;
+}
+
+.ai-message.user .bubble,
+.ai-message.assistant .bubble{
+    white-space:normal;
+}
+
+.ai-message.user .bubble{
+    white-space:pre-wrap;
+}
+
+.ai-message.assistant .bubble{
+    padding:12px 14px;
+}
+
+.ai-message-time{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:5px;
+    margin-top:4px;
+    color:#94a3b8;
+    font-size:9.5px;
+    line-height:1.2;
+}
+
+.ai-message-time .edited-label{
+    font-size:9px;
+    opacity:.85;
+}
+
+.ai-message-row{
+    display:flex;
+    width:100%;
+    margin-bottom:12px;
+}
+
+.ai-message-row.user{
+    justify-content:flex-end;
+}
+
+.ai-message-row.assistant{
+    justify-content:flex-start;
+}
+
+.ai-message-row .msg{
+    max-width:72%;
+    min-width:0;
+}
+
+.ai-message-row.assistant .msg{
+    max-width:78%;
+    min-width:0;
+}
+
+/* ============================================================
+   TYPING INDICATOR
+============================================================ */
+
+.ai-history-typing{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+}
+
+.ai-history-typing .typing-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#94a3b8;
+    animation:aiTyping 1.15s infinite ease-in-out;
+}
+
+.ai-history-typing .typing-dot:nth-child(2){animation-delay:.15s;}
+.ai-history-typing .typing-dot:nth-child(3){animation-delay:.30s;}
+
+@keyframes aiTyping{
+    0%,60%,100%{transform:translateY(0);opacity:.45;}
+    30%{transform:translateY(-3px);opacity:1;}
+}
+
+/* ============================================================
+   SUGGESTIONS
+============================================================ */
+
+.ai-suggestions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin:10px 0 4px;
+}
+
+.ai-suggestion-chip{
+    border:1px solid #dbeafe;
+    background:#eff6ff;
+    color:#2563eb;
+    border-radius:999px;
+    padding:6px 10px;
+    font-size:10.5px;
+    line-height:1.2;
+    cursor:pointer;
+    transition:.18s ease;
+}
+
+.ai-suggestion-chip:hover{
+    background:#2563eb;
+    color:#fff;
+    border-color:#2563eb;
+    transform:translateY(-1px);
+}
+
+/* ============================================================
+   FINAL CHAT BUBBLE ALIGNMENT
+============================================================ */
+
+.ai-message-row.user .msg{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+}
+
+.ai-message-row.assistant .msg{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+}
+
+.ai-message-row.user .bubble{
+    max-width:100%;
+    padding:11px 14px;
+    border-radius:18px;
+    border-bottom-right-radius:5px;
+    background:#2563eb;
+    color:#fff;
+    font-size:13px;
+    line-height:1.45;
+}
+
+.ai-message-row.assistant .bubble{
+    width:100%;
+    box-sizing:border-box;
+    padding:13px 19px;
+    border-radius:16px;
+    border-bottom-left-radius:4px;
+    background:#fff;
+    border:1px solid #dbe3ee;
+    color:#243b5a;
+    box-shadow:0 1px 1px rgba(15,23,42,.02);
+}
+
+.ai-message-row.user .ai-message-time{
+    width:100%;
+    justify-content:flex-end;
+    text-align:right;
+}
+
+.ai-message-row.assistant .ai-message-time{
+    width:100%;
+    justify-content:flex-start;
+    text-align:left;
+    padding-left:6px;
+}
+
+.chat-date{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:100%;
+    margin:20px 0 20px;
+}
+
+.chat-date span{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:30px;
+    padding:5px 14px;
+    border-radius:9px;
+    background:#e3eaf3;
+    color:#64748b;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:.1px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+
+@media(max-width:576px){
+    .ai-message-row .msg,
+    .ai-message-row.assistant .msg{
+        max-width:88%;
+    }
+
+    .ai-message-row.assistant .bubble{
+        padding:11px 14px;
+    }
+}
+
+/* ============================================================
+   DARK MODE
+   Supports common body classes and data-theme attributes.
+============================================================ */
+
+body.dark-mode,
+body.dark,
+body[data-theme="dark"],
+html[data-theme="dark"] body{
+    --bg:#0b1220;
+    --white:#111827;
+    --border:#263244;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    background:#0b1220;
+    color:#e5e7eb;
+}
+
+body.dark-mode .ai-wrapper,
+body.dark .ai-wrapper,
+body[data-theme="dark"] .ai-wrapper,
+html[data-theme="dark"] .ai-wrapper{
+    background:#111827;
+    border-color:#263244;
+    box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+body.dark-mode .ai-sidebar,
+body.dark-mode .ai-chat-header,
+body.dark-mode .ai-chat-footer,
+body.dark-mode .ai-profile-panel,
+body.dark .ai-sidebar,
+body.dark .ai-chat-header,
+body.dark .ai-chat-footer,
+body.dark .ai-profile-panel,
+body[data-theme="dark"] .ai-sidebar,
+body[data-theme="dark"] .ai-chat-header,
+body[data-theme="dark"] .ai-chat-footer,
+body[data-theme="dark"] .ai-profile-panel{
+    background:#111827;
+    border-color:#263244;
+}
+
+body.dark-mode .ai-chat-panel,
+body.dark-mode .ai-chat-body,
+body.dark .ai-chat-panel,
+body.dark .ai-chat-body,
+body[data-theme="dark"] .ai-chat-panel,
+body[data-theme="dark"] .ai-chat-body{
+    background:#0b1220;
+}
+
+body.dark-mode .ai-search-box input,
+body.dark .ai-search-box input,
+body[data-theme="dark"] .ai-search-box input{
+    background:#1f2937;
+    border-color:#374151;
+    color:#e5e7eb;
+}
+
+body.dark-mode .ai-search-box input:focus,
+body.dark .ai-search-box input:focus,
+body[data-theme="dark"] .ai-search-box input:focus{
+    background:#111827;
+}
+
+body.dark-mode .ai-user-item,
+body.dark .ai-user-item,
+body[data-theme="dark"] .ai-user-item{
+    border-color:#1f2937;
+}
+
+body.dark-mode .ai-user-item:hover,
+body.dark .ai-user-item:hover,
+body[data-theme="dark"] .ai-user-item:hover{
+    background:#172033;
+}
+
+body.dark-mode .ai-user-item.active,
+body.dark .ai-user-item.active,
+body[data-theme="dark"] .ai-user-item.active{
+    background:#172554;
+}
+
+body.dark-mode .user-info h6,
+body.dark-mode .profile-top h5,
+body.dark-mode .profile-section h6,
+body.dark .user-info h6,
+body.dark .profile-top h5,
+body.dark .profile-section h6,
+body[data-theme="dark"] .user-info h6,
+body[data-theme="dark"] .profile-top h5,
+body[data-theme="dark"] .profile-section h6{
+    color:#e5e7eb;
+}
+
+body.dark-mode .ai-page-btn,
+body.dark .ai-page-btn,
+body[data-theme="dark"] .ai-page-btn{
+    background:#111827;
+    border-color:#374151;
+    color:#cbd5e1;
+}
+
+body.dark-mode .ai-chat-actions button,
+body.dark .ai-chat-actions button,
+body[data-theme="dark"] .ai-chat-actions button{
+    background:#1f2937;
+    color:#cbd5e1;
+}
+
+body.dark-mode .msg-row.ai .bubble,
+body.dark .msg-row.ai .bubble,
+body[data-theme="dark"] .msg-row.ai .bubble{
+    background:#111827;
+    border-color:#263244;
+    color:#e5e7eb;
+}
+
+body.dark-mode .chat-date span,
+body.dark .chat-date span,
+body[data-theme="dark"] .chat-date span{
+    background:#1f2937;
+    color:#cbd5e1;
+    border-color:#374151;
+}
+
+body.dark-mode .ai-message.assistant .ai-message-content blockquote,
+body.dark .ai-message.assistant .ai-message-content blockquote,
+body[data-theme="dark"] .ai-message.assistant .ai-message-content blockquote{
+    background:#172033;
+    color:#cbd5e1;
+}
+
+body.dark-mode .ai-message.assistant .ai-message-content th,
+body.dark .ai-message.assistant .ai-message-content th,
+body[data-theme="dark"] .ai-message.assistant .ai-message-content th{
+    background:#1f2937;
+}
+
+body.dark-mode .ai-message.assistant .ai-message-content th,
+body.dark-mode .ai-message.assistant .ai-message-content td,
+body.dark .ai-message.assistant .ai-message-content th,
+body.dark .ai-message.assistant .ai-message-content td,
+body[data-theme="dark"] .ai-message.assistant .ai-message-content th,
+body[data-theme="dark"] .ai-message.assistant .ai-message-content td{
+    border-color:#374151;
+}
+
+body.dark-mode .ai-message.assistant .ai-message-content :not(pre) > code,
+body.dark .ai-message.assistant .ai-message-content :not(pre) > code,
+body[data-theme="dark"] .ai-message.assistant .ai-message-content :not(pre) > code{
+    background:#1e1b4b;
+    color:#c7d2fe;
+}
+
+body.dark-mode .ai-suggestion-chip,
+body.dark .ai-suggestion-chip,
+body[data-theme="dark"] .ai-suggestion-chip{
+    background:#172554;
+    border-color:#1d4ed8;
+    color:#bfdbfe;
+}
+
+/* ============================================================
+   MOBILE MARKDOWN / BUBBLE SPACING
+============================================================ */
+
+@media (max-width:850px){
+    .ai-message-row .msg,
+    .ai-message-row.assistant .msg{
+        max-width:86%;
+    }
+}
+
+@media (max-width:576px){
+    .ai-message-row .msg,
+    .ai-message-row.assistant .msg{
+        max-width:92%;
+    }
+
+    .ai-message.assistant .bubble{
+        padding:10px 12px;
+    }
+
+    .ai-message-content{
+        font-size:12px;
+    }
+
+    .ai-message.assistant .ai-message-content h1{font-size:17px;}
+    .ai-message.assistant .ai-message-content h2{font-size:16px;}
+    .ai-message.assistant .ai-message-content h3{font-size:14px;}
+
+    .ai-message.assistant .ai-message-content ul,
+    .ai-message.assistant .ai-message-content ol{
+        padding-left:20px;
+    }
+
+    .ai-message.assistant .ai-message-content li{
+        margin-bottom:6px;
+    }
+
+    .chat-date{
+        margin:14px 0 11px;
+    }
+
+    .chat-date span{
+        min-height:26px;
+        padding:4px 10px;
+        font-size:10px;
+    }
+}
+
+
+
+/* ============================================================
+   SCREENSHOT-MATCH CHAT UI — FINAL OVERRIDES
+   WhatsApp-style date + large readable bubbles
+============================================================ */
+
+.ai-chat-body,
+.ai-chat-messages,
+.chat-messages,
+#chat {
+    scroll-behavior:smooth;
+}
+
+/* Date separator */
+.chat-date{
+    width:100%;
+    display:flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+    margin:22px 0 20px !important;
+    padding:0 !important;
+}
+
+.chat-date span{
+    min-height:40px !important;
+    padding:9px 17px !important;
+    border:0 !important;
+    border-radius:12px !important;
+    background:#e2e8f0 !important;
+    color:#64748b !important;
+    font-size:14px !important;
+    font-weight:600 !important;
+    line-height:22px !important;
+    box-shadow:0 2px 5px rgba(15,23,42,.06) !important;
+}
+
+/* Message rows */
+.msg-row,
+.ai-message-row{
+    width:100% !important;
+    display:flex !important;
+    margin-bottom:18px !important;
+}
+
+.msg-row.user,
+.ai-message-row.user{
+    justify-content:flex-end !important;
+}
+
+.msg-row.ai,
+.ai-message-row.assistant{
+    justify-content:flex-start !important;
+}
+
+/* Keep user messages compact and AI messages wide */
+.msg-row.user .msg,
+.ai-message-row.user .msg{
+    width:auto !important;
+    max-width:78% !important;
+}
+
+.msg-row.ai .msg,
+.ai-message-row.assistant .msg{
+    width:auto !important;
+    max-width:82% !important;
+}
+
+/* Main bubble */
+.msg-row .bubble,
+.ai-message-row .bubble{
+    box-sizing:border-box !important;
+    border-radius:18px !important;
+    padding:16px 19px !important;
+    font-size:17px !important;
+    line-height:1.55 !important;
+    letter-spacing:.05px !important;
+    word-break:normal !important;
+    overflow-wrap:anywhere !important;
+}
+
+/* User bubble — screenshot style */
+.msg-row.user .bubble,
+.ai-message-row.user .bubble{
+    background:#2563eb !important;
+    background-image:none !important;
+    color:#fff !important;
+    border:0 !important;
+    border-radius:18px !important;
+    padding:17px 20px !important;
+    min-height:64px;
+    display:flex;
+    align-items:center;
+}
+
+/* Assistant bubble — screenshot style */
+.msg-row.ai .bubble,
+.ai-message-row.assistant .bubble{
+    background:#fff !important;
+    color:#243b63 !important;
+    border:1px solid #dbe3ee !important;
+    border-radius:18px !important;
+    padding:17px 19px !important;
+    box-shadow:0 1px 2px rgba(15,23,42,.02) !important;
+}
+
+/* Markdown content */
+.ai-message.assistant .ai-message-content{
+    color:inherit !important;
+    font-size:inherit !important;
+    line-height:inherit !important;
+}
+
+.ai-message.assistant .ai-message-content p{
+    margin:0 0 18px !important;
+}
+
+.ai-message.assistant .ai-message-content p:last-child{
+    margin-bottom:0 !important;
+}
+
+.ai-message.assistant .ai-message-content h1,
+.ai-message.assistant .ai-message-content h2,
+.ai-message.assistant .ai-message-content h3,
+.ai-message.assistant .ai-message-content h4,
+.ai-message.assistant .ai-message-content h5,
+.ai-message.assistant .ai-message-content h6{
+    color:inherit !important;
+    margin:0 0 12px !important;
+    line-height:1.3 !important;
+}
+
+.ai-message.assistant .ai-message-content ul,
+.ai-message.assistant .ai-message-content ol{
+    margin:0 0 18px !important;
+    padding-left:27px !important;
+}
+
+.ai-message.assistant .ai-message-content li{
+    margin:0 0 8px !important;
+    padding-left:2px !important;
+}
+
+.ai-message.assistant .ai-message-content li:last-child{
+    margin-bottom:0 !important;
+}
+
+/* Times: exactly below the corresponding bubble */
+.ai-message-time,
+.msg-row .time{
+    margin-top:5px !important;
+    color:#a1aab8 !important;
+    font-size:12px !important;
+    line-height:16px !important;
+    font-weight:400 !important;
+}
+
+.msg-row.user .ai-message-time,
+.ai-message-row.user .ai-message-time,
+.msg-row.user .time{
+    justify-content:flex-end !important;
+    text-align:right !important;
+}
+
+.msg-row.ai .ai-message-time,
+.ai-message-row.assistant .ai-message-time{
+    justify-content:flex-start !important;
+    text-align:left !important;
+}
+
+.ai-message-time .edited-label{
+    font-size:11px !important;
+    color:#a1aab8 !important;
+}
+
+/* Hide edit/delete until assistant message is hovered/tapped */
+.ai-message-actions{
+    margin-top:7px !important;
+}
+
+/* Dark mode matching */
+body.dark-mode .msg-row.ai .bubble,
+body.dark .msg-row.ai .bubble,
+body[data-theme="dark"] .msg-row.ai .bubble,
+body.dark-mode .ai-message-row.assistant .bubble,
+body.dark .ai-message-row.assistant .bubble,
+body[data-theme="dark"] .ai-message-row.assistant .bubble{
+    background:#111827 !important;
+    color:#e5e7eb !important;
+    border-color:#263244 !important;
+}
+
+body.dark-mode .chat-date span,
+body.dark .chat-date span,
+body[data-theme="dark"] .chat-date span{
+    background:#263244 !important;
+    color:#cbd5e1 !important;
+}
+
+/* Mobile */
+@media (max-width:767px){
+    .chat-date{
+        margin:15px 0 16px !important;
+    }
+
+    .chat-date span{
+        min-height:34px !important;
+        padding:6px 13px !important;
+        border-radius:10px !important;
+        font-size:12px !important;
+    }
+
+    .msg-row,
+    .ai-message-row{
+        margin-bottom:14px !important;
+    }
+
+    .msg-row.user .msg,
+    .ai-message-row.user .msg,
+    .msg-row.ai .msg,
+    .ai-message-row.assistant .msg{
+        max-width:92% !important;
+    }
+
+    .msg-row .bubble,
+    .ai-message-row .bubble{
+        font-size:15px !important;
+        line-height:1.55 !important;
+        padding:13px 15px !important;
+        border-radius:16px !important;
+    }
+
+    .msg-row.user .bubble,
+    .ai-message-row.user .bubble{
+        min-height:52px;
+        padding:13px 16px !important;
+    }
+
+    .ai-message-time,
+    .msg-row .time{
+        font-size:11px !important;
+    }
+}
+
+</style>
+
+
+<!-- ============================================================
+     PAGE HEADER
+============================================================ -->
+ <!-- [ page-header ] start -->
+            <div class="page-header">
+                <div class="page-header-left d-flex align-items-center">
+                    <div class="page-header-title">
+                        <h5 class="m-b-10">Ai People Chats</h5>
+                    </div>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Home</a></li>
+                        <li class="breadcrumb-item">All People Chats</li>
+                    </ul>
+                </div>
+                <div class="page-header-right ms-auto">
+                    <div class="page-header-right-items">
+                        <div class="d-flex d-md-none">
+                            <a href="javascript:void(0)" class="page-header-right-close-toggle">
+                                <i class="feather-arrow-left me-2"></i>
+                                <span>Back</span>
+                            </a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
+                            <a href="javascript:void(0);" class="btn btn-icon btn-light-brand" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                <i class="feather-bar-chart"></i>
+                            </a>
+                           
+                          
+                              <button
+            class="btn btn-primary"
+            id="refreshAiHistory"
+            type="button"
+        >
+
+            <i data-feather="refresh-cw"></i>
+
+            Refresh
+
+        </button>
+                        </div>
+                    </div>
+                    <div class="d-md-none d-flex align-items-center">
+                        <a href="javascript:void(0)" class="page-header-right-open-toggle">
+                            <i class="feather-align-right fs-20"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+
+
+<!-- ============================================================
+     MAIN CONTENT
+============================================================ -->
+
+<div class="main-content">
+
+    <div class="ai-wrapper">
+
+
+        <!-- ====================================================
+             LEFT SIDEBAR
+        ===================================================== -->
+
+        <aside class="ai-sidebar">
+
+            <div class="ai-sidebar-header">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h5>
+                            Conversations
+                        </h5>
+
+                        <small>
+                            AI People
+                        </small>
+
+                    </div>
+
+                    <span
+                        class="badge bg-primary"
+                        id="peopleCount"
+                    >
+                        0
+                    </span>
+
+                </div>
+
+
+                <div class="ai-search-box mt-3">
+
+                    <i
+                        data-feather="search"
+                        class="search-icon"
+                    ></i>
+
+                    <input
+                        type="text"
+                        id="userSearch"
+                        placeholder="Search people..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="clearSearch"
+                        type="button"
+                        aria-label="Clear search"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="ai-user-list"
+                id="aiUserList"
+            >
+
+                <div class="ai-loading">
+
+                    <div class="spinner-border text-primary"></div>
+
+                    <p class="mt-2">
+                        Loading...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PAGINATION
+            ================================================== -->
+
+            <div
+                class="ai-pagination-wrap"
+                id="aiPaginationWrap"
+                style="display:none;"
+            >
+
+                <div
+                    class="ai-pagination-info"
+                    id="aiPaginationInfo"
+                ></div>
+
+                <div
+                    class="ai-pagination"
+                    id="aiPagination"
+                ></div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ====================================================
+             CENTER CHAT
+        ===================================================== -->
+
+        <section class="ai-chat-panel">
+
+            <div class="ai-chat-header">
+
+                <div
+                    class="ai-chat-user"
+                    id="conversationUser"
+                >
+
+                    <div class="avatar">
+
+                        <i data-feather="user"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h6>
+                            Select User
+                        </h6>
+
+                        <span>
+                            AI Conversation
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ai-chat-actions">
+
+                    <button
+                        id="chatRefreshBtn"
+                        type="button"
+                        title="Refresh"
+                        aria-label="Refresh"
+                    >
+
+                        <i data-feather="refresh-cw"></i>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        title="Phone"
+                        aria-label="Phone"
+                    >
+
+                        <i data-feather="phone"></i>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        title="Video"
+                        aria-label="Video"
+                    >
+
+                        <i data-feather="video"></i>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        title="More"
+                        aria-label="More"
+                    >
+
+                        <i data-feather="more-vertical"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="ai-chat-body"
+                id="aiChatBody"
+            >
+
+                <div class="ai-empty">
+
+                    <i
+                        data-feather="message-square"
+                        class="empty-icon"
+                    ></i>
+
+                    <h5>
+                        No Conversation
+                    </h5>
+
+                    <p>
+                        Select a user to view AI history.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="ai-chat-footer">
+
+                <div class="typing-status">
+
+                    <i data-feather="cpu"></i>
+
+                    <span>
+                        History View Only
+                    </span>
+
+                    <span
+                        class="ai-history-typing"
+                        aria-hidden="true"
+                        title="AI history"
+                    >
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================================================
+             RIGHT PROFILE
+        ===================================================== -->
+
+        <aside class="ai-profile-panel">
+
+            <div class="profile-top">
+
+                <div
+                    class="profile-avatar"
+                    id="detailAvatar"
+                >
+                    A
+                </div>
+
+                <h5 id="detailName">
+                    No User
+                </h5>
+
+                <p id="detailEmail">
+                    -
+                </p>
+
+                <span
+                    class="role-badge"
+                    id="detailRole"
+                >
+                    User
+                </span>
+
+            </div>
+
+
+            <div class="profile-section">
+
+                <h6>
+                    Statistics
+                </h6>
+
+                <div class="stat-grid">
+
+                    <div class="stat-card">
+
+                        <h3 id="detailMessages">
+                            0
+                        </h3>
+
+                        <span>
+                            Messages
+                        </span>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <h3 id="detailChats">
+                            0
+                        </h3>
+
+                        <span>
+                            Chats
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-section">
+
+                <h6>
+                    User Info
+                </h6>
+
+                <div class="info-row">
+
+                    <span>
+                        Username
+                    </span>
+
+                    <strong id="detailUsername">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span>
+                        Phone
+                    </span>
+
+                    <strong id="detailPhone">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span>
+                        User ID
+                    </span>
+
+                    <strong id="detailUserId">
+                        -
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-section">
+
+                <h6>
+                    Activity
+                </h6>
+
+                <div class="info-row">
+
+                    <span>
+                        Last Chat
+                    </span>
+
+                    <strong id="detailLastChat">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span>
+                        Created
+                    </span>
+
+                    <strong id="detailCreated">
+                        -
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        "use strict";
+
+
+        /* ========================================================
+           STATE
+        ======================================================== */
+
+        let people = [];
+
+        let selectedUser = null;
+
+        let currentPage = 1;
+
+        const DESKTOP_PAGE_SIZE = 10;
+
+        const MOBILE_PAGE_SIZE = 6;
+
+
+        /* ========================================================
+           ELEMENTS
+        ======================================================== */
+
+        const list =
+            document.getElementById(
+                "aiUserList"
+            );
+
+        const chat =
+            document.getElementById(
+                "aiChatBody"
+            );
+
+        const search =
+            document.getElementById(
+                "userSearch"
+            );
+
+        const clearSearch =
+            document.getElementById(
+                "clearSearch"
+            );
+
+        const refreshAiHistory =
+            document.getElementById(
+                "refreshAiHistory"
+            );
+
+        const chatRefreshBtn =
+            document.getElementById(
+                "chatRefreshBtn"
+            );
+
+        const conversationUser =
+            document.getElementById(
+                "conversationUser"
+            );
+
+        const paginationWrap =
+            document.getElementById(
+                "aiPaginationWrap"
+            );
+
+        const pagination =
+            document.getElementById(
+                "aiPagination"
+            );
+
+        const paginationInfo =
+            document.getElementById(
+                "aiPaginationInfo"
+            );
+
+
+        /* ========================================================
+           REQUIRED ELEMENT CHECK
+        ======================================================== */
+
+        if(!list){
+
+            console.error(
+                "AI History: #aiUserList not found."
+            );
+
+            return;
+
+        }
+
+
+        if(!chat){
+
+            console.error(
+                "AI History: #aiChatBody not found."
+            );
+
+            return;
+
+        }
+
+
+        /* ========================================================
+           TIMEZONE
+        ======================================================== */
+
+        const USER_TIMEZONE =
+            (function(){
+
+                try{
+
+                    return (
+                        Intl.DateTimeFormat()
+                            .resolvedOptions()
+                            .timeZone
+                        ||
+                        "Africa/Mogadishu"
+                    );
+
+                }catch(error){
+
+                    return "Africa/Mogadishu";
+
+                }
+
+            })();
+
+
+        console.log(
+            "AI Assistant timezone:",
+            USER_TIMEZONE
+        );
+
+
+        /* ========================================================
+           LOCALE
+        ======================================================== */
+
+        const USER_LOCALE =
+            (
+                navigator.languages &&
+                navigator.languages.length
+            )
+                ?
+                navigator.languages[0]
+                :
+                (
+                    navigator.language ||
+                    "en-US"
+                );
+
+
+        /* ========================================================
+           API URL
+        ======================================================== */
+
+        const apiUrl =
+            "{{ url_for('main.api_ai_people_history') }}"
+            +
+            "?timezone="
+            +
+            encodeURIComponent(
+                USER_TIMEZONE
+            )
+            +
+            "&locale="
+            +
+            encodeURIComponent(
+                USER_LOCALE
+            );
+
+
+        /* ========================================================
+           ESCAPE HTML
+        ======================================================== */
+
+        function esc(value){
+
+            return String(value ?? "")
+                .replace(
+                    /[&<>"']/g,
+                    function(char){
+
+                        return {
+
+                            "&":"&amp;",
+                            "<":"&lt;",
+                            ">":"&gt;",
+                            '"':"&quot;",
+                            "'":"&#39;"
+
+                        }[char];
+
+                    }
+                );
+
+        }
+
+
+        /* ========================================================
+           CLEAN MESSAGE
+           
+           IMPORTANT:
+           Removes unwanted leading/trailing spaces and
+           newlines while preserving real internal line breaks.
+        ======================================================== */
+
+        function cleanMessage(value){
+
+            return String(value ?? "")
+                .replace(/\r\n/g, "\n")
+                .replace(/\r/g, "\n")
+                .trim();
+
+        }
+
+
+        /* ========================================================
+           SAFE ATTRIBUTE
+        ======================================================== */
+
+        function safeAttr(value){
+
+            return esc(value);
+
+        }
+
+
+        /* ========================================================
+           INITIALS
+        ======================================================== */
+
+        function initials(name){
+
+            const value =
+                String(
+                    name || "?"
+                ).trim();
+
+
+            if(!value){
+
+                return "?";
+
+            }
+
+
+            return value
+
+                .split(/\s+/)
+
+                .map(
+                    function(word){
+
+                        return word.charAt(0);
+
+                    }
+                )
+
+                .join("")
+
+                .substring(0,2)
+
+                .toUpperCase();
+
+        }
+
+
+        /* ========================================================
+           DATE
+        ======================================================== */
+
+        function dt(value){
+
+            if(!value){
+
+                return "-";
+
+            }
+
+
+            const parsed =
+                new Date(value);
+
+
+            if(
+                Number.isNaN(
+                    parsed.getTime()
+                )
+            ){
+
+                return "-";
+
+            }
+
+
+            try{
+
+                return new Intl.DateTimeFormat(
+
+                    USER_LOCALE,
+
+                    {
+
+                        dateStyle:"medium",
+
+                        timeStyle:"short",
+
+                        timeZone:
+                            USER_TIMEZONE
+
+                    }
+
+                ).format(parsed);
+
+            }catch(error){
+
+                return parsed.toLocaleString();
+
+            }
+
+        }
+
+
+        /* ========================================================
+           SHORT DATE
+        ======================================================== */
+
+        function shortDt(value){
+
+            if(!value){
+
+                return "";
+
+            }
+
+
+            const parsed =
+                new Date(value);
+
+
+            if(
+                Number.isNaN(
+                    parsed.getTime()
+                )
+            ){
+
+                return "";
+
+            }
+
+
+            try{
+
+                return new Intl.DateTimeFormat(
+
+                    USER_LOCALE,
+
+                    {
+
+                        month:"short",
+
+                        day:"numeric",
+
+                        timeZone:
+                            USER_TIMEZONE
+
+                    }
+
+                ).format(parsed);
+
+            }catch(error){
+
+                return "";
+
+            }
+
+        }
+
+
+        /* ========================================================
+           FEATHER
+        ======================================================== */
+
+        function refreshIcons(){
+
+            if(
+                typeof feather !== "undefined"
+                &&
+                typeof feather.replace === "function"
+            ){
+
+                try{
+
+                    feather.replace();
+
+                }catch(error){
+
+                    console.warn(
+                        "Feather icons:",
+                        error
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        /* ========================================================
+           CLEAR SEARCH
+        ======================================================== */
+
+        function updateClearButton(){
+
+            if(
+                !clearSearch ||
+                !search
+            ){
+
+                return;
+
+            }
+
+
+            clearSearch.style.display =
+                search.value.trim()
+                    ?
+                    "block"
+                    :
+                    "none";
+
+        }
+
+
+        /* ========================================================
+           PAGE SIZE
+        ======================================================== */
+
+        function getPageSize(){
+
+            return window.matchMedia(
+                "(max-width: 576px)"
+            ).matches
+                ?
+                MOBILE_PAGE_SIZE
+                :
+                DESKTOP_PAGE_SIZE;
+
+        }
+
+
+        /* ========================================================
+           TOTAL PAGES
+        ======================================================== */
+
+        function getTotalPages(users){
+
+            const pageSize =
+                getPageSize();
+
+
+            if(!users.length){
+
+                return 1;
+
+            }
+
+
+            return Math.max(
+                1,
+                Math.ceil(
+                    users.length / pageSize
+                )
+            );
+
+        }
+
+
+        /* ========================================================
+           PAGE DATA
+        ======================================================== */
+
+        function getPageUsers(users){
+
+            const pageSize =
+                getPageSize();
+
+
+            const totalPages =
+                getTotalPages(users);
+
+
+            if(
+                currentPage > totalPages
+            ){
+
+                currentPage =
+                    totalPages;
+
+            }
+
+
+            if(
+                currentPage < 1
+            ){
+
+                currentPage = 1;
+
+            }
+
+
+            const start =
+                (
+                    currentPage - 1
+                )
+                *
+                pageSize;
+
+
+            return users.slice(
+                start,
+                start + pageSize
+            );
+
+        }
+
+
+        /* ========================================================
+           PAGINATION BUTTON
+        ======================================================== */
+
+        function createPageButton(
+            label,
+            page,
+            options
+        ){
+
+            options =
+                options || {};
+
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type = "button";
+
+            button.className =
+                "ai-page-btn";
+
+
+            if(options.active){
+
+                button.classList.add(
+                    "active"
+                );
+
+            }
+
+
+            if(options.disabled){
+
+                button.disabled = true;
+
+            }
+
+
+            button.textContent =
+                label;
+
+
+            if(!options.disabled){
+
+                button.addEventListener(
+                    "click",
+                    function(){
+
+                        currentPage =
+                            page;
+
+                        renderCurrentUsers();
+
+                    }
+                );
+
+            }
+
+
+            return button;
+
+        }
+
+
+        /* ========================================================
+           PAGINATION
+        ======================================================== */
+
+        function renderPagination(users){
+
+            if(
+                !paginationWrap ||
+                !pagination ||
+                !paginationInfo
+            ){
+
+                return;
+
+            }
+
+
+            const total =
+                users.length;
+
+
+            if(!total){
+
+                paginationWrap.style.display =
+                    "none";
+
+                pagination.innerHTML = "";
+
+                paginationInfo.innerText = "";
+
+                return;
+
+            }
+
+
+            const pageSize =
+                getPageSize();
+
+
+            const totalPages =
+                Math.max(
+                    1,
+                    Math.ceil(
+                        total / pageSize
+                    )
+                );
+
+
+            if(
+                currentPage > totalPages
+            ){
+
+                currentPage =
+                    totalPages;
+
+            }
+
+
+            if(
+                currentPage < 1
+            ){
+
+                currentPage = 1;
+
+            }
+
+
+            const start =
+                (
+                    currentPage - 1
+                )
+                *
+                pageSize
+                +
+                1;
+
+
+            const end =
+                Math.min(
+                    currentPage * pageSize,
+                    total
+                );
+
+
+            paginationInfo.textContent =
+                `Showing ${start}–${end} of ${total}`;
+
+
+            pagination.innerHTML = "";
+
+
+            /* ====================================================
+               PREVIOUS
+            ==================================================== */
+
+            pagination.appendChild(
+                createPageButton(
+                    "‹",
+                    currentPage - 1,
+                    {
+                        disabled:
+                            currentPage === 1
+                    }
+                )
+            );
+
+
+            /* ====================================================
+               PAGE NUMBERS
+            ==================================================== */
+
+            const pages = [];
+
+
+            if(totalPages <= 7){
+
+                for(
+                    let i = 1;
+                    i <= totalPages;
+                    i++
+                ){
+
+                    pages.push(i);
+
+                }
+
+            }else{
+
+                pages.push(1);
+
+
+                if(currentPage > 4){
+
+                    pages.push("dots-left");
+
+                }
+
+
+                const pageStart =
+                    Math.max(
+                        2,
+                        currentPage - 1
+                    );
+
+
+                const pageEnd =
+                    Math.min(
+                        totalPages - 1,
+                        currentPage + 1
+                    );
+
+
+                for(
+                    let i = pageStart;
+                    i <= pageEnd;
+                    i++
+                ){
+
+                    pages.push(i);
+
+                }
+
+
+                if(
+                    currentPage <
+                    totalPages - 3
+                ){
+
+                    pages.push(
+                        "dots-right"
+                    );
+
+                }
+
+
+                pages.push(
+                    totalPages
+                );
+
+            }
+
+
+            pages.forEach(
+                function(page){
+
+                    if(
+                        page ===
+                        "dots-left"
+                        ||
+                        page ===
+                        "dots-right"
+                    ){
+
+                        const dots =
+                            document.createElement(
+                                "span"
+                            );
+
+
+                        dots.className =
+                            "ai-page-dots";
+
+
+                        dots.textContent =
+                            "…";
+
+
+                        pagination.appendChild(
+                            dots
+                        );
+
+
+                        return;
+
+                    }
+
+
+                    pagination.appendChild(
+
+                        createPageButton(
+
+                            String(page),
+
+                            page,
+
+                            {
+
+                                active:
+                                    page ===
+                                    currentPage
+
+                            }
+
+                        )
+
+                    );
+
+                }
+            );
+
+
+            /* ====================================================
+               LAST
+            ==================================================== */
+
+            pagination.appendChild(
+
+                createPageButton(
+
+                    "›",
+
+                    currentPage + 1,
+
+                    {
+
+                        disabled:
+                            currentPage ===
+                            totalPages
+
+                    }
+
+                )
+
+            );
+
+
+            paginationWrap.style.display =
+                "block";
+
+        }
+
+
+        /* ========================================================
+           FILTER
+        ======================================================== */
+
+        function filter(){
+
+            if(!search){
+
+                return people;
+
+            }
+
+
+            const keyword =
+                search.value
+                    .trim()
+                    .toLowerCase();
+
+
+            if(!keyword){
+
+                return people;
+
+            }
+
+
+            return people.filter(
+                function(u){
+
+                    const values = [
+
+                        u.name,
+                        u.fullname,
+                        u.email,
+                        u.username,
+                        u.phone,
+                        u.role,
+                        u.last_message,
+                        u.last_message_preview
+
+                    ];
+
+
+                    return values.some(
+                        function(value){
+
+                            return String(
+                                value || ""
+                            )
+                            .toLowerCase()
+                            .includes(
+                                keyword
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* ========================================================
+           RENDER CURRENT USERS
+        ======================================================== */
+
+        function renderCurrentUsers(){
+
+            const filteredUsers =
+                filter();
+
+
+            const totalPages =
+                getTotalPages(
+                    filteredUsers
+                );
+
+
+            if(
+                currentPage >
+                totalPages
+            ){
+
+                currentPage =
+                    totalPages;
+
+            }
+
+
+            renderUsers(
+                getPageUsers(
+                    filteredUsers
+                )
+            );
+
+
+            renderPagination(
+                filteredUsers
+            );
+
+        }
+
+
+        /* ========================================================
+           RENDER USERS
+        ======================================================== */
+
+        function renderUsers(users){
+
+            if(!Array.isArray(users)){
+
+                users = [];
+
+            }
+
+
+            if(!users.length){
+
+                list.innerHTML = `
+
+                    <div class="user-list-empty">
+
+                        <i data-feather="users"></i>
+
+                        <h6>
+                            No people found
+                        </h6>
+
+                        <p>
+                            Try another search.
+                        </p>
+
+                    </div>
+
+                `;
+
+
+                refreshIcons();
+
+                return;
+
+            }
+
+
+            list.innerHTML =
+                users.map(
+                    function(u){
+
+                        const userId =
+                            String(
+                                u.user_id ?? ""
+                            );
+
+
+                        const name =
+                            u.name
+                            ||
+                            u.fullname
+                            ||
+                            u.username
+                            ||
+                            "Unknown User";
+
+
+                        const lastMessage =
+                            cleanMessage(
+                                u.last_message
+                                ||
+                                u.last_message_preview
+                                ||
+                                "No message"
+                            );
+
+
+                        const image =
+                            u.profile_image
+                            ||
+                            u.photo
+                            ||
+                            "";
+
+
+                        const lastTime =
+                            u.last_created_at_local
+                            ||
+                            u.last_created_at
+                            ||
+                            u.last_created_at_utc
+                            ||
+                            "";
+
+
+                        const count =
+                            Number(
+                                u.message_count || 0
+                            );
+
+
+                        return `
+
+                            <div
+                                class="ai-user-item ${
+                                    String(selectedUser)
+                                    ===
+                                    userId
+                                        ?
+                                        "active"
+                                        :
+                                        ""
+                                }"
+                                data-id="${safeAttr(userId)}"
+                            >
+
+                                <div class="avatar">
+
+                                    ${
+                                        image
+
+                                            ?
+
+                                            `
+                                                <img
+                                                    src="${safeAttr(image)}"
+                                                    alt="${esc(name)}"
+                                                    loading="lazy"
+                                                >
+                                            `
+
+                                            :
+
+                                            `
+                                                ${esc(
+                                                    initials(name)
+                                                )}
+                                            `
+                                    }
+
+                                </div>
+
+
+                                <div class="user-info">
+
+                                    <h6>
+                                        ${esc(name)}
+                                    </h6>
+
+                                    <p>
+                                        ${esc(lastMessage)}
+                                    </p>
+
+                                </div>
+
+
+                                <div class="user-meta">
+
+                                    <div class="user-time">
+                                        ${esc(
+                                            shortDt(
+                                                lastTime
+                                            )
+                                        )}
+                                    </div>
+
+                                    <div class="unread">
+                                        ${count}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+                    }
+                ).join("");
+
+
+            list
+                .querySelectorAll(
+                    ".ai-user-item"
+                )
+                .forEach(
+                    function(item){
+
+                        if(!item){
+
+                            return;
+
+                        }
+
+
+                        item.addEventListener(
+                            "click",
+                            function(){
+
+                                selectUser(
+                                    item.dataset.id
+                                );
+
+                            }
+                        );
+
+                    }
+                );
+
+
+            refreshIcons();
+
+        }
+
+
+        /* ========================================================
+           SELECT USER
+        ======================================================== */
+
+        function selectUser(id){
+
+            const user =
+                people.find(
+                    function(x){
+
+                        return (
+                            String(
+                                x.user_id
+                            )
+                            ===
+                            String(id)
+                        );
+
+                    }
+                );
+
+
+            if(!user){
+
+                return;
+
+            }
+
+
+            selectedUser =
+                user.user_id;
+
+
+            const filteredUsers =
+                filter();
+
+
+            const index =
+                filteredUsers.findIndex(
+                    function(x){
+
+                        return (
+                            String(
+                                x.user_id
+                            )
+                            ===
+                            String(id)
+                        );
+
+                    }
+                );
+
+
+            if(index >= 0){
+
+                currentPage =
+                    Math.floor(
+                        index /
+                        getPageSize()
+                    )
+                    +
+                    1;
+
+            }
+
+
+            renderCurrentUsers();
+
+
+            renderChat(
+                user
+            );
+
+
+            renderProfile(
+                user
+            );
+
+        }
+
+
+        /* ========================================================
+           EMPTY CHAT
+        ======================================================== */
+
+        function renderEmptyChat(){
+
+            if(conversationUser){
+
+                conversationUser.innerHTML = `
+
+                    <div class="avatar">
+
+                        <i data-feather="user"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h6>
+                            Select User
+                        </h6>
+
+                        <span>
+                            AI Conversation
+                        </span>
+
+                    </div>
+
+                `;
+
+            }
+
+
+            chat.innerHTML = `
+
+                <div class="ai-empty">
+
+                    <i
+                        data-feather="message-square"
+                        class="empty-icon"
+                    ></i>
+
+                    <h5>
+                        No Conversation
+                    </h5>
+
+                    <p>
+                        Select a user to view AI history.
+                    </p>
+
+                </div>
+
+            `;
+
+
+            refreshIcons();
+
+        }
+
+
+        /* ========================================================
+           RENDER CHAT
+        ======================================================== */
+
+        function renderChat(user){
+
+    if(!user){
+        renderEmptyChat();
+        return;
+    }
+
+    const name =
+        user.name ||
+        user.fullname ||
+        user.full_name ||
+        user.username ||
+        "Unknown User";
+
+    const image =
+        user.profile_image ||
+        user.profileImage ||
+        user.photo ||
+        user.avatar ||
+        "";
+
+    /* ========================================================
+       NORMALIZE HISTORY
+       Supports the existing MongoDB structure and common
+       alternative field names without changing the messages.
+    ======================================================== */
+
+    const rawMessages =
+        Array.isArray(user.messages)
+            ? user.messages
+            : [];
+
+    function firstValue(obj, keys){
+        for(const key of keys){
+            if(
+                obj &&
+                Object.prototype.hasOwnProperty.call(obj,key) &&
+                obj[key] !== null &&
+                obj[key] !== undefined &&
+                String(obj[key]).trim() !== ""
+            ){
+                return obj[key];
+            }
+        }
+        return "";
+    }
+
+    /*
+       Remove accidental indentation/multiple spaces from user SMS.
+       Intentional line breaks are preserved.
+    */
+    function normalizeUserText(value){
+        return String(value || "")
+            .replace(/\r\n/g, "\n")
+            .replace(/\r/g, "\n")
+            .split("\n")
+            .map(function(line){
+                return line.replace(/[ \t]+/g, " ").trim();
+            })
+            .join("\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
+
+    function normalizeMessage(item, index){
+
+        /* A plain string is treated as a user message. */
+        if(typeof item === "string"){
+            return {
+                index:index,
+                id:"",
+                user_message:item,
+                assistant_message:"",
+                created_at:item.created_at || "",
+                updated_at:""
+            };
+        }
+
+        const m = item || {};
+
+        const userMessage = firstValue(m,[
+            "user_message",
+            "userMessage",
+            "question",
+            "prompt",
+            "query",
+            "user_text",
+            "message"
+        ]);
+
+        const assistantMessage = firstValue(m,[
+            "assistant_message",
+            "assistantMessage",
+            "answer",
+            "response",
+            "reply",
+            "ai_message",
+            "aiMessage",
+            "assistant_text"
+        ]);
+
+        return {
+            ...m,
+            index:index,
+            id:firstValue(m,["id","_id","message_id"]),
+            user_message:String(userMessage || ""),
+            assistant_message:String(assistantMessage || ""),
+            created_at:firstValue(m,[
+                "created_at_local",
+                "created_at",
+                "created_at_utc",
+                "timestamp",
+                "time",
+                "date"
+            ]),
+            updated_at:firstValue(m,[
+                "updated_at_local",
+                "updated_at",
+                "edited_at"
+            ])
+        };
+    }
+
+    const messages = rawMessages
+        .map(normalizeMessage)
+        .filter(function(m){
+            return (
+                String(m.user_message || "").trim() !== "" ||
+                String(m.assistant_message || "").trim() !== ""
+            );
+        })
+        .sort(function(a,b){
+
+            const ta =
+                a.created_at
+                    ? new Date(a.created_at).getTime()
+                    : NaN;
+
+            const tb =
+                b.created_at
+                    ? new Date(b.created_at).getTime()
+                    : NaN;
+
+            if(!Number.isNaN(ta) && !Number.isNaN(tb)){
+                return ta - tb;
+            }
+
+            if(!Number.isNaN(ta)) return -1;
+            if(!Number.isNaN(tb)) return 1;
+
+            return a.index - b.index;
+        });
+
+    if(conversationUser){
+
+        conversationUser.innerHTML = `
+            <div class="avatar">
+                ${
+                    image
+                        ?
+                        `
+                            <img
+                                src="${safeAttr(image)}"
+                                alt="${esc(name)}"
+                                loading="lazy"
+                                onerror="this.style.display='none';this.parentElement.classList.add('avatar-fallback');this.parentElement.innerHTML='${esc(initials(name))}'"
+                            >
+                        `
+                        :
+                        `
+                            ${esc(initials(name))}
+                        `
+                }
+            </div>
+
+            <div>
+                <h6>${esc(name)}</h6>
+                <span>${messages.length} Messages</span>
+            </div>
+        `;
+    }
+
+    if(!messages.length){
+
+        chat.innerHTML = `
+            <div class="ai-empty">
+                <i data-feather="message-square" class="empty-icon"></i>
+                <h5>No Messages</h5>
+                <p>This user has no AI conversation.</p>
+            </div>
+        `;
+
+        refreshIcons();
+        return;
+    }
+
+    /* ========================================================
+       MARKDOWN + DOMPURIFY
+    ======================================================== */
+
+    if(
+        typeof marked !== "undefined" &&
+        typeof marked.setOptions === "function"
+    ){
+        marked.setOptions({
+            gfm:true,
+            breaks:true
+        });
+    }
+
+    function markdownToSafeHtml(value){
+
+        const source =
+            String(value || "").trim();
+
+        if(!source){
+            return "";
+        }
+
+        try{
+
+            if(
+                typeof marked !== "undefined" &&
+                typeof marked.parse === "function" &&
+                typeof DOMPurify !== "undefined" &&
+                typeof DOMPurify.sanitize === "function"
+            ){
+
+                const rendered =
+                    marked.parse(source);
+
+                return DOMPurify.sanitize(
+                    rendered,
+                    {
+                        USE_PROFILES:{ html:true },
+                        ALLOWED_URI_REGEXP:/^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i
+                    }
+                );
+            }
+
+        }catch(error){
+            console.warn("Markdown render failed:",error);
+        }
+
+        return esc(source).replace(/\n/g,"<br>");
+    }
+
+    function parseDate(value){
+        if(!value) return null;
+
+        const d = new Date(value);
+
+        return Number.isNaN(d.getTime())
+            ? null
+            : d;
+    }
+
+    function dateKey(value){
+
+        const parsed = parseDate(value);
+
+        if(!parsed){
+            return "";
+        }
+
+        try{
+            const parts = new Intl.DateTimeFormat(
+                "en-CA",
+                {
+                    year:"numeric",
+                    month:"2-digit",
+                    day:"2-digit",
+                    timeZone:USER_TIMEZONE
+                }
+            ).formatToParts(parsed);
+
+            const map = {};
+            parts.forEach(function(part){
+                if(part.type !== "literal"){
+                    map[part.type] = part.value;
+                }
+            });
+
+            return `${map.year}-${map.month}-${map.day}`;
+
+        }catch(error){
+            return parsed.toISOString().slice(0,10);
+        }
+    }
+
+    function datePartsFromKey(key){
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+
+        if(!match){
+            return null;
+        }
+
+        return {
+            year:Number(match[1]),
+            month:Number(match[2]),
+            day:Number(match[3])
+        };
+    }
+
+    function shiftDateKey(key, amount){
+
+        const p = datePartsFromKey(key);
+
+        if(!p){
+            return "";
+        }
+
+        const d = new Date(
+            Date.UTC(p.year,p.month - 1,p.day)
+        );
+
+        d.setUTCDate(d.getUTCDate() + amount);
+
+        return [
+            d.getUTCFullYear(),
+            String(d.getUTCMonth()+1).padStart(2,"0"),
+            String(d.getUTCDate()).padStart(2,"0")
+        ].join("-");
+    }
+
+    function dateSeparatorLabel(value){
+
+        const parsed = parseDate(value);
+
+        if(!parsed){
+            return "Unknown date";
+        }
+
+        const key = dateKey(parsed);
+        const todayKey = dateKey(new Date());
+        const yesterdayKey = shiftDateKey(todayKey,-1);
+
+        if(key === todayKey){
+            return "Today";
+        }
+
+        if(key === yesterdayKey){
+            return "Yesterday";
+        }
+
+        try{
+            return new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    month:"long",
+                    day:"numeric",
+                    year:"numeric",
+                    timeZone:USER_TIMEZONE
+                }
+            ).format(parsed);
+        }catch(error){
+            return parsed.toLocaleDateString("en-US");
+        }
+    }
+
+    function timeOnly(value){
+
+        const parsed = parseDate(value);
+
+        if(!parsed){
+            return "";
+        }
+
+        try{
+            return new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    hour:"2-digit",
+                    minute:"2-digit",
+                    hour12:true,
+                    timeZone:USER_TIMEZONE
+                }
+            ).format(parsed);
+        }catch(error){
+            return parsed.toLocaleTimeString("en-US",{
+                hour:"2-digit",
+                minute:"2-digit",
+                hour12:true
+            });
+        }
+    }
+
+    function editedLabel(message){
+
+        const original = parseDate(message.created_at);
+        const updated = parseDate(message.updated_at);
+
+        if(!original || !updated){
+            return "";
+        }
+
+        return Math.abs(
+            updated.getTime() - original.getTime()
+        ) > 1000
+            ? `<span class="edited-label">edited</span>`
+            : "";
+    }
+
+    function renderSuggestions(listData){
+
+        if(!Array.isArray(listData) || !listData.length){
+            return "";
+        }
+
+        return `
+            <div class="ai-suggestions" aria-label="Suggestions">
+                ${
+                    listData
+                        .slice(0,8)
+                        .map(function(item){
+
+                            const value =
+                                typeof item === "string"
+                                    ? item
+                                    : (
+                                        item?.text ||
+                                        item?.label ||
+                                        ""
+                                    );
+
+                            if(!String(value).trim()){
+                                return "";
+                            }
+
+                            return `
+                                <button
+                                    type="button"
+                                    class="ai-suggestion-chip"
+                                    data-suggestion="${safeAttr(String(value))}"
+                                >
+                                    ${esc(String(value))}
+                                </button>
+                            `;
+                        })
+                        .join("")
+                }
+            </div>
+        `;
+    }
+
+    /* ========================================================
+       BUILD CHAT EXACTLY AS A REAL CONVERSATION
+       Date separator -> user message -> AI response -> time
+    ======================================================== */
+
+    let previousDateKey = "";
+    const htmlParts = [];
+
+    messages.forEach(function(m){
+
+        const userMessage =
+            String(m.user_message || "").trim();
+
+        const assistantMessage =
+            String(m.assistant_message || "").trim();
+
+        const created = m.created_at || "";
+        const assistantTime =
+            m.updated_at ||
+            m.created_at ||
+            "";
+
+        const currentDateKey =
+            dateKey(created || assistantTime);
+
+        if(
+            currentDateKey &&
+            currentDateKey !== previousDateKey
+        ){
+
+            htmlParts.push(`
+                <div class="chat-date" data-date-key="${safeAttr(currentDateKey)}">
+                    <span>${esc(dateSeparatorLabel(created || assistantTime))}</span>
+                </div>
+            `);
+
+            previousDateKey = currentDateKey;
+        }
+
+        /* USER MESSAGE */
+        if(userMessage){
+
+            htmlParts.push(`
+                <div class="ai-message-row user msg-row user">
+                    <div class="msg">
+                        <div class="bubble">
+                            <div class="message-text">${esc(normalizeUserText(userMessage))}</div>
+                        </div>
+
+                        <div class="ai-message-time user-time">
+                            ${esc(timeOnly(created))}
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        /* ASSISTANT MESSAGE */
+        if(assistantMessage){
+
+            const messageId =
+                String(
+                    m.id ??
+                    m._id ??
+                    m.message_id ??
+                    ""
+                );
+
+            const safeMarkdown =
+                markdownToSafeHtml(assistantMessage);
+
+            htmlParts.push(`
+                <div
+                    class="ai-message-row assistant msg-row ai"
+                    data-ai-message="true"
+                    data-message-id="${safeAttr(messageId)}"
+                >
+                    <div class="msg">
+
+                        <div class="bubble ai-message assistant">
+                            <div class="ai-message-content">
+                                ${safeMarkdown}
+                            </div>
+                        </div>
+
+                        <div class="ai-message-time assistant-time">
+                            ${esc(timeOnly(assistantTime))}
+                            ${editedLabel(m)}
+                        </div>
+
+                        <div class="ai-message-actions">
+
+                            <button
+                                type="button"
+                                class="ai-edit-btn"
+                                data-action="edit"
+                                data-id="${safeAttr(messageId)}"
+                                title="Edit message"
+                                aria-label="Edit message"
+                            >
+                                <i data-feather="edit-3"></i>
+                                <span>Edit</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="ai-delete-btn"
+                                data-action="delete"
+                                data-id="${safeAttr(messageId)}"
+                                title="Delete message"
+                                aria-label="Delete message"
+                            >
+                                <i data-feather="trash-2"></i>
+                                <span>Delete</span>
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        if(
+            Array.isArray(m.suggestions) &&
+            m.suggestions.length
+        ){
+            htmlParts.push(
+                renderSuggestions(m.suggestions)
+            );
+        }
+    });
+
+    chat.innerHTML = htmlParts.join("");
+
+    refreshIcons();
+
+    /* Scroll after DOM + icons are ready. */
+    requestAnimationFrame(function(){
+        chat.scrollTop = chat.scrollHeight;
+    });
+
+    bindAiMessageEvents();
+}
+
+function bindAiMessageEvents(){
+
+            const rows =
+                chat.querySelectorAll(
+                    ".msg-row.ai[data-ai-message='true']"
+                );
+
+
+            rows.forEach(
+                function(row){
+
+                    if(!row){
+
+                        return;
+
+                    }
+
+
+                    /* ==========================================
+                       DESKTOP MOUSE ENTER
+                    ========================================== */
+
+                    row.addEventListener(
+                        "mouseenter",
+                        function(){
+
+                            chat
+                                .querySelectorAll(
+                                    ".msg-row.ai.show-actions"
+                                )
+                                .forEach(
+                                    function(other){
+
+                                        if(
+                                            other !== row
+                                        ){
+
+                                            other.classList.remove(
+                                                "show-actions"
+                                            );
+
+                                        }
+
+                                    }
+                                );
+
+
+                            row.classList.add(
+                                "show-actions"
+                            );
+
+                        }
+                    );
+
+
+                    /* ==========================================
+                       DESKTOP MOUSE LEAVE
+                    ========================================== */
+
+                    row.addEventListener(
+                        "mouseleave",
+                        function(){
+
+                            if(
+                                "ontouchstart" in window
+                                ||
+                                navigator.maxTouchPoints > 0
+                            ){
+
+                                return;
+
+                            }
+
+
+                            row.classList.remove(
+                                "show-actions"
+                            );
+
+                        }
+                    );
+
+
+                    /* ==========================================
+                       MOBILE TOUCH
+                    ========================================== */
+
+                    row.addEventListener(
+                        "touchstart",
+                        function(event){
+
+                            if(
+                                event.target &&
+                                (
+                                    event.target.closest(
+                                        ".ai-edit-btn"
+                                    )
+                                    ||
+                                    event.target.closest(
+                                        ".ai-delete-btn"
+                                    )
+                                )
+                            ){
+
+                                return;
+
+                            }
+
+
+                            chat
+                                .querySelectorAll(
+                                    ".msg-row.ai.show-actions"
+                                )
+                                .forEach(
+                                    function(other){
+
+                                        if(
+                                            other !== row
+                                        ){
+
+                                            other.classList.remove(
+                                                "show-actions"
+                                            );
+
+                                        }
+
+                                    }
+                                );
+
+
+                            row.classList.toggle(
+                                "show-actions"
+                            );
+
+                        },
+                        {
+                            passive:true
+                        }
+                    );
+
+
+                    /* ==========================================
+                       MOBILE CLICK
+                    ========================================== */
+
+                    row.addEventListener(
+                        "click",
+                        function(event){
+
+                            if(!event.target){
+
+                                return;
+
+                            }
+
+
+                            if(
+                                event.target.closest(
+                                    ".ai-edit-btn"
+                                )
+                                ||
+                                event.target.closest(
+                                    ".ai-delete-btn"
+                                )
+                            ){
+
+                                return;
+
+                            }
+
+
+                            if(
+                                "ontouchstart" in window
+                                ||
+                                navigator.maxTouchPoints > 0
+                            ){
+
+                                chat
+                                    .querySelectorAll(
+                                        ".msg-row.ai.show-actions"
+                                    )
+                                    .forEach(
+                                        function(other){
+
+                                            if(
+                                                other !== row
+                                            ){
+
+                                                other.classList.remove(
+                                                    "show-actions"
+                                                );
+
+                                            }
+
+                                        }
+                                    );
+
+
+                                row.classList.toggle(
+                                    "show-actions"
+                                );
+
+                            }
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+
+
+
+        /* ========================================================
+           SUGGESTION CHIP CLICK
+           History pages may receive optional suggestions from API.
+        ======================================================== */
+
+        chat.addEventListener(
+            "click",
+            function(event){
+
+                if(!event.target){
+                    return;
+                }
+
+                const suggestion =
+                    event.target.closest(
+                        ".ai-suggestion-chip"
+                    );
+
+                if(!suggestion){
+                    return;
+                }
+
+                const value =
+                    suggestion.dataset.suggestion ||
+                    "";
+
+                if(!value){
+                    return;
+                }
+
+                /*
+                 * If the main AI Assistant composer exists on the page,
+                 * populate it without forcing a page refresh.
+                 */
+                const composer =
+                    document.querySelector(
+                        "#messageInput, #chatInput, textarea[name='message'], input[name='message']"
+                    );
+
+                if(composer){
+
+                    composer.value = value;
+
+                    composer.dispatchEvent(
+                        new Event(
+                            "input",
+                            {bubbles:true}
+                        )
+                    );
+
+                    composer.focus();
+                }
+            }
+        );
+
+
+        /* ========================================================
+           OUTSIDE CLICK
+        ======================================================== */
+
+        document.addEventListener(
+            "click",
+            function(event){
+
+                if(
+                    !event.target
+                ){
+
+                    return;
+
+                }
+
+
+                if(
+                    event.target.closest &&
+                    event.target.closest(
+                        ".msg-row.ai"
+                    )
+                ){
+
+                    return;
+
+                }
+
+
+                document
+                    .querySelectorAll(
+                        ".msg-row.ai.show-actions"
+                    )
+                    .forEach(
+                        function(row){
+
+                            row.classList.remove(
+                                "show-actions"
+                            );
+
+                        }
+                    );
+
+            }
+        );
+
+
+        /* ========================================================
+           EMPTY PROFILE
+        ======================================================== */
+
+        function renderEmptyProfile(){
+
+            const avatar =
+                document.getElementById(
+                    "detailAvatar"
+                );
+
+            const name =
+                document.getElementById(
+                    "detailName"
+                );
+
+            const email =
+                document.getElementById(
+                    "detailEmail"
+                );
+
+            const role =
+                document.getElementById(
+                    "detailRole"
+                );
+
+            const messages =
+                document.getElementById(
+                    "detailMessages"
+                );
+
+            const chats =
+                document.getElementById(
+                    "detailChats"
+                );
+
+            const username =
+                document.getElementById(
+                    "detailUsername"
+                );
+
+            const phone =
+                document.getElementById(
+                    "detailPhone"
+                );
+
+            const userId =
+                document.getElementById(
+                    "detailUserId"
+                );
+
+            const lastChat =
+                document.getElementById(
+                    "detailLastChat"
+                );
+
+            const created =
+                document.getElementById(
+                    "detailCreated"
+                );
+
+
+            if(avatar){
+                avatar.innerHTML = "A";
+            }
+
+            if(name){
+                name.innerText = "No User";
+            }
+
+            if(email){
+                email.innerText = "-";
+            }
+
+            if(role){
+                role.innerText = "User";
+            }
+
+            if(messages){
+                messages.innerText = "0";
+            }
+
+            if(chats){
+                chats.innerText = "0";
+            }
+
+            if(username){
+                username.innerText = "-";
+            }
+
+            if(phone){
+                phone.innerText = "-";
+            }
+
+            if(userId){
+                userId.innerText = "-";
+            }
+
+            if(lastChat){
+                lastChat.innerText = "-";
+            }
+
+            if(created){
+                created.innerText = "-";
+            }
+
+        }
+
+
+        /* ========================================================
+           PROFILE
+        ======================================================== */
+
+        function renderProfile(u){
+
+            if(!u){
+
+                renderEmptyProfile();
+
+                return;
+
+            }
+
+
+            const name =
+                u.name
+                ||
+                u.fullname
+                ||
+                u.username
+                ||
+                "Unknown User";
+
+
+            const image =
+                u.profile_image
+                ||
+                u.photo
+                ||
+                "";
+
+
+            const messages =
+                Array.isArray(
+                    u.messages
+                )
+                    ?
+                    u.messages
+                    :
+                    [];
+
+
+            const avatar =
+                document.getElementById(
+                    "detailAvatar"
+                );
+
+            const detailName =
+                document.getElementById(
+                    "detailName"
+                );
+
+            const detailEmail =
+                document.getElementById(
+                    "detailEmail"
+                );
+
+            const detailRole =
+                document.getElementById(
+                    "detailRole"
+                );
+
+            const detailMessages =
+                document.getElementById(
+                    "detailMessages"
+                );
+
+            const detailChats =
+                document.getElementById(
+                    "detailChats"
+                );
+
+            const detailUsername =
+                document.getElementById(
+                    "detailUsername"
+                );
+
+            const detailPhone =
+                document.getElementById(
+                    "detailPhone"
+                );
+
+            const detailUserId =
+                document.getElementById(
+                    "detailUserId"
+                );
+
+            const detailLastChat =
+                document.getElementById(
+                    "detailLastChat"
+                );
+
+            const detailCreated =
+                document.getElementById(
+                    "detailCreated"
+                );
+
+
+            if(avatar){
+
+                avatar.innerHTML =
+                    image
+
+                        ?
+
+                        `
+                            <img
+                                src="${safeAttr(image)}"
+                                alt="${esc(name)}"
+                            >
+                        `
+
+                        :
+
+                        esc(
+                            initials(name)
+                        );
+
+            }
+
+
+            if(detailName){
+
+                detailName.innerText =
+                    name;
+
+            }
+
+
+            if(detailEmail){
+
+                detailEmail.innerText =
+                    u.email || "-";
+
+            }
+
+
+            if(detailRole){
+
+                detailRole.innerText =
+                    u.role || "User";
+
+            }
+
+
+            if(detailMessages){
+
+                detailMessages.innerText =
+                    u.message_count ??
+                    messages.length;
+
+            }
+
+
+            if(detailChats){
+
+                detailChats.innerText =
+                    u.chat_count ??
+                    messages.length;
+
+            }
+
+
+            if(detailUsername){
+
+                detailUsername.innerText =
+                    u.username || "-";
+
+            }
+
+
+            if(detailPhone){
+
+                detailPhone.innerText =
+                    u.phone || "-";
+
+            }
+
+
+            if(detailUserId){
+
+                detailUserId.innerText =
+                    u.user_id || "-";
+
+            }
+
+
+            if(detailLastChat){
+
+                detailLastChat.innerText =
+                    dt(
+                        u.last_created_at_local
+                        ||
+                        u.last_created_at
+                        ||
+                        u.last_created_at_utc
+                    );
+
+            }
+
+
+            if(detailCreated){
+
+                detailCreated.innerText =
+                    dt(
+                        u.user_created_at_local
+                        ||
+                        u.user_created_at
+                        ||
+                        u.user_created_at_utc
+                    );
+
+            }
+
+        }
+
+
+        /* ========================================================
+           EDIT AI MESSAGE
+        ======================================================== */
+
+        async function editAiMessage(id){
+
+            if(!id){
+
+                alert(
+                    "Invalid message ID."
+                );
+
+                return;
+
+            }
+
+
+            const message =
+                prompt(
+                    "Edit message"
+                );
+
+
+            if(
+                message === null
+                ||
+                !message.trim()
+            ){
+
+                return;
+
+            }
+
+
+            try{
+
+                const res =
+                    await fetch(
+                        `/ai-assistant/message/${encodeURIComponent(id)}`,
+                        {
+
+                            method:"PUT",
+
+                            headers:{
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-User-Timezone":
+                                    USER_TIMEZONE,
+
+                                "X-User-Locale":
+                                    USER_LOCALE,
+
+                                "Accept":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify({
+
+                                    message:
+                                        message.trim(),
+
+                                    timezone:
+                                        USER_TIMEZONE,
+
+                                    locale:
+                                        USER_LOCALE
+
+                                })
+
+                        }
+                    );
+
+
+                if(!res.ok){
+
+                    throw new Error(
+                        `HTTP ${res.status}`
+                    );
+
+                }
+
+
+                const result =
+                    await res.json();
+
+
+                if(
+                    result &&
+                    result.success === false
+                ){
+
+                    throw new Error(
+                        result.error
+                        ||
+                        "Unable to edit message."
+                    );
+
+                }
+
+
+                await loadPeople();
+
+
+            }catch(error){
+
+                console.error(
+                    "Edit AI message:",
+                    error
+                );
+
+
+                alert(
+                    "Unable to edit message."
+                );
+
+            }
+
+        }
+
+
+        /* ========================================================
+           DELETE AI MESSAGE
+        ======================================================== */
+
+        async function deleteAiMessage(id){
+
+            if(!id){
+
+                alert(
+                    "Invalid message ID."
+                );
+
+                return;
+
+            }
+
+
+            const confirmed =
+                confirm(
+                    "Delete this message?"
+                );
+
+
+            if(!confirmed){
+
+                return;
+
+            }
+
+
+            try{
+
+                const res =
+                    await fetch(
+                        `/ai-assistant/message/${encodeURIComponent(id)}`,
+                        {
+
+                            method:"DELETE",
+
+                            headers:{
+
+                                "X-User-Timezone":
+                                    USER_TIMEZONE,
+
+                                "X-User-Locale":
+                                    USER_LOCALE,
+
+                                "Accept":
+                                    "application/json"
+
+                            }
+
+                        }
+                    );
+
+
+                if(!res.ok){
+
+                    throw new Error(
+                        `HTTP ${res.status}`
+                    );
+
+                }
+
+
+                const result =
+                    await res.json();
+
+
+                if(
+                    result &&
+                    result.success === false
+                ){
+
+                    throw new Error(
+                        result.error
+                        ||
+                        "Unable to delete message."
+                    );
+
+                }
+
+
+                await loadPeople();
+
+
+            }catch(error){
+
+                console.error(
+                    "Delete AI message:",
+                    error
+                );
+
+
+                alert(
+                    "Unable to delete message."
+                );
+
+            }
+
+        }
+
+
+        /* ========================================================
+           ACTION DELEGATION
+           
+           IMPORTANT:
+           One listener only.
+           No duplicate listeners.
+        ======================================================== */
+
+        chat.addEventListener(
+            "click",
+            function(event){
+
+                if(!event.target){
+
+                    return;
+
+                }
+
+
+                /* ================================================
+                   EDIT
+                ================================================= */
+
+                const editButton =
+                    event.target.closest(
+                        ".ai-edit-btn"
+                    );
+
+
+                if(editButton){
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    const id =
+                        editButton.dataset
+                            ?
+                            editButton.dataset.id
+                            :
+                            "";
+
+
+                    editAiMessage(id);
+
+                    return;
+
+                }
+
+
+                /* ================================================
+                   DELETE
+                ================================================= */
+
+                const deleteButton =
+                    event.target.closest(
+                        ".ai-delete-btn"
+                    );
+
+
+                if(deleteButton){
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    const id =
+                        deleteButton.dataset
+                            ?
+                            deleteButton.dataset.id
+                            :
+                            "";
+
+
+                    deleteAiMessage(id);
+
+                    return;
+
+                }
+
+            }
+        );
+
+
+        /* ========================================================
+           LOAD PEOPLE
+        ======================================================== */
+
+        async function loadPeople(){
+
+            const previousUser =
+                selectedUser;
+
+
+            list.innerHTML = `
+
+                <div class="ai-loading">
+
+                    <div class="spinner-border text-primary"></div>
+
+                    <p class="mt-2">
+                        Loading...
+                    </p>
+
+                </div>
+
+            `;
+
+
+            if(paginationWrap){
+
+                paginationWrap.style.display =
+                    "none";
+
+            }
+
+
+            try{
+
+                const res =
+                    await fetch(
+                        apiUrl,
+                        {
+
+                            method:"GET",
+
+                            headers:{
+
+                                "X-User-Timezone":
+                                    USER_TIMEZONE,
+
+                                "X-User-Locale":
+                                    USER_LOCALE,
+
+                                "Accept":
+                                    "application/json"
+
+                            },
+
+                            cache:"no-store"
+
+                        }
+                    );
+
+
+                if(!res.ok){
+
+                    throw new Error(
+                        `HTTP ${res.status}`
+                    );
+
+                }
+
+
+                const data =
+                    await res.json();
+
+
+                if(
+                    !data
+                    ||
+                    data.success === false
+                ){
+
+                    throw new Error(
+                        data?.error
+                        ||
+                        "Unable to load AI history."
+                    );
+
+                }
+
+
+                people =
+                    Array.isArray(
+                        data.people
+                    )
+                        ?
+                        data.people
+                        :
+                        [];
+
+
+                const peopleCount =
+                    document.getElementById(
+                        "peopleCount"
+                    );
+
+
+                if(peopleCount){
+
+                    peopleCount.innerText =
+                        people.length;
+
+                }
+
+
+                updateClearButton();
+
+
+                /* ================================================
+                   NO USERS
+                ================================================= */
+
+                if(!people.length){
+
+                    selectedUser = null;
+
+                    currentPage = 1;
+
+                    renderUsers([]);
+
+                    renderPagination([]);
+
+                    renderEmptyChat();
+
+                    renderEmptyProfile();
+
+                    return;
+
+                }
+
+
+                /* ================================================
+                   RESTORE PREVIOUS USER
+                ================================================= */
+
+                let nextUser =
+                    people.find(
+                        function(u){
+
+                            return (
+                                String(
+                                    u.user_id
+                                )
+                                ===
+                                String(
+                                    previousUser
+                                )
+                            );
+
+                        }
+                    );
+
+
+                if(!nextUser){
+
+                    nextUser =
+                        people[0];
+
+                }
+
+
+                selectedUser =
+                    nextUser.user_id;
+
+
+                /* ================================================
+                   RESTORE USER PAGE
+                ================================================= */
+
+                const filteredUsers =
+                    filter();
+
+
+                const selectedIndex =
+                    filteredUsers.findIndex(
+                        function(u){
+
+                            return (
+                                String(
+                                    u.user_id
+                                )
+                                ===
+                                String(
+                                    selectedUser
+                                )
+                            );
+
+                        }
+                    );
+
+
+                if(selectedIndex >= 0){
+
+                    currentPage =
+                        Math.floor(
+                            selectedIndex /
+                            getPageSize()
+                        )
+                        +
+                        1;
+
+                }else{
+
+                    currentPage = 1;
+
+                }
+
+
+                renderCurrentUsers();
+
+
+                renderChat(
+                    nextUser
+                );
+
+
+                renderProfile(
+                    nextUser
+                );
+
+
+            }catch(error){
+
+                console.error(
+                    "AI People History:",
+                    error
+                );
+
+
+                list.innerHTML = `
+
+                    <div class="user-list-empty">
+
+                        <i data-feather="alert-circle"></i>
+
+                        <h6>
+                            Unable to load history
+                        </h6>
+
+                        <p>
+                            Please try again.
+                        </p>
+
+                    </div>
+
+                `;
+
+
+                if(paginationWrap){
+
+                    paginationWrap.style.display =
+                        "none";
+
+                }
+
+
+                refreshIcons();
+
+            }
+
+        }
+
+
+        /* ========================================================
+           SEARCH
+        ======================================================== */
+
+        if(search){
+
+            search.addEventListener(
+                "input",
+                function(){
+
+                    updateClearButton();
+
+                    currentPage = 1;
+
+                    renderCurrentUsers();
+
+                }
+            );
+
+        }
+
+
+        /* ========================================================
+           CLEAR SEARCH
+        ======================================================== */
+
+        if(clearSearch){
+
+            clearSearch.addEventListener(
+                "click",
+                function(){
+
+                    if(!search){
+
+                        return;
+
+                    }
+
+
+                    search.value = "";
+
+                    currentPage = 1;
+
+
+                    updateClearButton();
+
+
+                    renderCurrentUsers();
+
+
+                    if(
+                        typeof search.focus ===
+                        "function"
+                    ){
+
+                        search.focus();
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* ========================================================
+           PAGE RESIZE
+        ======================================================== */
+
+        let resizeTimer = null;
+
+
+        window.addEventListener(
+            "resize",
+            function(){
+
+                clearTimeout(
+                    resizeTimer
+                );
+
+
+                resizeTimer =
+                    setTimeout(
+                        function(){
+
+                            const filteredUsers =
+                                filter();
+
+
+                            const totalPages =
+                                getTotalPages(
+                                    filteredUsers
+                                );
+
+
+                            if(
+                                currentPage >
+                                totalPages
+                            ){
+
+                                currentPage =
+                                    totalPages;
+
+                            }
+
+
+                            renderCurrentUsers();
+
+                        },
+                        120
+                    );
+
+            }
+        );
+
+
+        /* ========================================================
+           PAGE REFRESH
+        ======================================================== */
+
+        if(refreshAiHistory){
+
+            refreshAiHistory.addEventListener(
+                "click",
+                function(){
+
+                    loadPeople();
+
+                }
+            );
+
+        }
+
+
+        /* ========================================================
+           CHAT REFRESH
+        ======================================================== */
+
+        if(chatRefreshBtn){
+
+            chatRefreshBtn.addEventListener(
+                "click",
+                function(){
+
+                    loadPeople();
+
+                }
+            );
+
+        }
+
+
+        /* ========================================================
+           INITIAL
+        ======================================================== */
+
+        currentPage = 1;
+
+        updateClearButton();
+
+        refreshIcons();
+
+        loadPeople();
+
+    }
+);
+
+</script>
+
+{% endblock %}
+
+<style id="small-message-font-final">
+/* FINAL SMALL MESSAGE FONT */
+.ai-message-row.user .bubble,
+.ai-message-row.assistant .bubble,
+.ai-message-content,
+.ai-message.assistant .ai-message-content {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+}
+.ai-message-row.user .bubble {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+.ai-message-row.assistant .bubble {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+}
+.ai-message.assistant .ai-message-content p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 8px !important;
+}
+.ai-message.assistant .ai-message-content li {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 5px !important;
+}
+.ai-message.assistant .ai-message-content h1 { font-size: 17px !important; }
+.ai-message.assistant .ai-message-content h2 { font-size: 16px !important; }
+.ai-message.assistant .ai-message-content h3 { font-size: 15px !important; }
+.ai-message.assistant .ai-message-content h4 { font-size: 13px !important; }
+.ai-message.assistant .ai-message-content h5 { font-size: 12px !important; }
+.ai-message.assistant .ai-message-content h6 { font-size: 11px !important; }
+.ai-message-time { font-size: 9px !important; }
+@media (max-width: 576px) {
+    .ai-message-row.user .bubble,
+    .ai-message-row.assistant .bubble,
+    .ai-message-content,
+    .ai-message.assistant .ai-message-content,
+    .ai-message.assistant .ai-message-content p,
+    .ai-message.assistant .ai-message-content li { font-size: 11.5px !important; }
+}
+</style>

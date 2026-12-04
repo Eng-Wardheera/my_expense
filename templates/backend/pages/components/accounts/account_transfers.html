@@ -1,0 +1,7273 @@
+
+{% extends 'backend/home/base.html' %}
+
+{% block content %}
+
+
+
+<!-- ============================================================
+     PAGE HEADER
+============================================================ -->
+
+<div class="page-header accounts-page-header">
+
+    <!-- ========================================================
+         LEFT SIDE
+    ========================================================= -->
+
+    <div class="page-header-left accounts-header-left">
+
+        <div class="page-header-title">
+
+            <h5 class="m-b-10">
+                Accounts
+            </h5>
+
+        </div>
+
+        <ul class="breadcrumb">
+
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('main.index') }}">
+                    Home
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                All Accounts
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <!-- ========================================================
+         RIGHT SIDE
+    ======================================================== -->
+
+    <div class="page-header-right accounts-header-right">
+
+        <div class="accounts-header-actions">
+
+
+            <!-- ==================================================
+                 REFRESH
+            ================================================== -->
+
+            <button
+                type="button"
+                class="btn btn-light-brand account-header-btn"
+                onclick="window.location.reload()">
+
+                <i class="fa fa-refresh me-1"></i>
+
+                <span>
+                    Refresh
+                </span>
+
+            </button>
+
+
+            <!-- ==================================================
+                 ACCOUNT & SAVING TRANSFERS
+            ================================================== -->
+
+            <a
+                href="{{ url_for('main.saving_list') }}"
+                class="btn btn-warning account-header-btn">
+
+                <i class="fa fa-exchange me-2"></i>
+
+                <span>
+                    Account &amp; Savings
+                </span>
+
+            </a>
+
+
+            <!-- ==================================================
+                 ALL ACCOUNT TRANSFERS
+            ================================================== -->
+
+          
+
+            <!-- ==================================================
+                 ALL ACCOUNTS INVOICE
+            ================================================== -->
+
+
+<!-- ==================================================
+     ALL ACCOUNTS TRANSFERS INVOICE
+================================================== -->
+
+<button
+    type="button"
+    class="btn btn-success account-header-btn"
+    onclick="printAllAccountsTransfersInvoice()">
+
+    <i class="fa fa-file-text-o me-2"></i>
+
+    <span>
+        All Transfers Invoice
+    </span>
+
+</button>
+
+
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+/*
+|--------------------------------------------------------------------------
+| TRANSFERS DATA FROM FLASK
+|--------------------------------------------------------------------------
+| Flask route already sends:
+|
+| transfers_json=transfers_json
+|
+*/
+
+window.ACCOUNT_TRANSFERS = {{ transfers_json|safe }};
+</script>
+
+
+
+<script>
+
+function printAllAccountsTransfersInvoice() {
+
+    /* ==========================================================
+       GET DATA
+    ========================================================== */
+
+    let transfers = [];
+
+    try {
+
+        if (Array.isArray(window.ACCOUNT_TRANSFERS)) {
+
+            transfers = window.ACCOUNT_TRANSFERS;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load transfer data:",
+            error
+        );
+
+    }
+
+
+    /* ==========================================================
+       IMPORTANT:
+       Do NOT stop printing when there are no records.
+       Print the report anyway.
+    ========================================================== */
+
+    if (!transfers.length) {
+
+        transfers = [];
+
+    }
+
+
+    /* ==========================================================
+       CURRENT USER
+    ========================================================== */
+
+    const currentUser = {
+
+        name:
+            {{ current_user.name|default("Current User", true)|tojson }},
+
+        username:
+            {{ current_user.username|default("", true)|tojson }},
+
+        role:
+            {{ current_user.role|default("User", true)|tojson }}
+
+    };
+
+
+    /* ==========================================================
+       REPORT DATE
+    ========================================================== */
+
+    const generatedDate =
+        new Date().toLocaleString(
+            "en-GB",
+            {
+                year: "numeric",
+                month: "short",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
+
+
+    /* ==========================================================
+       SAFE HELPERS
+    ========================================================== */
+
+    function number(value) {
+
+        const n = Number(value);
+
+        return Number.isFinite(n)
+            ? n
+            : 0;
+    }
+
+
+    function money(value, currency) {
+
+        const amount = number(value);
+
+        const curr =
+            currency ||
+            "USD";
+
+        return new Intl.NumberFormat(
+            "en-US",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        ).format(amount)
+        + " "
+        + curr;
+    }
+
+
+    function escapeHtml(value) {
+
+        return String(
+            value ?? ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+    /* ==========================================================
+       CLASSIFY TRANSFERS
+    ========================================================== */
+
+    const accountTransfers =
+        transfers.filter(function(t) {
+
+            return (
+                t.transaction_type === "Transfer"
+                ||
+                t.transfer_type ===
+                    "account_to_account"
+            );
+
+        });
+
+
+    const deposits =
+        transfers.filter(function(t) {
+
+            return (
+                t.transaction_type === "Deposit"
+                ||
+                t.transfer_type ===
+                    "account_to_saving"
+            );
+
+        });
+
+
+    const withdrawals =
+        transfers.filter(function(t) {
+
+            return (
+                t.transaction_type === "Withdraw"
+                ||
+                t.transfer_type ===
+                    "saving_to_account"
+            );
+
+        });
+
+
+    /* ==========================================================
+       TOTALS
+    ========================================================== */
+
+    const totalTransfers =
+        accountTransfers.reduce(
+            function(total, item) {
+
+                return total +
+                    number(item.amount);
+
+            },
+            0
+        );
+
+
+    const totalDeposits =
+        deposits.reduce(
+            function(total, item) {
+
+                return total +
+                    number(item.amount);
+
+            },
+            0
+        );
+
+
+    const totalWithdrawals =
+        withdrawals.reduce(
+            function(total, item) {
+
+                return total +
+                    number(item.amount);
+
+            },
+            0
+        );
+
+
+    const grandTotal =
+        totalTransfers +
+        totalDeposits +
+        totalWithdrawals;
+
+
+    /* ==========================================================
+       COUNTS
+    ========================================================== */
+
+    const totalRecords =
+        transfers.length;
+
+
+    /* ==========================================================
+       SECTION GENERATOR
+    ========================================================== */
+
+    function buildSection(
+        title,
+        subtitle,
+        records,
+        sectionTotal,
+        sectionClass
+    ) {
+
+        let rows = "";
+
+
+        /* ------------------------------------------------------
+           EMPTY SECTION
+        ------------------------------------------------------ */
+
+        if (!records.length) {
+
+            rows = `
+
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty-row">
+
+                        No records in this section
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+
+        /* ------------------------------------------------------
+           RECORDS
+        ------------------------------------------------------ */
+
+        else {
+
+            rows =
+                records.map(
+                    function(t, index) {
+
+                        const currency =
+                            t.currency ||
+                            "USD";
+
+
+                        const ref =
+                            t.reference_no ||
+                            t.reference ||
+                            "-";
+
+
+                        const date =
+                            t.created_at_display ||
+                            t.created_at ||
+                            "-";
+
+
+                        const from =
+                            t.from_name ||
+                            t.from_account_name ||
+                            t.from_saving_name ||
+                            "Unknown";
+
+
+                        const to =
+                            t.to_name ||
+                            t.to_account_name ||
+                            t.to_saving_name ||
+                            "Unknown";
+
+
+                        const fromType =
+                            t.from_type ||
+                            "Account";
+
+
+                        const toType =
+                            t.to_type ||
+                            "Account";
+
+
+                        const status =
+                            t.status ||
+                            "Completed";
+
+
+                        const description =
+                            t.description ||
+                            "-";
+
+
+                        return `
+
+                            <tr>
+
+                                <td class="number-cell">
+                                    ${index + 1}
+                                </td>
+
+
+                                <td>
+
+                                    <div class="reference">
+                                        ${escapeHtml(ref)}
+                                    </div>
+
+                                    <div class="date">
+                                        ${escapeHtml(date)}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="party-name">
+                                        ${escapeHtml(from)}
+                                    </div>
+
+                                    <div class="party-type">
+                                        ${escapeHtml(fromType)}
+                                    </div>
+
+                                </td>
+
+
+                                <td class="direction-cell">
+
+                                    <span>
+                                        →
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="party-name">
+                                        ${escapeHtml(to)}
+                                    </div>
+
+                                    <div class="party-type">
+                                        ${escapeHtml(toType)}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong class="amount">
+                                        ${money(
+                                            t.amount,
+                                            currency
+                                        )}
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="status-badge">
+                                        ${escapeHtml(status)}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="description">
+                                        ${escapeHtml(description)}
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }
+                ).join("");
+
+        }
+
+
+        /* ------------------------------------------------------
+           SECTION
+        ------------------------------------------------------ */
+
+        return `
+
+            <div class="report-section">
+
+                <div class="
+                    section-header
+                    ${sectionClass}
+                ">
+
+                    <div>
+
+                        <div class="section-title">
+                            ${title}
+                        </div>
+
+                        <div class="section-subtitle">
+                            ${subtitle}
+                        </div>
+
+                    </div>
+
+
+                    <div class="section-total">
+
+                        ${money(
+                            sectionTotal,
+                            records[0]?.currency || "USD"
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <table class="transfer-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>#</th>
+
+                            <th>
+                                Reference / Date
+                            </th>
+
+                            <th>
+                                From
+                            </th>
+
+                            <th>
+                                Direction
+                            </th>
+
+                            <th>
+                                To
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Description
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        ${rows}
+
+                    </tbody>
+
+
+                    <tfoot>
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="total-label">
+
+                                SECTION TOTAL
+
+                            </td>
+
+                            <td
+                                colspan="3"
+                                class="total-value">
+
+                                ${money(
+                                    sectionTotal,
+                                    records[0]?.currency || "USD"
+                                )}
+
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* ==========================================================
+       BUILD FULL REPORT
+    ========================================================== */
+
+    const reportHtml = `
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+    All Transfers Financial Report
+</title>
+
+
+<style>
+
+/* ==========================================================
+   GLOBAL
+========================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+
+    background: #eef2f7;
+
+    color: #172033;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+}
+
+
+/* ==========================================================
+   REPORT
+========================================================== */
+
+.invoice {
+
+    width: 100%;
+
+    max-width: 1500px;
+
+    margin: 30px auto;
+
+    background: #ffffff;
+
+    padding: 42px;
+
+}
+
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.header {
+
+    display: flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        flex-start;
+
+    padding-bottom: 28px;
+
+    border-bottom:
+        2px solid #e7ebf0;
+
+}
+
+
+.company-name {
+
+    font-size: 25px;
+
+    font-weight: 900;
+
+    letter-spacing:
+        -.6px;
+
+}
+
+
+.company-subtitle {
+
+    margin-top: 7px;
+
+    color: #7c8798;
+
+    font-size: 12px;
+
+}
+
+
+.report-right {
+
+    text-align: right;
+
+}
+
+
+.report-right h1 {
+
+    margin: 0;
+
+    font-size: 25px;
+
+    font-weight: 900;
+
+    text-transform:
+        uppercase;
+
+}
+
+
+.report-right p {
+
+    margin: 7px 0 0;
+
+    color: #8490a2;
+
+    font-size: 11px;
+
+}
+
+
+/* ==========================================================
+   CURRENT USER
+========================================================== */
+
+.user-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 14px;
+
+    margin-top: 25px;
+
+}
+
+
+.user-card {
+
+    border:
+        1px solid #e4e9ef;
+
+    border-radius: 10px;
+
+    padding: 14px 16px;
+
+    background:
+        #fafbfd;
+
+}
+
+
+.user-label {
+
+    color: #8a94a5;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    text-transform:
+        uppercase;
+
+    letter-spacing:
+        .7px;
+
+}
+
+
+.user-value {
+
+    margin-top: 6px;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+}
+
+
+/* ==========================================================
+   SUMMARY
+========================================================== */
+
+.summary {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 15px;
+
+    margin:
+        25px 0 35px;
+
+}
+
+
+.summary-card {
+
+    border:
+        1px solid #e4e9ef;
+
+    border-radius: 12px;
+
+    padding: 18px;
+
+    background: #fff;
+
+}
+
+
+.summary-label {
+
+    color: #7b8797;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    text-transform:
+        uppercase;
+
+}
+
+
+.summary-value {
+
+    margin-top: 8px;
+
+    font-size: 20px;
+
+    font-weight: 900;
+
+}
+
+
+.summary-count {
+
+    margin-top: 5px;
+
+    color: #929baa;
+
+    font-size: 10px;
+
+}
+
+
+/* ==========================================================
+   SECTION
+========================================================== */
+
+.report-section {
+
+    margin-top: 32px;
+
+    page-break-inside:
+        avoid;
+
+}
+
+
+.section-header {
+
+    display: flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    padding:
+        17px 20px;
+
+    color: #fff;
+
+}
+
+
+.account-section {
+
+    background:
+        #1d4ed8;
+
+}
+
+
+.deposit-section {
+
+    background:
+        #059669;
+
+}
+
+
+.withdraw-section {
+
+    background:
+        #dc2626;
+
+}
+
+
+.section-title {
+
+    font-size: 15px;
+
+    font-weight: 900;
+
+}
+
+
+.section-subtitle {
+
+    margin-top: 4px;
+
+    color:
+        rgba(255,255,255,.75);
+
+    font-size: 10px;
+
+}
+
+
+.section-total {
+
+    font-size: 17px;
+
+    font-weight: 900;
+
+}
+
+
+/* ==========================================================
+   TABLE
+========================================================== */
+
+.transfer-table {
+
+    width: 100%;
+
+    border-collapse:
+        collapse;
+
+    border:
+        1px solid #e3e8ee;
+
+}
+
+
+.transfer-table th {
+
+    padding:
+        11px 9px;
+
+    background:
+        #f7f9fb;
+
+    color:
+        #6f7b8c;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    text-align:
+        left;
+
+    text-transform:
+        uppercase;
+
+    border-bottom:
+        1px solid #dfe5eb;
+
+}
+
+
+.transfer-table td {
+
+    padding:
+        12px 9px;
+
+    border-bottom:
+        1px solid #edf0f3;
+
+    font-size: 10px;
+
+    vertical-align:
+        middle;
+
+}
+
+
+.transfer-table tbody tr:nth-child(even) {
+
+    background:
+        #fbfcfd;
+
+}
+
+
+.number-cell {
+
+    text-align:
+        center;
+
+    color:
+        #7c8798;
+
+    font-weight:
+        700;
+
+}
+
+
+.reference {
+
+    font-weight:
+        800;
+
+}
+
+
+.date {
+
+    margin-top: 4px;
+
+    color:
+        #8a94a5;
+
+    font-size:
+        8px;
+
+}
+
+
+.party-name {
+
+    font-weight:
+        800;
+
+}
+
+
+.party-type {
+
+    margin-top: 3px;
+
+    color:
+        #8a94a5;
+
+    font-size:
+        8px;
+
+}
+
+
+.direction-cell {
+
+    width:
+        45px;
+
+    text-align:
+        center;
+
+    color:
+        #94a3b8;
+
+    font-size:
+        18px;
+
+}
+
+
+.amount {
+
+    white-space:
+        nowrap;
+
+}
+
+
+.status-badge {
+
+    display:
+        inline-block;
+
+    padding:
+        4px 8px;
+
+    border-radius:
+        20px;
+
+    background:
+        #ecfdf5;
+
+    color:
+        #047857;
+
+    font-size:
+        8px;
+
+    font-weight:
+        900;
+
+}
+
+
+.description {
+
+    color:
+        #687386;
+
+    max-width:
+        180px;
+
+    line-height:
+        1.4;
+
+}
+
+
+/* ==========================================================
+   EMPTY
+========================================================== */
+
+.empty-row {
+
+    padding:
+        30px !important;
+
+    text-align:
+        center;
+
+    color:
+        #98a2b3;
+
+    font-size:
+        10px;
+
+}
+
+
+/* ==========================================================
+   FOOTER TOTAL
+========================================================== */
+
+.transfer-table tfoot td {
+
+    padding:
+        13px 9px;
+
+    background:
+        #f7f9fb;
+
+    font-weight:
+        900;
+
+}
+
+
+.total-label {
+
+    text-align:
+        right;
+
+    color:
+        #667085;
+
+    font-size:
+        9px;
+
+}
+
+
+.total-value {
+
+    text-align:
+        right;
+
+    font-size:
+        11px;
+
+}
+
+
+/* ==========================================================
+   GRAND TOTAL
+========================================================== */
+
+.grand-total {
+
+    margin-top:
+        35px;
+
+    padding:
+        25px;
+
+    background:
+        #111827;
+
+    border-radius:
+        12px;
+
+    color:
+        #fff;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+}
+
+
+.grand-label {
+
+    color:
+        #9ca3af;
+
+    font-size:
+        9px;
+
+    font-weight:
+        800;
+
+    text-transform:
+        uppercase;
+
+}
+
+
+.grand-value {
+
+    margin-top:
+        5px;
+
+    font-size:
+        25px;
+
+    font-weight:
+        900;
+
+}
+
+
+/* ==========================================================
+   SIGNATURE
+========================================================== */
+
+.signatures {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:
+        100px;
+
+    margin-top:
+        55px;
+
+}
+
+
+.signature {
+
+    padding-top:
+        9px;
+
+    border-top:
+        1px solid #222;
+
+    font-size:
+        9px;
+
+    font-weight:
+        700;
+
+}
+
+
+/* ==========================================================
+   FOOTER
+========================================================== */
+
+.footer {
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    margin-top:
+        35px;
+
+    padding-top:
+        15px;
+
+    border-top:
+        1px solid #e5e7eb;
+
+    color:
+        #8b95a5;
+
+    font-size:
+        8px;
+
+}
+
+
+/* ==========================================================
+   PRINT
+========================================================== */
+
+@media print {
+
+    @page {
+
+        size:
+            A4 landscape;
+
+        margin:
+            10mm;
+
+    }
+
+
+    body {
+
+        background:
+            #fff;
+
+    }
+
+
+    .invoice {
+
+        max-width:
+            none;
+
+        margin:
+            0;
+
+        padding:
+            0;
+
+    }
+
+
+    .report-section {
+
+        page-break-inside:
+            auto;
+
+    }
+
+
+    tr {
+
+        page-break-inside:
+            avoid;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="invoice">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="header">
+
+        <div>
+
+            <div class="company-name">
+                ACCOUNT MANAGEMENT SYSTEM
+            </div>
+
+            <div class="company-subtitle">
+                Financial Control • Transfers • Savings
+            </div>
+
+        </div>
+
+
+        <div class="report-right">
+
+            <h1>
+                All Transfers
+            </h1>
+
+            <p>
+                Complete Financial Movement Report
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CURRENT USER
+    ====================================================== -->
+
+    <div class="user-grid">
+
+
+        <div class="user-card">
+
+            <div class="user-label">
+                Prepared By
+            </div>
+
+            <div class="user-value">
+                ${escapeHtml(currentUser.name)}
+            </div>
+
+        </div>
+
+
+        <div class="user-card">
+
+            <div class="user-label">
+                Username
+            </div>
+
+            <div class="user-value">
+                ${escapeHtml(
+                    currentUser.username || "-"
+                )}
+            </div>
+
+        </div>
+
+
+        <div class="user-card">
+
+            <div class="user-label">
+                Role
+            </div>
+
+            <div class="user-value">
+                ${escapeHtml(currentUser.role)}
+            </div>
+
+        </div>
+
+
+        <div class="user-card">
+
+            <div class="user-label">
+                Generated
+            </div>
+
+            <div class="user-value">
+                ${escapeHtml(generatedDate)}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY
+    ====================================================== -->
+
+    <div class="summary">
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Account Transfers
+            </div>
+
+            <div class="summary-value">
+                ${money(totalTransfers)}
+            </div>
+
+            <div class="summary-count">
+                ${accountTransfers.length}
+                transactions
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Saving Deposits
+            </div>
+
+            <div class="summary-value">
+                ${money(totalDeposits)}
+            </div>
+
+            <div class="summary-count">
+                ${deposits.length}
+                transactions
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Saving Withdrawals
+            </div>
+
+            <div class="summary-value">
+                ${money(totalWithdrawals)}
+            </div>
+
+            <div class="summary-count">
+                ${withdrawals.length}
+                transactions
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Total Records
+            </div>
+
+            <div class="summary-value">
+                ${totalRecords}
+            </div>
+
+            <div class="summary-count">
+                Complete report
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         ACCOUNT TRANSFERS
+    ====================================================== -->
+
+    ${buildSection(
+
+        "ACCOUNT → ACCOUNT",
+
+        "Transfers between financial accounts",
+
+        accountTransfers,
+
+        totalTransfers,
+
+        "account-section"
+
+    )}
+
+
+    <!-- =====================================================
+         DEPOSITS
+    ====================================================== -->
+
+    ${buildSection(
+
+        "ACCOUNT → SAVING",
+
+        "Deposits made from accounts into savings",
+
+        deposits,
+
+        totalDeposits,
+
+        "deposit-section"
+
+    )}
+
+
+    <!-- =====================================================
+         WITHDRAWALS
+    ====================================================== -->
+
+    ${buildSection(
+
+        "SAVING → ACCOUNT",
+
+        "Withdrawals made from savings into accounts",
+
+        withdrawals,
+
+        totalWithdrawals,
+
+        "withdraw-section"
+
+    )}
+
+
+    <!-- =====================================================
+         GRAND TOTAL
+    ====================================================== -->
+
+    <div class="grand-total">
+
+
+        <div>
+
+            <div class="grand-label">
+                Total Financial Movements
+            </div>
+
+            <div class="grand-value">
+                ${money(grandTotal)}
+            </div>
+
+        </div>
+
+
+        <div style="text-align:right">
+
+            <div class="grand-label">
+                Total Transactions
+            </div>
+
+            <div class="grand-value">
+                ${totalRecords}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         SIGNATURE
+    ====================================================== -->
+
+    <div class="signatures">
+
+        <div class="signature">
+
+            Prepared By:
+            ${escapeHtml(currentUser.name)}
+
+        </div>
+
+
+        <div class="signature">
+
+            Authorized Signature
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <div class="footer">
+
+        <span>
+            Confidential Financial Report
+        </span>
+
+        <span>
+            Account Management System
+        </span>
+
+        <span>
+            ${escapeHtml(generatedDate)}
+        </span>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>
+
+`;
+
+
+    /* ==========================================================
+       OPEN PRINT WINDOW
+    ========================================================== */
+
+    const printWindow =
+        window.open(
+            "",
+            "_blank",
+            "width=1600,height=1000"
+        );
+
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow pop-ups for printing."
+        );
+
+        return;
+
+    }
+
+
+    printWindow.document.open();
+
+    printWindow.document.write(
+        reportHtml
+    );
+
+    printWindow.document.close();
+
+
+    /* ==========================================================
+       PRINT AFTER PAGE LOAD
+    ========================================================== */
+
+    printWindow.onload = function() {
+
+        setTimeout(
+            function() {
+
+                printWindow.focus();
+
+                printWindow.print();
+
+            },
+            500
+        );
+
+    };
+
+}
+
+</script>
+
+
+
+
+
+<!-- ============================================================
+     RESPONSIVE CSS
+============================================================ -->
+
+<style>
+
+/* ============================================================
+   ACCOUNTS HEADER
+============================================================ */
+
+.accounts-page-header {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+}
+
+
+/* ============================================================
+   LEFT
+============================================================ */
+
+.accounts-header-left {
+
+    min-width: 0;
+
+    flex: 1 1 auto;
+
+}
+
+
+/* ============================================================
+   RIGHT
+============================================================ */
+
+.accounts-header-right {
+
+    flex: 0 0 auto;
+
+    margin-left: auto;
+
+}
+
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+
+.accounts-header-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+
+}
+
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+
+.account-header-btn {
+
+    min-height: 40px;
+
+    white-space: nowrap;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 3px;
+
+}
+
+
+/* ============================================================
+   LARGE TABLET
+============================================================ */
+
+@media (max-width: 1200px) {
+
+    .accounts-page-header {
+
+        align-items: flex-start;
+
+    }
+
+    .accounts-header-actions {
+
+        justify-content: flex-end;
+
+    }
+
+    .account-header-btn {
+
+        font-size: 13px;
+
+        padding-left: 11px;
+
+        padding-right: 11px;
+
+    }
+
+}
+
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width: 992px) {
+
+    .accounts-page-header {
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+        gap: 15px;
+
+    }
+
+    .accounts-header-left {
+
+        width: 100%;
+
+    }
+
+    .accounts-header-right {
+
+        width: 100%;
+
+        margin-left: 0;
+
+    }
+
+    .accounts-header-actions {
+
+        width: 100%;
+
+        justify-content: flex-start;
+
+    }
+
+    .account-header-btn {
+
+        flex: 0 1 auto;
+
+    }
+
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 767px) {
+
+    .accounts-page-header {
+
+        padding-left: 12px;
+
+        padding-right: 12px;
+
+    }
+
+    .accounts-header-left {
+
+        width: 100%;
+
+    }
+
+    .accounts-header-left
+    .page-header-title h5 {
+
+        font-size: 18px;
+
+        margin-bottom: 6px;
+
+    }
+
+    .accounts-header-left
+    .breadcrumb {
+
+        margin-bottom: 0;
+
+        font-size: 12px;
+
+    }
+
+    .accounts-header-right {
+
+        width: 100%;
+
+    }
+
+    .accounts-header-actions {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        width: 100%;
+
+        gap: 8px;
+
+    }
+
+    .account-header-btn {
+
+        width: 100%;
+
+        min-height: 44px;
+
+        padding-left: 7px;
+
+        padding-right: 7px;
+
+        font-size: 11.5px;
+
+        white-space: normal;
+
+        text-align: center;
+
+        line-height: 1.25;
+
+    }
+
+    .account-header-btn i {
+
+        margin-right: 4px !important;
+
+        flex-shrink: 0;
+
+    }
+
+}
+
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 480px) {
+
+    .accounts-page-header {
+
+        gap: 12px;
+
+    }
+
+    .accounts-header-actions {
+
+        grid-template-columns: 1fr;
+
+        gap: 8px;
+
+    }
+
+    .account-header-btn {
+
+        width: 100%;
+
+        min-height: 44px;
+
+        font-size: 12px;
+
+    }
+
+}
+
+
+/* ============================================================
+   VERY SMALL DEVICES
+============================================================ */
+
+@media (max-width: 360px) {
+
+    .accounts-page-header {
+
+        padding-left: 8px;
+
+        padding-right: 8px;
+
+    }
+
+    .accounts-header-left
+    .page-header-title h5 {
+
+        font-size: 17px;
+
+    }
+
+    .account-header-btn {
+
+        min-height: 42px;
+
+        font-size: 11px;
+
+    }
+
+}
+
+</style>
+
+
+<style>
+/* =========================================================
+   ACCOUNT TRANSFERS — PROFESSIONAL REPORT SYSTEM
+   ========================================================= */
+
+:root {
+    --at-primary: #0b2a5b;
+    --at-primary-2: #163f7a;
+    --at-blue: #2563eb;
+    --at-green: #16a34a;
+    --at-red: #dc2626;
+    --at-orange: #ea580c;
+    --at-purple: #7c3aed;
+    --at-dark: #0f172a;
+    --at-muted: #64748b;
+    --at-border: #e2e8f0;
+    --at-bg: #f5f7fb;
+    --at-white: #ffffff;
+    --at-shadow: 0 10px 35px rgba(15, 23, 42, .08);
+    --at-radius: 18px;
+}
+
+.account-transfer-page {
+    background: var(--at-bg);
+    min-height: 100vh;
+    padding: 24px;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.at-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.at-title-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.at-title-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background: linear-gradient(
+        135deg,
+        var(--at-primary),
+        var(--at-blue)
+    );
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, .25);
+}
+
+.at-title h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--at-dark);
+}
+
+.at-title p {
+    margin: 5px 0 0;
+    color: var(--at-muted);
+    font-size: 13px;
+}
+
+.at-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.at-btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 17px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: .2s ease;
+}
+
+.at-btn:hover {
+    transform: translateY(-1px);
+}
+
+.at-btn-primary {
+    color: #fff;
+    background: linear-gradient(
+        135deg,
+        var(--at-primary),
+        var(--at-blue)
+    );
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
+}
+
+.at-btn-light {
+    background: #fff;
+    color: var(--at-dark);
+    border: 1px solid var(--at-border);
+}
+
+.at-btn-success {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.at-btn-danger {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* =========================================================
+   CURRENT USER BAR
+   ========================================================= */
+
+.at-user-card {
+    background: #fff;
+    border: 1px solid var(--at-border);
+    border-radius: var(--at-radius);
+    padding: 15px 18px;
+    box-shadow: var(--at-shadow);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.at-user-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.at-user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(
+        135deg,
+        var(--at-primary),
+        var(--at-blue)
+    );
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.at-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.at-user-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--at-dark);
+}
+
+.at-user-email {
+    font-size: 12px;
+    color: var(--at-muted);
+}
+
+.at-user-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.at-chip {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--at-border);
+    color: var(--at-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   SUMMARY
+   ========================================================= */
+
+.at-summary-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.at-stat {
+    background: #fff;
+    border: 1px solid var(--at-border);
+    border-radius: var(--at-radius);
+    padding: 19px;
+    box-shadow: var(--at-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.at-stat::after {
+    content: "";
+    position: absolute;
+    right: -25px;
+    top: -25px;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, .06);
+}
+
+.at-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.at-stat.blue .at-stat-icon {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.at-stat.green .at-stat-icon {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.at-stat.red .at-stat-icon {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.at-stat.purple .at-stat-icon {
+    color: #7c3aed;
+    background: #f5f3ff;
+}
+
+.at-stat-label {
+    font-size: 11px;
+    color: var(--at-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.at-stat-value {
+    font-size: 24px;
+    font-weight: 850;
+    color: var(--at-dark);
+    margin-top: 5px;
+}
+
+.at-stat-small {
+    font-size: 11px;
+    color: var(--at-muted);
+    margin-top: 4px;
+}
+
+/* =========================================================
+   TYPE SUMMARY
+   ========================================================= */
+
+.at-type-summary {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.at-type-card {
+    background: #fff;
+    border: 1px solid var(--at-border);
+    border-radius: var(--at-radius);
+    padding: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--at-shadow);
+}
+
+.at-type-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.at-type-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.deposit-icon {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.withdraw-icon {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.transfer-icon {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.at-type-title {
+    font-weight: 800;
+    color: var(--at-dark);
+    font-size: 13px;
+}
+
+.at-type-count {
+    font-size: 11px;
+    color: var(--at-muted);
+}
+
+.at-type-amount {
+    font-size: 15px;
+    font-weight: 850;
+}
+
+/* =========================================================
+   FILTER PANEL
+   ========================================================= */
+
+.at-filter-card {
+    background: #fff;
+    border: 1px solid var(--at-border);
+    border-radius: var(--at-radius);
+    box-shadow: var(--at-shadow);
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.at-filter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.at-filter-head h3 {
+    margin: 0;
+    color: var(--at-dark);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.at-filter-grid {
+    display: grid;
+    grid-template-columns:
+        2fr 1fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.at-field label {
+    display: block;
+    font-size: 11px;
+    color: var(--at-muted);
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.at-field input,
+.at-field select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--at-border);
+    border-radius: 11px;
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--at-dark);
+    background: #fff;
+    outline: none;
+}
+
+.at-field input:focus,
+.at-field select:focus {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.at-table-card {
+    background: #fff;
+    border: 1px solid var(--at-border);
+    border-radius: var(--at-radius);
+    box-shadow: var(--at-shadow);
+    overflow: hidden;
+}
+
+.at-table-header {
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--at-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.at-table-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.at-table-title h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 850;
+    color: var(--at-dark);
+}
+
+.at-count-badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.at-search {
+    position: relative;
+    width: 260px;
+}
+
+.at-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.at-search input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--at-border);
+    border-radius: 10px;
+    padding: 0 12px 0 33px;
+    font-size: 12px;
+    outline: none;
+}
+
+.at-table-wrap {
+    overflow-x: auto;
+}
+
+.at-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1150px;
+}
+
+.at-table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 850;
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--at-border);
+    white-space: nowrap;
+}
+
+.at-table tbody td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.at-table tbody tr {
+    transition: .15s ease;
+}
+
+.at-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.at-ref {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    color: #1d4ed8;
+}
+
+.at-date {
+    white-space: nowrap;
+    color: #475569;
+    font-size: 11px;
+}
+
+.at-amount {
+    font-weight: 850;
+    color: var(--at-dark);
+    white-space: nowrap;
+}
+
+.at-route {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 290px;
+}
+
+.at-party {
+    min-width: 100px;
+}
+
+.at-party-name {
+    font-weight: 800;
+    color: var(--at-dark);
+    font-size: 11px;
+}
+
+.at-party-type {
+    color: var(--at-muted);
+    font-size: 9px;
+    margin-top: 2px;
+}
+
+.at-arrow {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.at-route-account {
+    color: #1d4ed8;
+}
+
+.at-route-saving {
+    color: #7c3aed;
+}
+
+.at-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.at-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.at-status-completed {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.at-status-pending {
+    color: #a16207;
+    background: #fef9c3;
+}
+
+.at-status-failed,
+.at-status-cancelled {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.at-action-group {
+    display: flex;
+    gap: 5px;
+}
+
+.at-icon-btn {
+    width: 31px;
+    height: 31px;
+    border: 1px solid var(--at-border);
+    background: #fff;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #475569;
+    transition: .15s;
+}
+
+.at-icon-btn:hover {
+    background: #f8fafc;
+    color: var(--at-blue);
+    border-color: #bfdbfe;
+}
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+.at-empty {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.at-empty-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    font-size: 25px;
+}
+
+.at-empty h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--at-dark);
+}
+
+.at-empty p {
+    color: var(--at-muted);
+    font-size: 12px;
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
+.at-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .62);
+    backdrop-filter: blur(7px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.at-modal.show {
+    display: flex;
+}
+
+.at-modal-box {
+    width: min(940px, 100%);
+    max-height: 94vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.25);
+}
+
+.at-modal-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--at-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+}
+
+.at-modal-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 850;
+    color: var(--at-dark);
+}
+
+.at-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: #f1f5f9;
+    cursor: pointer;
+    color: #475569;
+}
+
+.at-modal-body {
+    padding: 22px;
+}
+
+/* =========================================================
+   INVOICE
+   ========================================================= */
+
+.invoice {
+    max-width: 850px;
+    margin: auto;
+    background: #fff;
+}
+
+.invoice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--at-primary);
+}
+
+.invoice-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.invoice-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        var(--at-primary),
+        var(--at-blue)
+    );
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.invoice-brand h2 {
+    margin: 0;
+    color: var(--at-dark);
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.invoice-brand p {
+    margin: 3px 0 0;
+    color: var(--at-muted);
+    font-size: 10px;
+}
+
+.invoice-heading {
+    text-align: right;
+}
+
+.invoice-heading h1 {
+    margin: 0;
+    color: var(--at-primary);
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.invoice-heading span {
+    display: block;
+    color: var(--at-muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.invoice-reference {
+    margin-top: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--at-border);
+    border-radius: 13px;
+    padding: 13px 15px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.invoice-meta-label {
+    font-size: 9px;
+    color: var(--at-muted);
+    text-transform: uppercase;
+    font-weight: 850;
+}
+
+.invoice-meta-value {
+    font-size: 12px;
+    font-weight: 850;
+    color: var(--at-dark);
+    margin-top: 4px;
+}
+
+.invoice-route {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 70px 1fr;
+    align-items: center;
+    gap: 15px;
+}
+
+.invoice-party {
+    border: 1px solid var(--at-border);
+    border-radius: 15px;
+    padding: 17px;
+    background: #fff;
+}
+
+.invoice-party-label {
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--at-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.invoice-party-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--at-dark);
+}
+
+.invoice-party-type {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--at-muted);
+}
+
+.invoice-party-id {
+    margin-top: 9px;
+    font-size: 9px;
+    font-family: monospace;
+    color: #64748b;
+    word-break: break-all;
+}
+
+.invoice-arrow {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+}
+
+.invoice-amount {
+    margin-top: 20px;
+    border-radius: 16px;
+    background: linear-gradient(
+        135deg,
+        #0b2a5b,
+        #1d4ed8
+    );
+    color: #fff;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.invoice-amount-label {
+    font-size: 10px;
+    opacity: .75;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.invoice-amount-value {
+    font-size: 30px;
+    font-weight: 900;
+    margin-top: 3px;
+}
+
+.invoice-status {
+    padding: 7px 11px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.invoice-section {
+    margin-top: 22px;
+}
+
+.invoice-section-title {
+    font-size: 11px;
+    color: var(--at-dark);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--at-border);
+    margin-bottom: 10px;
+}
+
+.invoice-balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.balance-card {
+    border: 1px solid var(--at-border);
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.balance-card h4 {
+    margin: 0 0 12px;
+    font-size: 11px;
+    color: var(--at-dark);
+}
+
+.balance-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.balance-line:last-child {
+    border-bottom: 0;
+}
+
+.balance-line span:first-child {
+    color: var(--at-muted);
+    font-size: 10px;
+}
+
+.balance-line span:last-child {
+    color: var(--at-dark);
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.invoice-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1px solid var(--at-border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.invoice-detail {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--at-border);
+}
+
+.invoice-detail:nth-child(odd) {
+    border-right: 1px solid var(--at-border);
+}
+
+.invoice-detail-label {
+    color: var(--at-muted);
+    font-size: 9px;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.invoice-detail-value {
+    color: var(--at-dark);
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 4px;
+    word-break: break-word;
+}
+
+.invoice-description {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.invoice-footer {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid var(--at-border);
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 9px;
+    color: var(--at-muted);
+}
+
+.invoice-footer strong {
+    color: var(--at-dark);
+}
+
+/* =========================================================
+   FULL REPORT PRINT AREA
+   ========================================================= */
+
+.full-report {
+    display: none;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .at-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .at-filter-grid {
+        grid-template-columns:
+            repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+
+    .account-transfer-page {
+        padding: 12px;
+    }
+
+    .at-summary-grid,
+    .at-type-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .at-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .at-header {
+        align-items: flex-start;
+    }
+
+    .at-header-actions {
+        width: 100%;
+    }
+
+    .at-header-actions .at-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .at-search {
+        width: 100%;
+    }
+
+    .invoice-top {
+        flex-direction: column;
+    }
+
+    .invoice-heading {
+        text-align: left;
+    }
+
+    .invoice-reference {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-route {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-arrow {
+        transform: rotate(90deg);
+    }
+
+    .invoice-balance-grid,
+    .invoice-details {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-detail:nth-child(odd) {
+        border-right: 0;
+    }
+}
+
+/* =========================================================
+   PRINT
+   ========================================================= */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .account-transfer-page {
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    .no-print,
+    .at-header,
+    .at-user-card,
+    .at-summary-grid,
+    .at-type-summary,
+    .at-filter-card,
+    .at-table-card,
+    .at-modal-header,
+    .at-modal-body > .no-print {
+        display: none !important;
+    }
+
+    .at-modal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+    }
+
+    .at-modal-box {
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+    }
+
+    .at-modal-body {
+        padding: 0 !important;
+    }
+
+    .invoice {
+        max-width: 100% !important;
+    }
+}
+</style>
+
+
+<div class="account-transfer-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="at-header no-print">
+
+        <div class="at-title-area">
+
+            <div class="at-title-icon">
+                <i class="feather-repeat"></i>
+            </div>
+
+            <div class="at-title">
+
+                <h1>Account Transfer Reports</h1>
+
+                <p>
+                    Complete financial transfer history,
+                    invoices and balance movement reports
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="at-header-actions">
+
+            <button
+                type="button"
+                class="at-btn at-btn-light"
+                onclick="resetFilters()"
+            >
+                <i class="feather-refresh-cw"></i>
+                Reset
+            </button>
+
+            <button
+                type="button"
+                class="at-btn at-btn-light"
+                onclick="printFullReport()"
+            >
+                <i class="feather-printer"></i>
+                Print Full Report
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CURRENT USER
+         ===================================================== -->
+
+    <div class="at-user-card no-print">
+
+        <div class="at-user-left">
+
+            <div class="at-user-avatar">
+
+                {% if current_user.photo %}
+                    <img
+                        src="{{ current_user.photo }}"
+                        alt="Profile"
+                    >
+                {% else %}
+
+                    {% set user_name =
+                        current_user.fullname
+                        or current_user.username
+                        or 'User'
+                    %}
+
+                    {{ user_name[:1]|upper }}
+
+                {% endif %}
+
+            </div>
+
+
+            <div>
+
+                <div class="at-user-name">
+
+                    {{ current_user.fullname
+                       or current_user.username
+                       or 'Current User' }}
+
+                </div>
+
+                <div class="at-user-email">
+
+                    {{ current_user.email
+                       or 'No email available' }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="at-user-meta">
+
+            <span class="at-chip">
+                <i class="feather-user"></i>
+                {{ current_user.username or 'User' }}
+            </span>
+
+            <span class="at-chip">
+                <i class="feather-shield"></i>
+                {{ current_user.role or 'user' }}
+            </span>
+
+            {% if current_user.phone %}
+
+            <span class="at-chip">
+                <i class="feather-phone"></i>
+                {{ current_user.phone }}
+            </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="at-summary-grid no-print">
+
+        <div class="at-stat blue">
+
+            <div class="at-stat-icon">
+                <i class="feather-repeat"></i>
+            </div>
+
+            <div class="at-stat-label">
+                Total Transfers
+            </div>
+
+            <div
+                class="at-stat-value"
+                id="summaryTotalTransfers"
+            >
+                {{ total_transfers|default(0) }}
+            </div>
+
+            <div class="at-stat-small">
+                All recorded movements
+            </div>
+
+        </div>
+
+
+        <div class="at-stat purple">
+
+            <div class="at-stat-icon">
+                <i class="feather-dollar-sign"></i>
+            </div>
+
+            <div class="at-stat-label">
+                Total Movement
+            </div>
+
+            <div
+                class="at-stat-value"
+                id="summaryTotalAmount"
+            >
+                ${{ "{:,.2f}".format(total_amount|default(0)) }}
+            </div>
+
+            <div class="at-stat-small">
+                Combined transfer value
+            </div>
+
+        </div>
+
+
+        <div class="at-stat green">
+
+            <div class="at-stat-icon">
+                <i class="feather-arrow-down-left"></i>
+            </div>
+
+            <div class="at-stat-label">
+                Saving Deposits
+            </div>
+
+            <div
+                class="at-stat-value"
+                id="summaryDeposits"
+            >
+                ${{ "{:,.2f}".format(total_deposits|default(0)) }}
+            </div>
+
+            <div class="at-stat-small">
+                {{ deposit_count|default(0) }} deposit(s)
+            </div>
+
+        </div>
+
+
+        <div class="at-stat red">
+
+            <div class="at-stat-icon">
+                <i class="feather-arrow-up-right"></i>
+            </div>
+
+            <div class="at-stat-label">
+                Saving Withdrawals
+            </div>
+
+            <div
+                class="at-stat-value"
+                id="summaryWithdrawals"
+            >
+                ${{ "{:,.2f}".format(total_withdrawals|default(0)) }}
+            </div>
+
+            <div class="at-stat-small">
+                {{ withdrawal_count|default(0) }} withdrawal(s)
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         TYPE SUMMARY
+         ===================================================== -->
+
+    <div class="at-type-summary no-print">
+
+        <div class="at-type-card">
+
+            <div class="at-type-left">
+
+                <div class="at-type-icon deposit-icon">
+                    <i class="feather-download"></i>
+                </div>
+
+                <div>
+
+                    <div class="at-type-title">
+                        Account → Saving
+                    </div>
+
+                    <div class="at-type-count">
+                        {{ deposit_count|default(0) }} transaction(s)
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="at-type-amount">
+                ${{ "{:,.2f}".format(total_deposits|default(0)) }}
+            </div>
+
+        </div>
+
+
+        <div class="at-type-card">
+
+            <div class="at-type-left">
+
+                <div class="at-type-icon withdraw-icon">
+                    <i class="feather-upload"></i>
+                </div>
+
+                <div>
+
+                    <div class="at-type-title">
+                        Saving → Account
+                    </div>
+
+                    <div class="at-type-count">
+                        {{ withdrawal_count|default(0) }} transaction(s)
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="at-type-amount">
+                ${{ "{:,.2f}".format(total_withdrawals|default(0)) }}
+            </div>
+
+        </div>
+
+
+        <div class="at-type-card">
+
+            <div class="at-type-left">
+
+                <div class="at-type-icon transfer-icon">
+                    <i class="feather-shuffle"></i>
+                </div>
+
+                <div>
+
+                    <div class="at-type-title">
+                        Account → Account
+                    </div>
+
+                    <div class="at-type-count">
+                        {{ account_transfer_count|default(0) }} transaction(s)
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="at-type-amount">
+                ${{ "{:,.2f}".format(total_account_transfers|default(0)) }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTERS
+         ===================================================== -->
+
+    <div class="at-filter-card no-print">
+
+        <div class="at-filter-head">
+
+            <h3>
+                <i class="feather-filter"></i>
+                Report Filters
+            </h3>
+
+            <span
+                class="at-chip"
+                id="visibleCount"
+            >
+                {{ total_transfers|default(0) }} records
+            </span>
+
+        </div>
+
+
+        <div class="at-filter-grid">
+
+            <div class="at-field">
+
+                <label>Search</label>
+
+                <input
+                    type="text"
+                    id="filterSearch"
+                    placeholder="Reference, account, saving..."
+                >
+
+            </div>
+
+
+            <div class="at-field">
+
+                <label>Transfer Type</label>
+
+                <select id="filterType">
+
+                    <option value="">
+                        All Types
+                    </option>
+
+                    <option value="account_to_account">
+                        Account → Account
+                    </option>
+
+                    <option value="account_to_saving">
+                        Account → Saving
+                    </option>
+
+                    <option value="saving_to_account">
+                        Saving → Account
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="at-field">
+
+                <label>Transaction</label>
+
+                <select id="filterTransaction">
+
+                    <option value="">
+                        All Transactions
+                    </option>
+
+                    <option value="Transfer">
+                        Transfer
+                    </option>
+
+                    <option value="Deposit">
+                        Deposit
+                    </option>
+
+                    <option value="Withdraw">
+                        Withdraw
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="at-field">
+
+                <label>Status</label>
+
+                <select id="filterStatus">
+
+                    <option value="">
+                        All Status
+                    </option>
+
+                    <option value="Completed">
+                        Completed
+                    </option>
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                    <option value="Failed">
+                        Failed
+                    </option>
+
+                    <option value="Cancelled">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="at-field">
+
+                <label>Date</label>
+
+                <input
+                    type="date"
+                    id="filterDate"
+                >
+
+            </div>
+
+
+            <button
+                type="button"
+                class="at-btn at-btn-primary"
+                onclick="applyFilters()"
+            >
+                <i class="feather-search"></i>
+                Apply
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         TABLE
+         ===================================================== -->
+
+    <div class="at-table-card no-print">
+
+        <div class="at-table-header">
+
+            <div class="at-table-title">
+
+                <h3>
+                    Transfer Ledger
+                </h3>
+
+                <span class="at-count-badge">
+                    {{ total_transfers|default(0) }} Total
+                </span>
+
+            </div>
+
+
+            <div class="at-search">
+
+                <i class="feather-search"></i>
+
+                <input
+                    type="text"
+                    id="quickSearch"
+                    placeholder="Quick search..."
+                >
+
+            </div>
+
+        </div>
+
+
+        {% if transfers %}
+
+        <div class="at-table-wrap">
+
+            <table class="at-table" id="leadList">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Date</th>
+
+                        <th>Reference</th>
+
+                        <th>Transfer Route</th>
+
+                        <th>Type</th>
+
+                        <th>Amount</th>
+
+                        <th>Status</th>
+
+                        <th>Description</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for transfer in transfers %}
+
+                    <tr
+                        class="transfer-row"
+                        data-index="{{ loop.index0 }}"
+                        data-search="
+                            {{ transfer.reference_no }}
+                            {{ transfer.from_name }}
+                            {{ transfer.to_name }}
+                            {{ transfer.description }}
+                            {{ transfer.transaction_type }}
+                        "
+                        data-type="{{ transfer.transfer_type }}"
+                        data-transaction="{{ transfer.transaction_type }}"
+                        data-status="{{ transfer.status }}"
+                        data-date="{{ transfer.created_at[:10] if transfer.created_at else '' }}"
+                    >
+
+                        <td>
+                            <strong>
+                                {{ loop.index }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+
+                            <div class="at-date">
+
+                                {{ transfer.created_at_display }}
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="at-ref">
+
+                                {{ transfer.reference_no }}
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="at-route">
+
+                                <div class="at-party">
+
+                                    <div class="at-party-name">
+
+                                        {{ transfer.from_name }}
+
+                                    </div>
+
+                                    <div class="at-party-type">
+
+                                        {{ transfer.from_type }}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="at-arrow">
+
+                                    <i class="feather-arrow-right"></i>
+
+                                </div>
+
+
+                                <div class="at-party">
+
+                                    <div class="at-party-name">
+
+                                        {{ transfer.to_name }}
+
+                                    </div>
+
+                                    <div class="at-party-type">
+
+                                        {{ transfer.to_type }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if transfer.transaction_type == 'Deposit' %}
+
+                                <span
+                                    class="at-status at-status-completed"
+                                    style="background:#ecfdf5;color:#15803d;"
+                                >
+                                    Deposit
+                                </span>
+
+                            {% elif transfer.transaction_type == 'Withdraw' %}
+
+                                <span
+                                    class="at-status at-status-failed"
+                                >
+                                    Withdraw
+                                </span>
+
+                            {% else %}
+
+                                <span
+                                    class="at-status"
+                                    style="background:#eff6ff;color:#1d4ed8;"
+                                >
+                                    Transfer
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="at-amount">
+
+                                {{ transfer.currency }}
+                                {{ "{:,.2f}".format(transfer.amount|default(0)) }}
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            {% set status_class =
+                                transfer.status|lower
+                                |replace(' ', '-')
+                            %}
+
+                            <span
+                                class="
+                                    at-status
+                                    at-status-{{ status_class }}
+                                "
+                            >
+                                {{ transfer.status }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                style="
+                                    display:block;
+                                    max-width:220px;
+                                    color:#64748b;
+                                    font-size:11px;
+                                "
+                            >
+
+                                {{ transfer.description or '—' }}
+
+                            </span>
+
+                        </td>
+
+
+                   
+<td>
+    <div class="at-action-group">
+
+        <!-- VIEW -->
+        <button
+            type="button"
+            class="at-icon-btn"
+            title="View Invoice"
+            onclick="openInvoice({{ loop.index0 }})"
+        >
+            <i class="feather-eye"></i>
+        </button>
+
+        <!-- PRINT -->
+        <button
+            type="button"
+            class="at-icon-btn"
+            title="Print Invoice"
+            onclick="printSingleInvoice({{ loop.index0 }})"
+        >
+            <i class="feather-printer"></i>
+        </button>
+
+        <!-- COPY -->
+        <button
+            type="button"
+            class="at-icon-btn"
+            title="Copy Reference"
+            onclick="copyReference(
+                '{{ transfer.reference_no|replace("'", "\\'") }}'
+            )"
+        >
+            <i class="feather-copy"></i>
+        </button>
+
+        <!-- EDIT -->
+        <a
+            href="{{ url_for(
+                'main.edit_account_transfer',
+                transfer_id=transfer.id
+            ) }}"
+            class="at-icon-btn"
+            title="Edit Transfer"
+        >
+            <i class="feather-edit-2"></i>
+        </a>
+
+        <!-- DELETE -->
+        <button
+            type="button"
+            class="at-icon-btn at-delete-btn"
+            title="Delete Transfer"
+            onclick="confirmDeleteTransfer(
+                '{{ transfer.id }}',
+                '{{ url_for(
+                    "main.delete_account_transfer",
+                    transfer_id=transfer.id
+                ) }}'
+            )"
+        >
+            <i class="feather-trash-2"></i>
+        </button>
+
+    </div>
+</td>
+
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="at-empty">
+
+            <div class="at-empty-icon">
+
+                <i class="feather-repeat"></i>
+
+            </div>
+
+            <h3>
+                No Transfer Records
+            </h3>
+
+            <p>
+                There are no account transfer records available.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+/* =========================================================
+   DELETE BUTTON
+========================================================= */
+
+.at-delete-btn {
+    color: #dc3545 !important;
+}
+
+.at-delete-btn:hover {
+    background: rgba(220, 53, 69, 0.10) !important;
+    color: #b02a37 !important;
+}
+
+
+/* =========================================================
+   DELETE MODAL
+========================================================= */
+
+.at-delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(10, 18, 35, 0.68);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.at-delete-modal.show {
+    display: flex;
+}
+
+.at-delete-dialog {
+    width: 100%;
+    max-width: 460px;
+
+    background: #ffffff;
+
+    border-radius: 24px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.25);
+
+    animation: atDeleteModalIn .22s ease;
+}
+
+@keyframes atDeleteModalIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.at-delete-header {
+    padding: 28px 28px 20px;
+
+    text-align: center;
+}
+
+.at-delete-icon {
+    width: 72px;
+    height: 72px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: rgba(220, 53, 69, .10);
+
+    color: #dc3545;
+
+    font-size: 30px;
+}
+
+.at-delete-header h3 {
+    margin: 0 0 8px;
+
+    font-size: 21px;
+    font-weight: 800;
+
+    color: #172033;
+}
+
+.at-delete-header p {
+    margin: 0;
+
+    color: #6c7485;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   TRANSFER REFERENCE
+========================================================= */
+
+.at-delete-reference {
+    margin: 0 28px 24px;
+
+    padding: 14px 16px;
+
+    border-radius: 14px;
+
+    background: #f7f8fb;
+
+    border: 1px solid #eaedf2;
+}
+
+.at-delete-reference-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: .08em;
+
+    color: #8991a2;
+
+    font-weight: 700;
+}
+
+.at-delete-reference-value {
+    display: block;
+
+    color: #172033;
+
+    font-size: 14px;
+
+    font-weight: 800;
+
+    word-break: break-all;
+}
+
+
+/* =========================================================
+   MODAL FOOTER
+========================================================= */
+
+.at-delete-footer {
+    display: flex;
+
+    gap: 12px;
+
+    padding: 20px 28px 28px;
+
+    border-top: 1px solid #eef0f4;
+}
+
+.at-delete-footer button {
+    flex: 1;
+
+    height: 46px;
+
+    border: 0;
+
+    border-radius: 12px;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+.at-delete-cancel {
+    background: #f1f3f6;
+
+    color: #4e5666;
+}
+
+.at-delete-cancel:hover {
+    background: #e5e8ed;
+}
+
+.at-delete-confirm {
+    background: #dc3545;
+
+    color: #ffffff;
+
+    box-shadow:
+        0 7px 18px rgba(220, 53, 69, .22);
+}
+
+.at-delete-confirm:hover {
+    background: #bb2d3b;
+
+    transform: translateY(-1px);
+}
+
+.at-delete-confirm:disabled {
+    opacity: .65;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .at-delete-dialog {
+        border-radius: 20px;
+    }
+
+    .at-delete-header {
+        padding: 24px 20px 18px;
+    }
+
+    .at-delete-reference {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+
+    .at-delete-footer {
+        padding: 16px 20px 22px;
+    }
+
+}
+</style>
+
+<!-- =========================================================
+     DELETE TRANSFER CONFIRMATION MODAL
+========================================================= -->
+
+<div
+    id="atDeleteTransferModal"
+    class="at-delete-modal"
+    aria-hidden="true"
+>
+
+    <div
+        class="at-delete-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="atDeleteTitle"
+    >
+
+        <!-- HEADER -->
+
+        <div class="at-delete-header">
+
+            <div class="at-delete-icon">
+                <i class="feather-trash-2"></i>
+            </div>
+
+            <h3 id="atDeleteTitle">
+                Delete Transfer?
+            </h3>
+
+            <p>
+                Are you sure you want to delete this transfer?
+                This action cannot be undone.
+            </p>
+
+        </div>
+
+
+        <!-- REFERENCE -->
+
+        <div class="at-delete-reference">
+
+            <span class="at-delete-reference-label">
+                Transfer Reference
+            </span>
+
+            <span
+                id="atDeleteReference"
+                class="at-delete-reference-value"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="at-delete-footer">
+
+            <button
+                type="button"
+                class="at-delete-cancel"
+                onclick="closeDeleteTransferModal()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                id="atConfirmDeleteBtn"
+                class="at-delete-confirm"
+                onclick="deleteTransferConfirmed()"
+            >
+                <i class="feather-trash-2"></i>
+                Delete Transfer
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+/* ============================================================
+   DELETE ACCOUNT TRANSFER
+   ============================================================ */
+
+async function confirmDeleteTransfer(transferId, deleteUrl) {
+
+    if (!transferId) {
+
+        Swal.fire({
+            icon: "error",
+            title: "Invalid Transfer",
+            text: "Transfer ID is missing."
+        });
+
+        return;
+    }
+
+    const result = await Swal.fire({
+
+        title: "Delete Transfer?",
+
+        html: `
+            <div style="
+                text-align:center;
+                padding:5px 10px;
+            ">
+
+                <div style="
+                    width:72px;
+                    height:72px;
+                    margin:0 auto 18px;
+                    border-radius:50%;
+                    background:#fff1f2;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                ">
+                    <i class="feather-trash-2"
+                       style="
+                           font-size:30px;
+                           color:#e11d48;
+                       ">
+                    </i>
+                </div>
+
+                <div style="
+                    font-size:15px;
+                    color:#475569;
+                    line-height:1.7;
+                ">
+                    Are you sure you want to delete this transfer?
+                    <br>
+                    <strong style="color:#e11d48;">
+                        This will restore the affected balances.
+                    </strong>
+                    <br>
+                    Related transaction history will also be removed.
+                </div>
+
+            </div>
+        `,
+
+        icon: "warning",
+
+        showCancelButton: true,
+
+        confirmButtonText: `
+            <i class="feather-trash-2"></i>
+            Yes, Delete
+        `,
+
+        cancelButtonText: `
+            <i class="feather-x"></i>
+            Cancel
+        `,
+
+        reverseButtons: true,
+
+        focusCancel: true,
+
+        customClass: {
+            popup: "delete-transfer-popup",
+            confirmButton: "delete-confirm-btn",
+            cancelButton: "delete-cancel-btn"
+        }
+
+    });
+
+    if (!result.isConfirmed) {
+        return;
+    }
+
+    await executeDeleteTransfer(
+        transferId,
+        deleteUrl
+    );
+}
+
+
+/* ============================================================
+   ACTUAL DELETE REQUEST
+   ============================================================ */
+
+async function executeDeleteTransfer(
+    transferId,
+    deleteUrl
+) {
+
+    let loadingSwal;
+
+    try {
+
+        /* ------------------------------------------------------
+           LOADING
+           ------------------------------------------------------ */
+
+        loadingSwal = Swal.fire({
+
+            title: "Deleting Transfer...",
+
+            html: `
+                <div style="
+                    margin-top:10px;
+                    color:#64748b;
+                    font-size:14px;
+                ">
+                    Restoring balances and removing history...
+                </div>
+            `,
+
+            allowOutsideClick: false,
+
+            allowEscapeKey: false,
+
+            showConfirmButton: false,
+
+            didOpen: () => {
+
+                Swal.showLoading();
+
+            }
+
+        });
+
+
+        /* ------------------------------------------------------
+           FETCH
+           ------------------------------------------------------ */
+
+        const response = await fetch(
+            deleteUrl,
+            {
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                body: JSON.stringify({
+                    transfer_id: transferId
+                })
+            }
+        );
+
+
+        /* ------------------------------------------------------
+           GET RAW RESPONSE FIRST
+           ------------------------------------------------------ */
+
+        const rawText = await response.text();
+
+
+        console.log(
+            "DELETE STATUS:",
+            response.status
+        );
+
+        console.log(
+            "DELETE URL:",
+            deleteUrl
+        );
+
+        console.log(
+            "DELETE RESPONSE:",
+            rawText
+        );
+
+
+        /* ------------------------------------------------------
+           EMPTY RESPONSE
+           ------------------------------------------------------ */
+
+        if (!rawText) {
+
+            throw new Error(
+                "Server returned an empty response."
+            );
+        }
+
+
+        /* ------------------------------------------------------
+           CHECK JSON
+           ------------------------------------------------------ */
+
+        let data;
+
+        try {
+
+            data = JSON.parse(rawText);
+
+        } catch (jsonError) {
+
+            console.error(
+                "SERVER RETURNED NON-JSON:",
+                rawText
+            );
+
+            /*
+             * This tells us exactly what Flask returned.
+             */
+
+            if (
+                rawText.includes("<!DOCTYPE") ||
+                rawText.includes("<html")
+            ) {
+
+                if (
+                    rawText.includes("login") ||
+                    rawText.includes("Login") ||
+                    rawText.includes("/login")
+                ) {
+
+                    throw new Error(
+                        "Your session has expired. Please login again."
+                    );
+
+                }
+
+                if (response.status === 404) {
+
+                    throw new Error(
+                        "Delete route was not found (404). Check the Flask endpoint URL."
+                    );
+
+                }
+
+                if (response.status === 405) {
+
+                    throw new Error(
+                        "Delete route does not allow POST requests (405)."
+                    );
+
+                }
+
+                if (response.status === 500) {
+
+                    throw new Error(
+                        "Flask returned a server error (500). Check the terminal traceback."
+                    );
+
+                }
+
+                throw new Error(
+                    "Flask returned an HTML page instead of JSON. HTTP status: "
+                    + response.status
+                );
+            }
+
+            throw new Error(
+                "Invalid JSON response from server."
+            );
+        }
+
+
+        /* ------------------------------------------------------
+           HTTP ERROR
+           ------------------------------------------------------ */
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Delete request failed."
+            );
+        }
+
+
+        /* ------------------------------------------------------
+           APPLICATION ERROR
+           ------------------------------------------------------ */
+
+        if (!data.success) {
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Transfer could not be deleted."
+            );
+        }
+
+
+        /* ------------------------------------------------------
+           CLOSE LOADING
+           ------------------------------------------------------ */
+
+        Swal.close();
+
+
+        /* ------------------------------------------------------
+           SUCCESS
+           ------------------------------------------------------ */
+
+        await Swal.fire({
+
+            icon: "success",
+
+            title: "Transfer Deleted",
+
+            html: `
+                <div style="
+                    color:#475569;
+                    line-height:1.8;
+                ">
+
+                    <div style="
+                        font-size:15px;
+                        margin-bottom:12px;
+                    ">
+                        ${escapeHtml(
+                            data.message ||
+                            "Transfer deleted successfully."
+                        )}
+                    </div>
+
+                    ${
+                        data.amount
+                        ?
+                        `
+                        <div style="
+                            display:inline-flex;
+                            align-items:center;
+                            gap:8px;
+                            padding:8px 14px;
+                            border-radius:10px;
+                            background:#f0fdf4;
+                            color:#15803d;
+                            font-weight:700;
+                        ">
+                            <i class="feather-dollar-sign"></i>
+                            ${Number(data.amount).toLocaleString(
+                                undefined,
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }
+                            )}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                </div>
+            `,
+
+            confirmButtonText: "Done",
+
+            customClass: {
+                confirmButton: "delete-success-btn"
+            }
+
+        });
+
+
+        /* ------------------------------------------------------
+           RELOAD PAGE
+           ------------------------------------------------------ */
+
+        window.location.href =
+            "{{ url_for('main.all_account_transfers') }}";
+
+
+    } catch (error) {
+
+        console.error(
+            "DELETE TRANSFER ERROR:",
+            error
+        );
+
+        Swal.close();
+
+
+        /* ------------------------------------------------------
+           ERROR
+           ------------------------------------------------------ */
+
+        await Swal.fire({
+
+            icon: "error",
+
+            title: "Delete Failed",
+
+            html: `
+                <div style="
+                    color:#475569;
+                    line-height:1.7;
+                ">
+                    ${escapeHtml(
+                        error.message ||
+                        "Something went wrong."
+                    )}
+                </div>
+            `,
+
+            confirmButtonText: "Close",
+
+            customClass: {
+                confirmButton: "delete-error-btn"
+            }
+
+        });
+
+    }
+}
+
+
+/* ============================================================
+   HTML ESCAPE
+   ============================================================ */
+
+function escapeHtml(value) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent =
+        value == null
+        ? ""
+        : String(value);
+
+    return div.innerHTML;
+}
+</script>
+
+<style>
+
+.at-transfer-notification {
+    position: fixed;
+
+    right: 25px;
+    bottom: 25px;
+
+    z-index: 100000;
+
+    min-width: 320px;
+    max-width: 430px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px 16px;
+
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 15px 45px rgba(0,0,0,.16);
+
+    border: 1px solid #edf0f4;
+
+    animation:
+        atNotificationIn
+        .25s ease;
+}
+
+@keyframes atNotificationIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+.at-transfer-notification.success
+.at-notification-icon {
+    color: #198754;
+}
+
+.at-transfer-notification.error
+.at-notification-icon {
+    color: #dc3545;
+}
+
+.at-notification-icon {
+    font-size: 22px;
+
+    display: flex;
+}
+
+.at-notification-message {
+    flex: 1;
+
+    color: #252b38;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    line-height: 1.45;
+}
+
+.at-transfer-notification > button {
+    border: 0;
+
+    background: transparent;
+
+    color: #8a92a3;
+
+    cursor: pointer;
+
+    font-size: 16px;
+}
+
+.at-transfer-notification > button:hover {
+    color: #252b38;
+}
+
+
+@media (max-width: 600px) {
+
+    .at-transfer-notification {
+
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+
+        min-width: 0;
+        max-width: none;
+
+    }
+
+}
+
+</style>
+
+<!-- =========================================================
+     SINGLE INVOICE MODAL
+     ========================================================= -->
+
+<div
+    class="at-modal"
+    id="invoiceModal"
+>
+
+    <div class="at-modal-box">
+
+        <div class="at-modal-header no-print">
+
+            <h3>
+                <i class="feather-file-text"></i>
+                Transfer Invoice
+            </h3>
+
+            <div style="display:flex;gap:7px;">
+
+                <button
+                    type="button"
+                    class="at-btn at-btn-primary"
+                    onclick="printCurrentInvoice()"
+                >
+                    <i class="feather-printer"></i>
+                    Print
+                </button>
+
+                <button
+                    type="button"
+                    class="at-close"
+                    onclick="closeInvoice()"
+                >
+                    <i class="feather-x"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="at-modal-body">
+
+            <div
+                class="invoice"
+                id="invoiceContent"
+            >
+
+                <!-- Dynamic invoice loaded by JS -->
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     FULL REPORT PRINT AREA
+     ========================================================= -->
+
+<div
+    id="fullReportPrint"
+    class="full-report"
+>
+
+    <div class="invoice">
+
+        <div class="invoice-top">
+
+            <div class="invoice-brand">
+
+                <div class="invoice-logo">
+
+                    <i class="feather-repeat"></i>
+
+                </div>
+
+                <div>
+
+                    <h2>
+                        ACCOUNT TRANSFER REPORT
+                    </h2>
+
+                    <p>
+                        Complete Financial Movement Statement
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="invoice-heading">
+
+                <h1>
+                    FULL REPORT
+                </h1>
+
+                <span id="fullReportDate"></span>
+
+            </div>
+
+        </div>
+
+
+        <div style="margin-top:20px;">
+
+            <table
+          
+                style="
+                    width:100%;
+                    border-collapse:collapse;
+                    font-size:10px;
+                "
+            >
+
+                <thead>
+
+                    <tr>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            #
+                        </th>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            Date
+                        </th>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            Reference
+                        </th>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            From
+                        </th>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            To
+                        </th>
+
+                        <th
+                            style="
+                                text-align:left;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            Type
+                        </th>
+
+                        <th
+                            style="
+                                text-align:right;
+                                padding:8px;
+                                border-bottom:2px solid #0b2a5b;
+                            "
+                        >
+                            Amount
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="fullReportRows"></tbody>
+
+            </table>
+
+        </div>
+
+
+        <div
+            style="
+                margin-top:20px;
+                display:grid;
+                grid-template-columns:repeat(4,1fr);
+                gap:10px;
+            "
+        >
+
+            <div
+                style="
+                    border:1px solid #e2e8f0;
+                    padding:12px;
+                    border-radius:10px;
+                "
+            >
+
+                <div
+                    style="
+                        font-size:8px;
+                        color:#64748b;
+                    "
+                >
+                    TOTAL TRANSFERS
+                </div>
+
+                <strong id="printTotalTransfers">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    border:1px solid #e2e8f0;
+                    padding:12px;
+                    border-radius:10px;
+                "
+            >
+
+                <div
+                    style="
+                        font-size:8px;
+                        color:#64748b;
+                    "
+                >
+                    TOTAL MOVEMENT
+                </div>
+
+                <strong id="printTotalAmount">
+                    $0.00
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    border:1px solid #e2e8f0;
+                    padding:12px;
+                    border-radius:10px;
+                "
+            >
+
+                <div
+                    style="
+                        font-size:8px;
+                        color:#64748b;
+                    "
+                >
+                    DEPOSITS
+                </div>
+
+                <strong id="printTotalDeposits">
+                    $0.00
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    border:1px solid #e2e8f0;
+                    padding:12px;
+                    border-radius:10px;
+                "
+            >
+
+                <div
+                    style="
+                        font-size:8px;
+                        color:#64748b;
+                    "
+                >
+                    WITHDRAWALS
+                </div>
+
+                <strong id="printTotalWithdrawals">
+                    $0.00
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="invoice-footer">
+
+            <div>
+
+                Prepared for:
+                <strong>
+                    {{ current_user.fullname
+                       or current_user.username
+                       or 'Current User' }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                Generated:
+                <strong id="reportGeneratedAt"></strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+/* =========================================================
+   ACCOUNT TRANSFERS — ADVANCED REPORT JAVASCRIPT
+   ========================================================= */
+
+const transfers = {{ transfers_json|safe }};
+
+let currentInvoiceIndex = null;
+
+
+/* =========================================================
+   FORMAT MONEY
+   ========================================================= */
+
+function money(value, currency = "USD") {
+
+    const amount = Number(value || 0);
+
+    return `${currency} ${amount.toLocaleString(
+        undefined,
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    )}`;
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+   ========================================================= */
+
+function escapeHtml(value) {
+
+    if (value === null || value === undefined) {
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/* =========================================================
+   OPEN INVOICE
+   ========================================================= */
+
+function openInvoice(index) {
+
+    const transfer = transfers[index];
+
+    if (!transfer) {
+        return;
+    }
+
+    currentInvoiceIndex = index;
+
+    document.getElementById(
+        "invoiceContent"
+    ).innerHTML = buildInvoice(transfer);
+
+    document.getElementById(
+        "invoiceModal"
+    ).classList.add("show");
+
+    document.body.style.overflow = "hidden";
+}
+
+
+/* =========================================================
+   CLOSE INVOICE
+   ========================================================= */
+
+function closeInvoice() {
+
+    document.getElementById(
+        "invoiceModal"
+    ).classList.remove("show");
+
+    document.body.style.overflow = "";
+    currentInvoiceIndex = null;
+}
+
+
+/* =========================================================
+   BUILD SINGLE INVOICE
+   ========================================================= */
+
+function buildInvoice(t) {
+
+    const isDeposit =
+        t.transaction_type === "Deposit";
+
+    const isWithdraw =
+        t.transaction_type === "Withdraw";
+
+    let directionIcon = "arrow-right";
+
+    if (isDeposit) {
+        directionIcon = "arrow-down";
+    }
+
+    if (isWithdraw) {
+        directionIcon = "arrow-up";
+    }
+
+    const status = escapeHtml(
+        t.status || "Completed"
+    );
+
+    const fromBalanceBefore =
+        Number(t.from_balance_before || 0);
+
+    const fromBalanceAfter =
+        Number(t.from_balance_after || 0);
+
+    const toBalanceBefore =
+        Number(t.to_balance_before || 0);
+
+    const toBalanceAfter =
+        Number(t.to_balance_after || 0);
+
+    return `
+
+        <div class="invoice">
+
+            <!-- =========================================
+                 INVOICE HEADER
+                 ========================================= -->
+
+            <div class="invoice-top">
+
+                <div class="invoice-brand">
+
+                    <div class="invoice-logo">
+
+                        <i class="feather-repeat"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            ACCOUNT TRANSFER
+                        </h2>
+
+                        <p>
+                            Financial Transaction Invoice
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-heading">
+
+                    <h1>
+                        INVOICE
+                    </h1>
+
+                    <span>
+                        ${escapeHtml(
+                            t.created_at_display || "-"
+                        )}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 REFERENCE
+                 ========================================= -->
+
+            <div class="invoice-reference">
+
+                <div>
+
+                    <div class="invoice-meta-label">
+                        Reference Number
+                    </div>
+
+                    <div
+                        class="invoice-meta-value"
+                        style="font-family:monospace;"
+                    >
+                        ${escapeHtml(
+                            t.reference_no || "-"
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <div class="invoice-meta-label">
+                        Transaction Type
+                    </div>
+
+                    <div class="invoice-meta-value">
+                        ${escapeHtml(
+                            t.transaction_type || "Transfer"
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <div class="invoice-meta-label">
+                        Status
+                    </div>
+
+                    <div class="invoice-meta-value">
+                        ${status}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 ROUTE
+                 ========================================= -->
+
+            <div class="invoice-route">
+
+                <div class="invoice-party">
+
+                    <div class="invoice-party-label">
+                        From
+                    </div>
+
+                    <div class="invoice-party-name">
+                        ${escapeHtml(
+                            t.from_name || "Unknown"
+                        )}
+                    </div>
+
+                    <div class="invoice-party-type">
+
+                        ${escapeHtml(
+                            t.from_type || "Account"
+                        )}
+
+                    </div>
+
+                    ${
+                        t.from_account_id ||
+                        t.from_saving_id
+                        ?
+                        `
+                        <div class="invoice-party-id">
+                            ID:
+                            ${escapeHtml(
+                                t.from_account_id ||
+                                t.from_saving_id
+                            )}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                </div>
+
+
+                <div class="invoice-arrow">
+
+                    <i class="feather-${directionIcon}"></i>
+
+                </div>
+
+
+                <div class="invoice-party">
+
+                    <div class="invoice-party-label">
+                        To
+                    </div>
+
+                    <div class="invoice-party-name">
+                        ${escapeHtml(
+                            t.to_name || "Unknown"
+                        )}
+                    </div>
+
+                    <div class="invoice-party-type">
+
+                        ${escapeHtml(
+                            t.to_type || "Account"
+                        )}
+
+                    </div>
+
+                    ${
+                        t.to_account_id ||
+                        t.to_saving_id
+                        ?
+                        `
+                        <div class="invoice-party-id">
+                            ID:
+                            ${escapeHtml(
+                                t.to_account_id ||
+                                t.to_saving_id
+                            )}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 AMOUNT
+                 ========================================= -->
+
+            <div class="invoice-amount">
+
+                <div>
+
+                    <div class="invoice-amount-label">
+                        Transfer Amount
+                    </div>
+
+                    <div class="invoice-amount-value">
+
+                        ${money(
+                            t.amount,
+                            t.currency || "USD"
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <div class="invoice-status">
+
+                    ${status}
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 BALANCES
+                 ========================================= -->
+
+            <div class="invoice-section">
+
+                <div class="invoice-section-title">
+                    Balance Movement
+                </div>
+
+
+                <div class="invoice-balance-grid">
+
+                    <div class="balance-card">
+
+                        <h4>
+                            ${escapeHtml(
+                                t.from_name || "Source"
+                            )}
+                        </h4>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                Before
+                            </span>
+
+                            <span>
+                                ${money(
+                                    fromBalanceBefore,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                Amount
+                            </span>
+
+                            <span>
+                                ${
+                                    isDeposit
+                                    ? "-"
+                                    : "-"
+                                }
+                                ${money(
+                                    t.amount,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                After
+                            </span>
+
+                            <span>
+                                ${money(
+                                    fromBalanceAfter,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="balance-card">
+
+                        <h4>
+                            ${escapeHtml(
+                                t.to_name || "Destination"
+                            )}
+                        </h4>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                Before
+                            </span>
+
+                            <span>
+                                ${money(
+                                    toBalanceBefore,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                Amount
+                            </span>
+
+                            <span>
+                                +
+                                ${money(
+                                    t.amount,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+
+                        <div class="balance-line">
+
+                            <span>
+                                After
+                            </span>
+
+                            <span>
+                                ${money(
+                                    toBalanceAfter,
+                                    t.currency || "USD"
+                                )}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 TRANSACTION DETAILS
+                 ========================================= -->
+
+            <div class="invoice-section">
+
+                <div class="invoice-section-title">
+                    Transaction Details
+                </div>
+
+
+                <div class="invoice-details">
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            Transfer Type
+                        </div>
+
+                        <div class="invoice-detail-value">
+                            ${escapeHtml(
+                                t.transfer_type || "-"
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            Direction
+                        </div>
+
+                        <div class="invoice-detail-value">
+                            ${escapeHtml(
+                                t.direction || "-"
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            Currency
+                        </div>
+
+                        <div class="invoice-detail-value">
+                            ${escapeHtml(
+                                t.currency || "USD"
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            Date
+                        </div>
+
+                        <div class="invoice-detail-value">
+                            ${escapeHtml(
+                                t.created_at_display || "-"
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            User ID
+                        </div>
+
+                        <div
+                            class="invoice-detail-value"
+                            style="font-family:monospace;"
+                        >
+                            ${escapeHtml(
+                                t.user_id || "-"
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div class="invoice-detail">
+
+                        <div class="invoice-detail-label">
+                            Invoice ID
+                        </div>
+
+                        <div
+                            class="invoice-detail-value"
+                            style="font-family:monospace;"
+                        >
+                            ${escapeHtml(
+                                t.id || "-"
+                            )}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 DESCRIPTION
+                 ========================================= -->
+
+            <div class="invoice-section">
+
+                <div class="invoice-section-title">
+                    Description
+                </div>
+
+                <div class="invoice-description">
+
+                    ${
+                        escapeHtml(
+                            t.description ||
+                            "No additional description provided."
+                        )
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 FOOTER
+                 ========================================= -->
+
+            <div class="invoice-footer">
+
+                <div>
+
+                    Prepared for:
+
+                    <strong>
+                        {{ current_user.fullname
+                           or current_user.username
+                           or "Current User" }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    Reference:
+
+                    <strong>
+                        ${escapeHtml(
+                            t.reference_no || "-"
+                        )}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+/* =========================================================
+   PRINT CURRENT INVOICE
+   ========================================================= */
+
+function printCurrentInvoice() {
+
+    if (currentInvoiceIndex === null) {
+        return;
+    }
+
+    printInvoice(transfers[currentInvoiceIndex]);
+}
+
+
+/* =========================================================
+   PRINT SINGLE INVOICE
+   ========================================================= */
+
+function printSingleInvoice(index) {
+
+    const transfer = transfers[index];
+
+    if (!transfer) {
+        return;
+    }
+
+    const html = buildInvoice(transfer);
+
+    const printWindow = window.open(
+        "",
+        "_blank",
+        "width=1000,height=900"
+    );
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow popups to print the invoice."
+        );
+
+        return;
+    }
+
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+
+        <!DOCTYPE html>
+
+        <html>
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <title>
+                Transfer Invoice -
+                ${escapeHtml(
+                    transfer.reference_no || ""
+                )}
+            </title>
+
+            <style>
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    margin: 0;
+                    background: #fff;
+                    font-family:
+                        Arial,
+                        Helvetica,
+                        sans-serif;
+                    color: #0f172a;
+                }
+
+                @page {
+                    size: A4;
+                    margin: 12mm;
+                }
+
+                .invoice {
+                    max-width: 850px;
+                    margin: auto;
+                    background: #fff;
+                }
+
+                .invoice-top {
+                    display:flex;
+                    justify-content:space-between;
+                    gap:20px;
+                    padding-bottom:20px;
+                    border-bottom:2px solid #0b2a5b;
+                }
+
+                .invoice-brand {
+                    display:flex;
+                    align-items:center;
+                    gap:12px;
+                }
+
+                .invoice-logo {
+                    width:52px;
+                    height:52px;
+                    border-radius:14px;
+                    background:#0b2a5b;
+                    color:white;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    font-size:20px;
+                }
+
+                .invoice-brand h2 {
+                    margin:0;
+                    font-size:20px;
+                }
+
+                .invoice-brand p {
+                    margin:3px 0 0;
+                    color:#64748b;
+                    font-size:10px;
+                }
+
+                .invoice-heading {
+                    text-align:right;
+                }
+
+                .invoice-heading h1 {
+                    margin:0;
+                    color:#0b2a5b;
+                    font-size:24px;
+                }
+
+                .invoice-heading span {
+                    display:block;
+                    color:#64748b;
+                    font-size:10px;
+                    margin-top:4px;
+                }
+
+                .invoice-reference {
+                    margin-top:18px;
+                    background:#f8fafc;
+                    border:1px solid #e2e8f0;
+                    border-radius:13px;
+                    padding:13px 15px;
+                    display:grid;
+                    grid-template-columns:repeat(3,1fr);
+                    gap:15px;
+                }
+
+                .invoice-meta-label {
+                    font-size:9px;
+                    color:#64748b;
+                    text-transform:uppercase;
+                    font-weight:800;
+                }
+
+                .invoice-meta-value {
+                    font-size:12px;
+                    font-weight:800;
+                    margin-top:4px;
+                }
+
+                .invoice-route {
+                    margin-top:20px;
+                    display:grid;
+                    grid-template-columns:1fr 70px 1fr;
+                    align-items:center;
+                    gap:15px;
+                }
+
+                .invoice-party {
+                    border:1px solid #e2e8f0;
+                    border-radius:15px;
+                    padding:17px;
+                }
+
+                .invoice-party-label {
+                    font-size:9px;
+                    color:#64748b;
+                    text-transform:uppercase;
+                    font-weight:800;
+                }
+
+                .invoice-party-name {
+                    font-size:15px;
+                    font-weight:900;
+                    margin-top:8px;
+                }
+
+                .invoice-party-type {
+                    color:#64748b;
+                    font-size:10px;
+                    margin-top:4px;
+                }
+
+                .invoice-party-id {
+                    margin-top:9px;
+                    font-size:9px;
+                    color:#64748b;
+                    word-break:break-all;
+                }
+
+                .invoice-arrow {
+                    width:50px;
+                    height:50px;
+                    border-radius:50%;
+                    background:#eff6ff;
+                    color:#2563eb;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    margin:auto;
+                }
+
+                .invoice-amount {
+                    margin-top:20px;
+                    border-radius:16px;
+                    background:#0b2a5b;
+                    color:white;
+                    padding:22px;
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                }
+
+                .invoice-amount-label {
+                    font-size:10px;
+                    opacity:.75;
+                }
+
+                .invoice-amount-value {
+                    font-size:30px;
+                    font-weight:900;
+                    margin-top:3px;
+                }
+
+                .invoice-status {
+                    padding:7px 11px;
+                    border:1px solid rgba(255,255,255,.3);
+                    border-radius:999px;
+                    font-size:10px;
+                    font-weight:800;
+                }
+
+                .invoice-section {
+                    margin-top:22px;
+                }
+
+                .invoice-section-title {
+                    font-size:11px;
+                    font-weight:900;
+                    text-transform:uppercase;
+                    padding-bottom:8px;
+                    border-bottom:1px solid #e2e8f0;
+                    margin-bottom:10px;
+                }
+
+                .invoice-balance-grid {
+                    display:grid;
+                    grid-template-columns:1fr 1fr;
+                    gap:12px;
+                }
+
+                .balance-card {
+                    border:1px solid #e2e8f0;
+                    border-radius:14px;
+                    padding:15px;
+                }
+
+                .balance-card h4 {
+                    margin:0 0 12px;
+                    font-size:11px;
+                }
+
+                .balance-line {
+                    display:flex;
+                    justify-content:space-between;
+                    padding:7px 0;
+                    border-bottom:1px dashed #e2e8f0;
+                }
+
+                .balance-line span:first-child {
+                    color:#64748b;
+                    font-size:10px;
+                }
+
+                .balance-line span:last-child {
+                    font-size:11px;
+                    font-weight:800;
+                }
+
+                .invoice-details {
+                    display:grid;
+                    grid-template-columns:1fr 1fr;
+                    border:1px solid #e2e8f0;
+                    border-radius:14px;
+                    overflow:hidden;
+                }
+
+                .invoice-detail {
+                    padding:11px 13px;
+                    border-bottom:1px solid #e2e8f0;
+                }
+
+                .invoice-detail:nth-child(odd) {
+                    border-right:1px solid #e2e8f0;
+                }
+
+                .invoice-detail-label {
+                    color:#64748b;
+                    font-size:9px;
+                    text-transform:uppercase;
+                }
+
+                .invoice-detail-value {
+                    font-size:11px;
+                    font-weight:800;
+                    margin-top:4px;
+                    word-break:break-word;
+                }
+
+                .invoice-description {
+                    background:#f8fafc;
+                    border-radius:12px;
+                    padding:13px;
+                    font-size:11px;
+                    color:#475569;
+                    line-height:1.6;
+                }
+
+                .invoice-footer {
+                    margin-top:25px;
+                    padding-top:15px;
+                    border-top:1px solid #e2e8f0;
+                    display:flex;
+                    justify-content:space-between;
+                    font-size:9px;
+                    color:#64748b;
+                }
+
+                .invoice-footer strong {
+                    color:#0f172a;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            ${html}
+
+            <script>
+
+                window.onload = function() {
+
+                    setTimeout(
+                        function() {
+                            window.print();
+                        },
+                        300
+                    );
+
+                };
+
+                window.onafterprint = function() {
+
+                    setTimeout(
+                        function() {
+                            window.close();
+                        },
+                        300
+                    );
+
+                };
+
+            <\/script>
+
+        </body>
+
+        </html>
+
+    `);
+
+    printWindow.document.close();
+}
+
+
+/* =========================================================
+   PRINT FULL REPORT
+   ========================================================= */
+
+function printFullReport() {
+
+    const visibleRows =
+        Array.from(
+            document.querySelectorAll(
+                ".transfer-row"
+            )
+        ).filter(
+            row =>
+                row.style.display !== "none"
+        );
+
+    const data = visibleRows.map(
+        row =>
+            transfers[
+                Number(
+                    row.dataset.index
+                )
+            ]
+    );
+
+
+    const rows =
+        data.length
+        ? data
+        : transfers;
+
+
+    const tbody =
+        document.getElementById(
+            "fullReportRows"
+        );
+
+    tbody.innerHTML = "";
+
+
+    let total = 0;
+    let deposits = 0;
+    let withdrawals = 0;
+
+
+    rows.forEach(
+        (t, index) => {
+
+            const amount =
+                Number(t.amount || 0);
+
+            total += amount;
+
+            if (
+                t.transaction_type ===
+                "Deposit"
+            ) {
+                deposits += amount;
+            }
+
+            if (
+                t.transaction_type ===
+                "Withdraw"
+            ) {
+                withdrawals += amount;
+            }
+
+
+            tbody.innerHTML += `
+
+                <tr>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                        "
+                    >
+                        ${index + 1}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                            white-space:nowrap;
+                        "
+                    >
+                        ${escapeHtml(
+                            t.created_at_display || "-"
+                        )}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                            font-family:monospace;
+                        "
+                    >
+                        ${escapeHtml(
+                            t.reference_no || "-"
+                        )}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                        "
+                    >
+                        ${escapeHtml(
+                            t.from_name || "-"
+                        )}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                        "
+                    >
+                        ${escapeHtml(
+                            t.to_name || "-"
+                        )}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                        "
+                    >
+                        ${escapeHtml(
+                            t.transaction_type || "-"
+                        )}
+                    </td>
+
+                    <td
+                        style="
+                            padding:7px 8px;
+                            border-bottom:1px solid #e2e8f0;
+                            text-align:right;
+                            font-weight:bold;
+                        "
+                    >
+                        ${money(
+                            amount,
+                            t.currency || "USD"
+                        )}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    document.getElementById(
+        "printTotalTransfers"
+    ).textContent = rows.length;
+
+
+    document.getElementById(
+        "printTotalAmount"
+    ).textContent =
+        money(
+            total,
+            rows[0]?.currency || "USD"
+        );
+
+
+    document.getElementById(
+        "printTotalDeposits"
+    ).textContent =
+        money(
+            deposits,
+            rows[0]?.currency || "USD"
+        );
+
+
+    document.getElementById(
+        "printTotalWithdrawals"
+    ).textContent =
+        money(
+            withdrawals,
+            rows[0]?.currency || "USD"
+        );
+
+
+    const now =
+        new Date();
+
+
+    document.getElementById(
+        "fullReportDate"
+    ).textContent =
+        now.toLocaleDateString(
+            undefined,
+            {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+
+
+    document.getElementById(
+        "reportGeneratedAt"
+    ).textContent =
+        now.toLocaleString();
+
+
+    const report =
+        document.getElementById(
+            "fullReportPrint"
+        );
+
+
+    const printWindow =
+        window.open(
+            "",
+            "_blank",
+            "width=1200,height=900"
+        );
+
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow popups to print the report."
+        );
+
+        return;
+    }
+
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+
+        <!DOCTYPE html>
+
+        <html>
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <title>
+                Account Transfer Full Report
+            </title>
+
+            <style>
+
+                * {
+                    box-sizing:border-box;
+                }
+
+                body {
+                    margin:0;
+                    background:white;
+                    font-family:
+                        Arial,
+                        Helvetica,
+                        sans-serif;
+                    color:#0f172a;
+                }
+
+                @page {
+                    size:A4 landscape;
+                    margin:10mm;
+                }
+
+                .invoice {
+                    max-width:100%;
+                    margin:auto;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            ${report.innerHTML}
+
+            <script>
+
+                window.onload = function() {
+
+                    setTimeout(
+                        function() {
+                            window.print();
+                        },
+                        300
+                    );
+
+                };
+
+                window.onafterprint = function() {
+
+                    setTimeout(
+                        function() {
+                            window.close();
+                        },
+                        300
+                    );
+
+                };
+
+            <\/script>
+
+        </body>
+
+        </html>
+
+    `);
+
+    printWindow.document.close();
+}
+
+
+/* =========================================================
+   QUICK SEARCH
+   ========================================================= */
+
+document
+    .getElementById("quickSearch")
+    ?.addEventListener(
+        "input",
+        function() {
+
+            document.getElementById(
+                "filterSearch"
+            ).value = this.value;
+
+            applyFilters();
+
+        }
+    );
+
+
+/* =========================================================
+   FILTER SEARCH ENTER
+   ========================================================= */
+
+document
+    .getElementById("filterSearch")
+    ?.addEventListener(
+        "input",
+        function() {
+
+            document.getElementById(
+                "quickSearch"
+            ).value = this.value;
+
+            applyFilters();
+
+        }
+    );
+
+
+/* =========================================================
+   APPLY FILTERS
+   ========================================================= */
+
+function applyFilters() {
+
+    const search =
+        (
+            document.getElementById(
+                "filterSearch"
+            ).value || ""
+        ).toLowerCase().trim();
+
+
+    const type =
+        document.getElementById(
+            "filterType"
+        ).value;
+
+
+    const transaction =
+        document.getElementById(
+            "filterTransaction"
+        ).value;
+
+
+    const status =
+        document.getElementById(
+            "filterStatus"
+        ).value;
+
+
+    const date =
+        document.getElementById(
+            "filterDate"
+        ).value;
+
+
+    let visible = 0;
+
+
+    document
+        .querySelectorAll(
+            ".transfer-row"
+        )
+        .forEach(
+            row => {
+
+                const rowSearch =
+                    (
+                        row.dataset.search
+                        || ""
+                    ).toLowerCase();
+
+
+                const matchesSearch =
+                    !search ||
+                    rowSearch.includes(
+                        search
+                    );
+
+
+                const matchesType =
+                    !type ||
+                    row.dataset.type ===
+                    type;
+
+
+                const matchesTransaction =
+                    !transaction ||
+                    row.dataset.transaction ===
+                    transaction;
+
+
+                const matchesStatus =
+                    !status ||
+                    row.dataset.status ===
+                    status;
+
+
+                const matchesDate =
+                    !date ||
+                    row.dataset.date ===
+                    date;
+
+
+                const show =
+                    matchesSearch &&
+                    matchesType &&
+                    matchesTransaction &&
+                    matchesStatus &&
+                    matchesDate;
+
+
+                row.style.display =
+                    show ? "" : "none";
+
+
+                if (show) {
+                    visible++;
+                }
+
+            }
+        );
+
+
+    document.getElementById(
+        "visibleCount"
+    ).textContent =
+        `${visible} records`;
+
+}
+
+
+/* =========================================================
+   RESET FILTERS
+   ========================================================= */
+
+function resetFilters() {
+
+    [
+        "filterSearch",
+        "filterDate"
+    ].forEach(
+        id => {
+
+            const element =
+                document.getElementById(id);
+
+            if (element) {
+                element.value = "";
+            }
+
+        }
+    );
+
+
+    [
+        "filterType",
+        "filterTransaction",
+        "filterStatus"
+    ].forEach(
+        id => {
+
+            const element =
+                document.getElementById(id);
+
+            if (element) {
+                element.value = "";
+            }
+
+        }
+    );
+
+
+    const quick =
+        document.getElementById(
+            "quickSearch"
+        );
+
+    if (quick) {
+        quick.value = "";
+    }
+
+
+    applyFilters();
+
+}
+
+
+/* =========================================================
+   COPY REFERENCE
+   ========================================================= */
+
+function copyReference(reference) {
+
+    if (
+        navigator.clipboard &&
+        navigator.clipboard.writeText
+    ) {
+
+        navigator.clipboard
+            .writeText(reference)
+            .then(
+                () => {
+
+                    showToast(
+                        "Reference copied successfully."
+                    );
+
+                }
+            );
+
+    } else {
+
+        const input =
+            document.createElement(
+                "input"
+            );
+
+        input.value = reference;
+
+        document.body.appendChild(input);
+
+        input.select();
+
+        document.execCommand("copy");
+
+        input.remove();
+
+        showToast(
+            "Reference copied successfully."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+
+function showToast(message) {
+
+    let toast =
+        document.getElementById(
+            "transferToast"
+        );
+
+
+    if (!toast) {
+
+        toast =
+            document.createElement(
+                "div"
+            );
+
+        toast.id =
+            "transferToast";
+
+
+        toast.style.cssText = `
+
+            position:fixed;
+            right:20px;
+            bottom:20px;
+            z-index:999999;
+            background:#0f172a;
+            color:white;
+            padding:12px 16px;
+            border-radius:12px;
+            box-shadow:0 15px 40px rgba(0,0,0,.2);
+            font-size:12px;
+            font-weight:700;
+
+        `;
+
+
+        document.body.appendChild(
+            toast
+        );
+
+    }
+
+
+    toast.textContent = message;
+
+    toast.style.display =
+        "block";
+
+
+    clearTimeout(
+        window.transferToastTimer
+    );
+
+
+    window.transferToastTimer =
+        setTimeout(
+            () => {
+
+                toast.style.display =
+                    "none";
+
+            },
+            2200
+        );
+
+}
+
+
+/* =========================================================
+   PRINT CURRENT INVOICE ALIAS
+   ========================================================= */
+
+function printInvoice(transfer) {
+
+    const index =
+        transfers.indexOf(
+            transfer
+        );
+
+    if (index >= 0) {
+
+        printSingleInvoice(
+            index
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   ESC KEY
+   ========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key === "Escape"
+        ) {
+
+            closeInvoice();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   MODAL OUTSIDE CLICK
+   ========================================================= */
+
+document
+    .getElementById(
+        "invoiceModal"
+    )
+    ?.addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target === this
+            ) {
+
+                closeInvoice();
+
+            }
+
+        }
+    );
+
+
+/* =========================================================
+   INITIAL FILTER
+   ========================================================= */
+
+applyFilters();
+
+</script>
+
+{% endblock %}
+

@@ -261,21 +261,41 @@
             </div>
         </div>
 
-        <div class="dropdown-divider"></div>
+     
 
-        
+        <!-- <div class="dropdown-divider"></div> -->
 
-        <div class="dropdown-divider"></div>
+ 
+            <a href="{{ url_for('main.personal_timeline') }}" class="dropdown-item">
+                <i class="feather-aperture"></i>
+                <span>Personal Timeline</span>
+            </a>
+            <a href="" class="dropdown-item">
+                <i class="feather-target"></i>
+                <span>Plan Dashboard</span>
+            </a>
 
-        <a href="{{ url_for('main.profile') }}" class="dropdown-item">
-            <i class="feather-user"></i>
-            <span>My Profile</span>
-        </a>
+            <a href="{{ url_for('main.yearly_rate') }}" class="dropdown-item">
+                <i class="feather-trending-up"></i>
+                <span>Yearly Rate (%)</span>
+            </a>
 
-        <a href="{{ url_for('main.account_settings') }}" class="dropdown-item">
-            <i class="feather-settings"></i>
-            <span>Account Settings</span>
-        </a>
+            <a href="{{ url_for('main.profile') }}" class="dropdown-item">
+                <i class="feather-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{{ url_for('main.account_settings') }}" class="dropdown-item">
+                <i class="feather-settings"></i>
+                <span>Account Settings</span>
+            </a>
+
+            <a href="{{ url_for('main.change_password') }}" class="dropdown-item">
+                <i class="feather-lock"></i>
+                <span>Account Password</span>
+            </a>
+
+
 
         {% if current_user.role == 'superadmin' %}
         <a href="{{ url_for('main.dashboard') }}" class="dropdown-item">

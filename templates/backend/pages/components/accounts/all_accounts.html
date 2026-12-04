@@ -4,222 +4,3371 @@
 
 {% block content %}
 
- <!-- [ page-header ] start -->
-<div class="page-header">
-    <div class="page-header-left d-flex align-items-center">
+
+<!-- ============================================================
+     PAGE HEADER
+============================================================ -->
+
+<div class="page-header accounts-page-header">
+
+    <!-- ========================================================
+         LEFT SIDE
+    ========================================================= -->
+
+    <div class="page-header-left accounts-header-left">
+
         <div class="page-header-title">
-            <h5 class="m-b-10">Accounts </h5>
+
+            <h5 class="m-b-10">
+                Accounts
+            </h5>
+
         </div>
+
         <ul class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-            <li class="breadcrumb-item">All Accounts View</li>
+
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('main.index') }}">
+                    Home
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                All Accounts
+            </li>
+
         </ul>
+
     </div>
-    <div class="page-header-right ms-auto">
-        <div class="page-header-right-items">
-            <div class="d-flex d-md-none">
-                <a href="javascript:void(0)" class="page-header-right-close-toggle">
-                    <i class="feather-arrow-left me-2"></i>
-                    <span>Back</span>
-                </a>
-            </div>
-            <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
-                <a href="javascript:void(0);" class="btn btn-icon btn-light-brand" data-bs-toggle="collapse" data-bs-target="#collapseOne">
-                    <i class="feather-bar-chart"></i>
-                </a>
-              
-                
-                <a href="leads-create.html" class="btn btn-primary">
-                    <i class="feather-plus me-2"></i>
-                    <span>Create Lead</span>
-                </a>
-            </div>
-        </div>
-        <div class="d-md-none d-flex align-items-center">
-            <a href="javascript:void(0)" class="page-header-right-open-toggle">
-                <i class="feather-align-right fs-20"></i>
+
+
+    <!-- ========================================================
+         RIGHT SIDE
+    ========================================================= -->
+
+    <div class="page-header-right accounts-header-right">
+
+        <div class="accounts-header-actions">
+
+
+            <!-- ==================================================
+                 REFRESH
+            ================================================== -->
+
+            <button
+                type="button"
+                class="btn btn-light-brand account-header-btn"
+                onclick="window.location.reload()">
+
+                <i class="fa fa-refresh me-1"></i>
+
+                <span>
+                    Refresh
+                </span>
+
+            </button>
+
+
+            <!-- ==================================================
+                 ALL ACCOUNT TRANSFERS
+            ================================================== -->
+
+            <a
+                href="{{ url_for('main.all_account_transfers') }}"
+                class="btn btn-primary account-header-btn">
+
+                <i class="feather-list me-2"></i>
+
+                <span>
+                    All Account Transfers
+                </span>
+
             </a>
+
+
+            <!-- ==================================================
+                 ALL ACCOUNTS INVOICE
+            ================================================== -->
+
+            <button
+                type="button"
+                class="btn btn-success account-header-btn"
+                onclick="printAllAccountsInvoice()">
+
+                <i class="fa fa-file-text-o me-2"></i>
+
+                <span>
+                    All Accounts Invoice
+                </span>
+
+            </button>
+
+
+            <!-- ==================================================
+                 ADD ACCOUNT
+            ================================================== -->
+
+            <a
+                href="{{ url_for('main.add_account') }}"
+                class="btn btn-primary account-header-btn">
+
+                <i class="fa fa-plus me-2"></i>
+
+                <span>
+                    Add Account
+                </span>
+
+            </a>
+
+
         </div>
+
     </div>
+
 </div>
 
 
+<!-- ============================================================
+     RESPONSIVE CSS
+============================================================ -->
+
+<style>
+
+/* ============================================================
+   ACCOUNTS HEADER
+============================================================ */
+
+.accounts-page-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+
+/* ============================================================
+   LEFT
+============================================================ */
+
+.accounts-header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+
+/* ============================================================
+   RIGHT
+============================================================ */
+
+.accounts-header-right {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+
+.accounts-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+
+.account-header-btn {
+    min-height: 40px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+
+/* ============================================================
+   LARGE TABLET
+============================================================ */
+
+@media (max-width: 1200px) {
+
+    .accounts-page-header {
+        align-items: flex-start;
+    }
+
+    .accounts-header-actions {
+        justify-content: flex-end;
+    }
+
+    .account-header-btn {
+        font-size: 13px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+}
+
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width: 992px) {
+
+    .accounts-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .accounts-header-left {
+        width: 100%;
+    }
+
+    .accounts-header-right {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .accounts-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .account-header-btn {
+        flex: 0 1 auto;
+    }
+
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 767px) {
+
+    .accounts-page-header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .accounts-header-left {
+        width: 100%;
+    }
+
+    .accounts-header-left .page-header-title h5 {
+        font-size: 18px;
+        margin-bottom: 6px;
+    }
+
+    .accounts-header-left .breadcrumb {
+        margin-bottom: 0;
+        font-size: 12px;
+    }
+
+    .accounts-header-right {
+        width: 100%;
+    }
+
+    .accounts-header-actions {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        width: 100%;
+
+        gap: 8px;
+
+    }
+
+    .account-header-btn {
+
+        width: 100%;
+
+        min-height: 42px;
+
+        padding-left: 8px;
+        padding-right: 8px;
+
+        font-size: 12px;
+
+        white-space: normal;
+
+        text-align: center;
+
+    }
+
+    .account-header-btn i {
+        margin-right: 4px !important;
+    }
+
+}
+
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 480px) {
+
+    .accounts-page-header {
+        gap: 12px;
+    }
+
+    .accounts-header-actions {
+
+        grid-template-columns: 1fr;
+
+        gap: 8px;
+
+    }
+
+    .account-header-btn {
+
+        width: 100%;
+
+        min-height: 44px;
+
+        font-size: 12px;
+
+    }
+
+    .accounts-header-left .breadcrumb {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 3px;
+
+    }
+
+}
+
+
+/* ============================================================
+   VERY SMALL DEVICES
+============================================================ */
+
+@media (max-width: 360px) {
+
+    .accounts-page-header {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .accounts-header-left .page-header-title h5 {
+        font-size: 17px;
+    }
+
+    .account-header-btn {
+        min-height: 42px;
+        font-size: 11px;
+    }
+
+}
+
+</style>
+
+
+
+
+
+<!-- ============================================================
+     MAIN CONTENT
+============================================================ -->
 
 <div class="main-content">
+
 <div class="row">
-   <div class="card shadow-sm">
 
-        <!-- HEADER -->
-        <div class="card-header d-flex justify-content-between align-items-center">
+<div class="col-12">
 
-            <h5 class="mb-0">All Accounts</h5>
+<div class="card shadow-sm">
 
-            <a href="{{ url_for('main.add_account') }}"
-               class="btn btn-primary btn-sm">
-                + Add Account
-            </a>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+
+<div class="card-header">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        <div>
+
+            <h5 class="mb-1">
+                All Accounts
+            </h5>
+
+            <small class="text-muted">
+                Account balances and complete financial transactions
+            </small>
 
         </div>
 
-        
+        <span class="badge bg-primary">
 
-        <!-- TABLE -->
-        <div class="card-body p-0">
+            {{ accounts|length }}
 
-            <div class="table-responsive" >
+            Account{% if accounts|length != 1 %}s{% endif %}
 
-                <table class="table table-hover align-middle mb-0" id="leadList">
+        </span>
 
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Account Name</th>
-                            <th>Type</th>
-                            <th>Balance</th>
-                            <th>Currency</th>
-                            <th>Status</th>
-                            <th>Created</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
+    </div>
 
-                    <tbody>
+</div>
 
-                    {% if accounts %}
 
-                        {% for account in accounts %}
+<!-- ============================================================
+     SUMMARY
+============================================================ -->
 
-                        <tr>
+<div class="card-body border-bottom">
 
-                            <!-- INDEX -->
-                            <td>{{ loop.index }}</td>
+<div class="row g-3">
 
-                            <!-- NAME -->
-                            <td class="fw-bold">
-                                {{ account.name }}
-                            </td>
 
-                            <!-- TYPE -->
-                            <td>
+<!-- TOTAL ACCOUNTS -->
 
-                                {% if account.type == "cash" %}
-                                    <span class="badge bg-success">Cash</span>
+<div class="col-xl-3 col-md-6">
 
-                                {% elif account.type == "bank" %}
-                                    <span class="badge bg-primary">Bank</span>
+<div class="summary-card">
 
-                                {% elif account.type == "mobile" %}
-                                    <span class="badge bg-warning text-dark">Mobile</span>
+<div class="summary-icon bg-primary">
+<i class="fa fa-wallet"></i>
+</div>
 
-                                {% else %}
-                                    <span class="badge bg-secondary">
-                                        {{ account.type }}
-                                    </span>
+<div>
 
-                                {% endif %}
+<span class="summary-label">
+Total Accounts
+</span>
 
-                            </td>
+<h4>
+{{ accounts|length }}
+</h4>
 
-                            <!-- BALANCE -->
-                            <td>
-                                <strong>
-                                    {{ "{:,.2f}".format(account.balance) }}
-                                </strong>
-                            </td>
+</div>
 
-                            <!-- CURRENCY -->
-                            <td>
-                                {{ account.currency }}
-                            </td>
+</div>
 
-                            <!-- STATUS -->
-                            <td>
+</div>
 
-                                {% if account.status %}
-                                    <span class="badge bg-success">
-                                        Active
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-danger">
-                                        Inactive
-                                    </span>
-                                {% endif %}
 
-                            </td>
+<!-- BALANCE -->
 
-                            <!-- CREATED -->
-                            <td>
+<div class="col-xl-3 col-md-6">
 
-                                {% if account.created_at %}
-                                    {{ account.created_at.strftime("%Y-%m-%d") }}
-                                {% else %}
-                                    -
-                                {% endif %}
+<div class="summary-card">
 
-                            </td>
+<div class="summary-icon bg-success">
+<i class="fa fa-money"></i>
+</div>
 
-                           <!-- ACTIONS -->
-                            <td class="text-end">
+<div>
 
-                                <div style="display:flex; justify-content:flex-end; gap:6px; align-items:center; flex-wrap:wrap;">
+<span class="summary-label">
+Current Balance
+</span>
 
-                                  <button 
+<h4>
+
+{% set total_balance = namespace(value=0) %}
+
+{% for account in accounts %}
+
+{% set total_balance.value =
+total_balance.value +
+(account.current_balance|float)
+%}
+
+{% endfor %}
+
+{{ "{:,.2f}".format(total_balance.value) }}
+
+</h4>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- INCOME -->
+
+<div class="col-xl-3 col-md-6">
+
+<div class="summary-card">
+
+<div class="summary-icon bg-info">
+<i class="fa fa-arrow-down"></i>
+</div>
+
+<div>
+
+<span class="summary-label">
+Total Income
+</span>
+
+<h4>
+
+{% set total_income = namespace(value=0) %}
+
+{% for account in accounts %}
+
+{% set total_income.value =
+total_income.value +
+(account.total_income|float)
+%}
+
+{% endfor %}
+
+{{ "{:,.2f}".format(total_income.value) }}
+
+</h4>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- EXPENSE -->
+
+<div class="col-xl-3 col-md-6">
+
+<div class="summary-card">
+
+<div class="summary-icon bg-danger">
+<i class="fa fa-arrow-up"></i>
+</div>
+
+<div>
+
+<span class="summary-label">
+Total Expense
+</span>
+
+<h4>
+
+{% set total_expense = namespace(value=0) %}
+
+{% for account in accounts %}
+
+{% set total_expense.value =
+total_expense.value +
+(account.total_expense|float)
+%}
+
+{% endfor %}
+
+{{ "{:,.2f}".format(total_expense.value) }}
+
+</h4>
+
+</div>
+
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<!-- ============================================================
+     ACCOUNT TABLE
+============================================================ -->
+
+<div class="card-body p-0">
+
+<div class="table-responsive">
+
+<table
+class="table table-hover align-middle mb-0"
+id="leadList">
+
+<thead class="table-light">
+
+<tr>
+
+<th>#</th>
+
+<th>Account</th>
+
+<th>Type</th>
+
+<th>Balance</th>
+
+<th>Income</th>
+
+<th>Expense</th>
+
+<th>Transactions</th>
+
+<th>Currency</th>
+
+<th>Status</th>
+
+<th>Created</th>
+
+<th class="text-end">
+Actions
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+{% if accounts %}
+
+
+{% for account in accounts %}
+
+
+<tr>
+
+
+<td>
+{{ loop.index }}
+</td>
+
+
+<!-- ACCOUNT -->
+
+<td>
+
+<div class="account-name">
+
+<div class="account-icon">
+
+{% if account.type == "cash" %}
+<i class="fa fa-money"></i>
+
+{% elif account.type == "bank" %}
+<i class="fa fa-bank"></i>
+
+{% elif account.type == "mobile" %}
+<i class="fa fa-mobile"></i>
+
+{% elif account.type == "savings" %}
+<i class="fa fa-piggy-bank"></i>
+
+{% else %}
+<i class="fa fa-wallet"></i>
+{% endif %}
+
+</div>
+
+
+<div>
+
+<strong>
+{{ account.name }}
+</strong>
+
+<br>
+
+<small class="text-muted">
+{{ account._id }}
+</small>
+
+</div>
+
+</div>
+
+</td>
+
+
+<!-- TYPE -->
+
+<td>
+
+{% if account.type == "cash" %}
+
+<span class="badge bg-success">
+Cash
+</span>
+
+{% elif account.type == "bank" %}
+
+<span class="badge bg-primary">
+Bank
+</span>
+
+{% elif account.type == "mobile" %}
+
+<span class="badge bg-warning text-dark">
+Mobile
+</span>
+
+{% elif account.type == "savings" %}
+
+<span class="badge bg-info">
+Savings
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+{{ account.type or "Other" }}
+</span>
+
+{% endif %}
+
+</td>
+
+
+<!-- BALANCE -->
+
+<td>
+
+<strong
+class="{% if account.current_balance|float < 0 %}
+text-danger
+{% else %}
+text-success
+{% endif %}">
+
+{{ "{:,.2f}".format(
+account.current_balance|float
+) }}
+
+</strong>
+
+</td>
+
+
+<!-- INCOME -->
+
+<td class="text-success fw-bold">
+
++
+{{ "{:,.2f}".format(
+account.total_income|float
+) }}
+
+</td>
+
+
+<!-- EXPENSE -->
+
+<td class="text-danger fw-bold">
+
+-
+{{ "{:,.2f}".format(
+account.total_expense|float
+) }}
+
+</td>
+
+
+<!-- TRANSACTIONS -->
+
+<td>
+
+<span class="badge bg-light text-dark">
+
+{{ account.transaction_count }}
+
+</span>
+
+</td>
+
+
+<!-- CURRENCY -->
+
+<td>
+{{ account.currency or "USD" }}
+</td>
+
+
+<!-- STATUS -->
+
+<td>
+
+{% if account.status %}
+
+<span class="badge bg-success">
+Active
+</span>
+
+{% else %}
+
+<span class="badge bg-danger">
+Inactive
+</span>
+
+{% endif %}
+
+</td>
+
+
+<!-- CREATED -->
+
+<td>
+
+{% if account.created_at %}
+
+{{ account.created_at.strftime("%Y-%m-%d") }}
+
+{% else %}
+
+-
+
+{% endif %}
+
+</td>
+
+
+<!-- ACTIONS -->
+
+<td class="text-end">
+
+<div class="action-buttons">
+
+
+<!-- REPORT -->
+
+<button
+type="button"
+class="action-btn report-btn"
+onclick="openAccountReport('{{ account._id }}')">
+
+<i class="fa fa-file-text"></i>
+Report
+
+</button>
+
+
+<!-- TRANSFER -->
+
+<button
+type="button"
+class="action-btn transfer-btn"
 onclick="openTransfer(
 '{{ account._id }}',
-'{{ account.name }}',
-'{{ account.balance|float }}'
-)"
-
-style="
-display:flex;
-align-items:center;
-gap:5px;
-padding:6px 10px;
-border-radius:6px;
-border:none;
-background:#8e44ad;
-color:white;
-font-size:12px;
-cursor:pointer;
-">
+'{{ account.name|e }}',
+'{{ account.current_balance|float }}'
+)">
 
 <i class="fa fa-exchange"></i>
 Transfer
 
 </button>
 
-                                    <a href="{{ url_for('main.edit_account', id=account._id) }}"
-                                    style="display:flex; align-items:center; gap:5px; padding:6px 10px; border-radius:6px; text-decoration:none; background:#f39c12; color:white; font-size:12px;">
-                                        <i class="fa fa-edit"></i> Edit
-                                    </a>
 
-                                    <a href="{{ url_for('main.delete_account', id=account._id) }}"
-                                    onclick="return confirm('Are you sure you want to delete this account?')"
-                                    style="display:flex; align-items:center; gap:5px; padding:6px 10px; border-radius:6px; text-decoration:none; background:#e74c3c; color:white; font-size:12px;">
-                                        <i class="fa fa-trash"></i> Delete
-                                    </a>
+<!-- EDIT -->
 
-                                 
+<a
+href="{{ url_for('main.edit_account', id=account._id) }}"
+class="action-btn edit-btn">
 
-                                  
+<i class="fa fa-edit"></i>
+Edit
 
-                                </div>
+</a>
 
-                            </td>
 
-                        </tr>
+<!-- DELETE -->
 
-                        {% endfor %}
+<a
+href="{{ url_for('main.delete_account', id=account._id) }}"
+class="action-btn delete-btn"
 
-                    {% else %}
+onclick="
+return confirm(
+'Are you sure you want to delete this account?'
+)
+">
+
+<i class="fa fa-trash"></i>
+Delete
+
+</a>
+
+
+</div>
+
+</td>
+
+
+</tr>
+
+
+{% endfor %}
+
+
+{% else %}
+
+
+<tr>
+
+<td colspan="11">
+
+<div class="empty-state text-center">
+
+<i class="fa fa-wallet"></i>
+
+<h5>
+No Accounts Found
+</h5>
+
+<p>
+Create your first account to start managing your finances.
+</p>
+
+<a
+href="{{ url_for('main.add_account') }}"
+class="btn btn-primary">
+
+<i class="fa fa-plus me-1"></i>
+
+Add Account
+
+</a>
+
+</div>
+
+</td>
+
+</tr>
+
+
+{% endif %}
+
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ============================================================
+     ACCOUNT REPORT MODAL
+============================================================ -->
+
+<div
+class="custom-modal-backdrop"
+id="accountReportModal">
+
+
+<div class="report-modal">
+
+
+<!-- HEADER -->
+
+<div class="report-header">
+
+<div>
+
+<h4 id="reportAccountName">
+Account Report
+</h4>
+
+<small id="reportAccountType">
+Complete Financial Statement
+</small>
+
+</div>
+
+
+<div class="report-header-actions">
+
+<button
+type="button"
+class="print-btn"
+onclick="printAccountReport()">
+
+<i class="fa fa-print"></i>
+Print
+
+</button>
+
+
+<button
+type="button"
+class="modal-close"
+onclick="closeAccountReport()">
+
+<i class="fa fa-times"></i>
+
+</button>
+
+</div>
+
+</div>
+
+
+<!-- REPORT -->
+
+<div
+class="report-body"
+id="accountReportContent">
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<!-- ============================================================
+     TRANSFER MODAL
+============================================================ -->
+
+<div
+class="custom-modal-backdrop"
+id="transferModal">
+
+
+<div class="transfer-modal">
+
+
+<div class="transfer-header">
+
+<div>
+
+<h4>
+<i class="fa fa-exchange"></i>
+Transfer Money
+</h4>
+
+<small>
+Transfer money between your accounts
+</small>
+
+</div>
+
+
+<button
+type="button"
+class="modal-close"
+onclick="closeModal()">
+
+<i class="fa fa-times"></i>
+
+</button>
+
+</div>
+
+
+<div class="transfer-body">
+
+
+<!-- SOURCE -->
+
+<div class="transfer-source-box">
+
+<div class="transfer-wallet-icon">
+
+<i class="fa fa-wallet"></i>
+
+</div>
+
+
+<div>
+
+<span>
+From Account
+</span>
+
+<strong id="transferFromName">
+-
+</strong>
+
+</div>
+
+
+<div class="ms-auto text-end">
+
+<small>
+Available
+</small>
+
+<strong id="transferAvailableBalance">
+$0.00
+</strong>
+
+</div>
+
+</div>
+
+
+<!-- AMOUNT -->
+
+<div class="form-group">
+
+<label>
+Transfer Amount
+</label>
+
+<div class="amount-input-wrapper">
+
+<span>
+$
+</span>
+
+<input
+type="number"
+step="0.01"
+min="0.01"
+id="transferAmount"
+class="form-control"
+placeholder="0.00">
+
+</div>
+
+
+<p
+id="transferAmountInfo"
+class="transfer-info">
+
+<i class="fa fa-info-circle"></i>
+
+Enter transfer amount
+
+</p>
+
+</div>
+
+
+<!-- DESTINATION -->
+
+<div class="form-group">
+
+<label>
+Transfer To Account
+</label>
+
+
+<select
+id="transferToAccount"
+class="form-control">
+
+<option value="">
+-- Select Destination Account --
+</option>
+
+
+{% for destination in accounts %}
+
+<option
+value="{{ destination._id|string }}"
+data-balance="{{ destination.current_balance|float }}"
+data-currency="{{ destination.currency or 'USD' }}">
+
+{{ destination.name }}
+
+-
+
+{{ destination.currency or "USD" }}
+
+-
+
+{{ "%.2f"|format(
+destination.current_balance|float
+) }}
+
+</option>
+
+{% endfor %}
+
+
+</select>
+
+
+<p
+id="transferDestinationInfo"
+class="destination-info">
+</p>
+
+</div>
+
+
+<!-- SUMMARY -->
+
+<div
+class="transfer-summary"
+id="transferSummary">
+
+<div>
+
+<span>
+Transfer Amount
+</span>
+
+<strong id="summaryAmount">
+$0.00
+</strong>
+
+</div>
+
+
+<div>
+
+<span>
+Remaining Balance
+</span>
+
+<strong id="summaryRemaining">
+$0.00
+</strong>
+
+</div>
+
+</div>
+
+
+<!-- BUTTONS -->
+
+<div class="transfer-buttons">
+
+<button
+type="button"
+class="btn btn-secondary"
+onclick="closeModal()">
+
+Cancel
+
+</button>
+
+
+<button
+type="button"
+class="btn btn-success"
+id="transferSubmitBtn"
+onclick="submitTransfer()">
+
+<i class="fa fa-check me-1"></i>
+
+Transfer Money
+
+</button>
+
+</div>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ============================================================
+     CSS
+============================================================ -->
+
+<style>
+
+
+/* ============================================================
+   SUMMARY
+============================================================ */
+
+.summary-card {
+
+display:flex;
+align-items:center;
+gap:15px;
+
+padding:18px;
+
+background:#fff;
+
+border:1px solid #eee;
+
+border-radius:12px;
+
+height:100%;
+
+}
+
+
+.summary-icon {
+
+width:48px;
+height:48px;
+
+border-radius:10px;
+
+display:flex;
+
+align-items:center;
+justify-content:center;
+
+color:#fff;
+
+font-size:20px;
+
+}
+
+
+.summary-label {
+
+display:block;
+
+font-size:12px;
+
+color:#777;
+
+margin-bottom:4px;
+
+}
+
+
+.summary-card h4 {
+
+margin:0;
+
+font-size:20px;
+
+font-weight:700;
+
+}
+
+
+/* ============================================================
+   ACCOUNT
+============================================================ */
+
+.account-name {
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+}
+
+
+.account-icon {
+
+width:40px;
+height:40px;
+
+border-radius:9px;
+
+display:flex;
+
+align-items:center;
+justify-content:center;
+
+background:#f1f5ff;
+
+color:#3454d1;
+
+}
+
+
+/* ============================================================
+   ACTION BUTTONS
+============================================================ */
+
+.action-buttons {
+
+display:flex;
+
+justify-content:flex-end;
+
+gap:5px;
+
+flex-wrap:wrap;
+
+}
+
+
+.action-btn {
+
+display:inline-flex;
+
+align-items:center;
+
+gap:5px;
+
+padding:6px 9px;
+
+border-radius:6px;
+
+border:none;
+
+text-decoration:none;
+
+font-size:11px;
+
+color:#fff;
+
+cursor:pointer;
+
+}
+
+
+.action-btn:hover {
+
+color:#fff;
+
+opacity:.88;
+
+}
+
+
+.report-btn {
+background:#34495e;
+}
+
+
+.transfer-btn {
+background:#8e44ad;
+}
+
+
+.edit-btn {
+background:#f39c12;
+}
+
+
+.delete-btn {
+background:#e74c3c;
+}
+
+
+/* ============================================================
+   EMPTY
+============================================================ */
+
+.empty-state {
+
+padding:40px;
+
+}
+
+
+.empty-state > i {
+
+font-size:50px;
+
+color:#bbb;
+
+margin-bottom:15px;
+
+}
+
+
+/* ============================================================
+   MODAL
+============================================================ */
+
+.custom-modal-backdrop {
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+background:rgba(0,0,0,.60);
+
+display:none;
+
+align-items:center;
+justify-content:center;
+
+z-index:99999;
+
+padding:20px;
+
+}
+
+
+.custom-modal-backdrop.active {
+
+display:flex;
+
+}
+
+
+/* ============================================================
+   REPORT MODAL
+============================================================ */
+
+.report-modal {
+
+width:1150px;
+
+max-width:100%;
+
+max-height:94vh;
+
+background:#fff;
+
+border-radius:14px;
+
+overflow:hidden;
+
+display:flex;
+
+flex-direction:column;
+
+box-shadow:
+0 20px 60px rgba(0,0,0,.30);
+
+}
+
+
+.report-header {
+
+padding:18px 22px;
+
+border-bottom:1px solid #eee;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+}
+
+
+.report-header h4 {
+
+margin:0;
+
+font-weight:700;
+
+}
+
+
+.report-header small {
+
+color:#777;
+
+}
+
+
+.report-header-actions {
+
+display:flex;
+
+align-items:center;
+
+gap:8px;
+
+}
+
+
+.print-btn {
+
+border:none;
+
+background:#0d6efd;
+
+color:#fff;
+
+padding:8px 13px;
+
+border-radius:7px;
+
+cursor:pointer;
+
+font-size:12px;
+
+}
+
+
+.modal-close {
+
+width:35px;
+height:35px;
+
+border:none;
+
+border-radius:50%;
+
+background:#f1f1f1;
+
+cursor:pointer;
+
+}
+
+
+.report-body {
+
+padding:20px;
+
+overflow-y:auto;
+
+}
+
+
+/* ============================================================
+   REPORT STATS
+============================================================ */
+
+.report-stat {
+
+border:1px solid #e8e8e8;
+
+border-radius:10px;
+
+padding:15px;
+
+background:#fff;
+
+height:100%;
+
+}
+
+
+.report-stat-label {
+
+font-size:11px;
+
+color:#777;
+
+display:block;
+
+margin-bottom:5px;
+
+}
+
+
+.report-stat-value {
+
+font-size:19px;
+
+font-weight:700;
+
+}
+
+
+.report-income {
+
+color:#198754;
+
+}
+
+
+.report-expense {
+
+color:#dc3545;
+
+}
+
+
+.report-balance {
+
+color:#0d6efd;
+
+}
+
+
+.report-net {
+
+color:#6f42c1;
+
+}
+
+
+/* ============================================================
+   REPORT SECTION
+============================================================ */
+
+.report-section {
+
+margin-top:20px;
+
+border:1px solid #e8e8e8;
+
+border-radius:10px;
+
+overflow:hidden;
+
+}
+
+
+.report-section-header {
+
+padding:12px 15px;
+
+background:#f8f9fa;
+
+border-bottom:1px solid #e8e8e8;
+
+font-weight:700;
+
+}
+
+
+.report-section-body {
+
+padding:15px;
+
+}
+
+
+/* ============================================================
+   TRANSACTION TABLE
+============================================================ */
+
+.report-table {
+
+width:100%;
+
+border-collapse:collapse;
+
+}
+
+
+.report-table th {
+
+padding:10px;
+
+background:#f8f9fa;
+
+font-size:11px;
+
+text-align:left;
+
+white-space:nowrap;
+
+}
+
+
+.report-table td {
+
+padding:9px 10px;
+
+border-top:1px solid #eee;
+
+font-size:11px;
+
+vertical-align:middle;
+
+}
+
+
+.income-text {
+
+color:#198754;
+
+font-weight:700;
+
+}
+
+
+.expense-text {
+
+color:#dc3545;
+
+font-weight:700;
+
+}
+
+
+/* ============================================================
+   CATEGORY
+============================================================ */
+
+.category-row {
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:8px 0;
+
+border-bottom:1px solid #eee;
+
+font-size:12px;
+
+}
+
+
+.category-row:last-child {
+
+border-bottom:none;
+
+}
+
+
+/* ============================================================
+   TRANSFER
+============================================================ */
+
+.transfer-modal {
+
+width:500px;
+
+max-width:100%;
+
+background:#fff;
+
+border-radius:14px;
+
+overflow:hidden;
+
+box-shadow:
+0 20px 60px rgba(0,0,0,.30);
+
+}
+
+
+.transfer-header {
+
+padding:18px 20px;
+
+border-bottom:1px solid #eee;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+}
+
+
+.transfer-header h4 {
+
+margin:0;
+
+font-size:18px;
+
+}
+
+
+.transfer-header small {
+
+color:#777;
+
+}
+
+
+.transfer-body {
+
+padding:20px;
+
+}
+
+
+.transfer-source-box {
+
+display:flex;
+
+align-items:center;
+
+gap:12px;
+
+padding:13px;
+
+background:#f7f9fc;
+
+border-radius:10px;
+
+margin-bottom:18px;
+
+}
+
+
+.transfer-wallet-icon {
+
+width:42px;
+height:42px;
+
+background:#8e44ad;
+
+color:#fff;
+
+border-radius:9px;
+
+display:flex;
+
+align-items:center;
+justify-content:center;
+
+}
+
+
+.transfer-source-box span {
+
+display:block;
+
+font-size:11px;
+
+color:#777;
+
+}
+
+
+.transfer-source-box strong {
+
+display:block;
+
+font-size:14px;
+
+}
+
+
+#transferAvailableBalance {
+
+color:#198754;
+
+}
+
+
+.form-group {
+
+margin-bottom:18px;
+
+}
+
+
+.form-group label {
+
+display:block;
+
+font-size:13px;
+
+font-weight:600;
+
+margin-bottom:7px;
+
+}
+
+
+.amount-input-wrapper {
+
+position:relative;
+
+}
+
+
+.amount-input-wrapper span {
+
+position:absolute;
+
+left:12px;
+
+top:50%;
+
+transform:translateY(-50%);
+
+font-weight:700;
+
+color:#777;
+
+}
+
+
+.amount-input-wrapper input {
+
+padding-left:30px;
+
+font-size:18px;
+
+font-weight:600;
+
+}
+
+
+.transfer-info {
+
+font-size:12px;
+
+font-weight:600;
+
+margin:7px 0 0;
+
+}
+
+
+.destination-info {
+
+font-size:12px;
+
+font-weight:600;
+
+margin:7px 0 0;
+
+color:#198754;
+
+}
+
+
+.transfer-summary {
+
+display:none;
+
+background:#f8f9fa;
+
+border:1px solid #eee;
+
+border-radius:10px;
+
+padding:12px;
+
+margin-bottom:18px;
+
+}
+
+
+.transfer-summary.show {
+
+display:block;
+
+}
+
+
+.transfer-summary div {
+
+display:flex;
+
+justify-content:space-between;
+
+font-size:13px;
+
+padding:4px 0;
+
+}
+
+
+.transfer-buttons {
+
+display:flex;
+
+gap:10px;
+
+}
+
+
+.transfer-buttons button {
+
+flex:1;
+
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media(max-width:768px) {
+
+.report-modal {
+
+max-height:96vh;
+
+}
+
+.report-body {
+
+padding:12px;
+
+}
+
+.table {
+
+min-width:1100px;
+
+}
+
+}
+
+
+/* ============================================================
+   PRINT HIDDEN
+============================================================ */
+
+#printArea {
+
+display:none;
+
+}
+
+
+</style>
+
+</div>
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+
+<script>
+
+/* ============================================================
+   ACCOUNT REPORT DATA
+   IMPORTANT:
+   We use account_reports as the single source of truth.
+============================================================ */
+
+const accountReports = {};
+
+
+/* ============================================================
+   LOAD ACCOUNT REPORTS FROM FLASK
+============================================================ */
+
+{% for account in account_reports %}
+
+accountReports[
+    {{ account.id|tojson }}
+] = {
+
+    id:
+        {{ account.id|tojson }},
+
+    name:
+        {{ (account.name or "Unnamed Account")|tojson }},
+
+    type:
+        {{ (account.type or "Other")|tojson }},
+
+    currency:
+        {{ (account.currency or "USD")|tojson }},
+
+    opening_balance:
+        {{ (account.opening_balance or 0)|float }},
+
+    balance:
+        {{ (account.current_balance or account.balance or 0)|float }},
+
+    current_balance:
+        {{ (account.current_balance or account.balance or 0)|float }},
+
+    total_income:
+        {{ (account.total_income or 0)|float }},
+
+    total_expense:
+        {{ (account.total_expense or 0)|float }},
+
+    transfer_in:
+        {{ (account.transfer_in or 0)|float }},
+
+    transfer_out:
+        {{ (account.transfer_out or 0)|float }},
+
+    net_movement:
+        {{ (account.net_movement or 0)|float }},
+
+    transaction_count:
+        {{ (account.transaction_count or 0)|int }},
+
+    income_categories:
+        {{ (account.income_categories or {})|tojson|safe }},
+
+    expense_categories:
+        {{ (account.expense_categories or {})|tojson|safe }},
+
+    transactions:
+        {{ (account.transactions or [])|tojson|safe }}
+
+};
+
+{% endfor %}
+
+
+/* ============================================================
+   ALL ACCOUNTS GRAND REPORT
+============================================================ */
+
+const allAccountsReport =
+    {{ all_accounts_report|tojson|safe }};
+
+
+/* ============================================================
+   CURRENT REPORT ACCOUNT
+============================================================ */
+
+let currentReportAccount = null;
+
+
+/* ============================================================
+   TRANSFER VARIABLES
+============================================================ */
+
+let transferFrom = null;
+
+let transferFromBalance = 0;
+
+let transferFromCurrency = "USD";
+
+
+/* ============================================================
+   MONEY FORMAT
+============================================================ */
+
+function formatMoney(
+    amount,
+    currency
+) {
+
+    const value =
+        parseFloat(amount || 0);
+
+    const curr =
+        currency || "USD";
+
+    return (
+        curr +
+        " " +
+        value.toLocaleString(
+            undefined,
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        )
+    );
+
+}
+
+
+/* ============================================================
+   HTML ESCAPE
+============================================================ */
+
+function escapeHtml(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+
+        return "";
+
+    }
+
+    return String(value)
+
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+
+        .replace(
+            /</g,
+            "&lt;"
+        )
+
+        .replace(
+            />/g,
+            "&gt;"
+        )
+
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* ============================================================
+   DATE FORMAT
+============================================================ */
+
+function formatDate(value) {
+
+    if (!value) {
+
+        return "-";
+
+    }
+
+    try {
+
+        const date =
+            new Date(value);
+
+        if (
+            isNaN(
+                date.getTime()
+            )
+        ) {
+
+            return escapeHtml(
+                value
+            );
+
+        }
+
+        return date.toLocaleString();
+
+    }
+
+    catch (error) {
+
+        return escapeHtml(
+            value
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   GET TRANSACTION TYPE
+============================================================ */
+
+function getTransactionType(
+    transaction
+) {
+
+    return String(
+
+        transaction.transaction_type
+        ||
+        transaction.type
+        ||
+        ""
+
+    )
+    .toLowerCase()
+    .trim();
+
+}
+
+
+/* ============================================================
+   GET TRANSACTION COUNTS
+============================================================ */
+
+function getTransactionCounts(
+    transactions
+) {
+
+    let incomeCount = 0;
+
+    let expenseCount = 0;
+
+    let transferInCount = 0;
+
+    let transferOutCount = 0;
+
+
+    (transactions || []).forEach(
+        function(transaction) {
+
+            const type =
+                getTransactionType(
+                    transaction
+                );
+
+
+            if (
+                type === "income"
+            ) {
+
+                incomeCount++;
+
+            }
+
+            else if (
+                type === "expense"
+            ) {
+
+                expenseCount++;
+
+            }
+
+            else if (
+                type === "transfer_in"
+                ||
+                type === "transfer-in"
+                ||
+                type === "transfer in"
+            ) {
+
+                transferInCount++;
+
+            }
+
+            else if (
+                type === "transfer_out"
+                ||
+                type === "transfer-out"
+                ||
+                type === "transfer out"
+            ) {
+
+                transferOutCount++;
+
+            }
+
+        }
+    );
+
+
+    return {
+
+        income:
+            incomeCount,
+
+        expense:
+            expenseCount,
+
+        transferIn:
+            transferInCount,
+
+        transferOut:
+            transferOutCount
+
+    };
+
+}
+
+
+/* ============================================================
+   OPEN ACCOUNT REPORT
+============================================================ */
+
+function openAccountReport(
+    accountId
+) {
+
+    const id =
+        String(accountId);
+
+
+    const account =
+        accountReports[id];
+
+
+    if (!account) {
+
+        alert(
+            "Account report not found."
+        );
+
+        console.error(
+            "Missing account report:",
+            id,
+            accountReports
+        );
+
+        return;
+
+    }
+
+
+    currentReportAccount =
+        account;
+
+
+    const nameElement =
+        document.getElementById(
+            "reportAccountName"
+        );
+
+
+    const typeElement =
+        document.getElementById(
+            "reportAccountType"
+        );
+
+
+    if (nameElement) {
+
+        nameElement.innerText =
+            account.name;
+
+    }
+
+
+    if (typeElement) {
+
+        typeElement.innerText =
+            account.type +
+            " Account • " +
+            account.currency;
+
+    }
+
+
+    renderAccountReport(
+        account
+    );
+
+
+    const modal =
+        document.getElementById(
+            "accountReportModal"
+        );
+
+
+    if (modal) {
+
+        modal.classList.add(
+            "active"
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   CLOSE ACCOUNT REPORT
+============================================================ */
+
+function closeAccountReport() {
+
+    const modal =
+        document.getElementById(
+            "accountReportModal"
+        );
+
+
+    if (modal) {
+
+        modal.classList.remove(
+            "active"
+        );
+
+    }
+
+    currentReportAccount =
+        null;
+
+}
+
+
+/* ============================================================
+   RENDER ACCOUNT REPORT
+============================================================ */
+
+function renderAccountReport(
+    account
+) {
+
+    const container =
+        document.getElementById(
+            "accountReportContent"
+        );
+
+
+    if (!container) {
+
+        return;
+
+    }
+
+
+    let html = "";
+
+
+    const transactions =
+        account.transactions || [];
+
+
+    const counts =
+        getTransactionCounts(
+            transactions
+        );
+
+
+    /* ========================================================
+       SUMMARY
+    ======================================================== */
+
+    html += `
+
+    <div class="row g-3">
+
+
+        <!-- OPENING BALANCE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Opening Balance
+                </span>
+
+                <span class="report-stat-value">
+
+                    ${formatMoney(
+                        account.opening_balance,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CURRENT BALANCE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Current Balance
+                </span>
+
+                <span class="report-stat-value report-balance">
+
+                    ${formatMoney(
+                        account.current_balance,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- TOTAL INCOME -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Total Income
+                </span>
+
+                <span class="report-stat-value report-income">
+
+                    +${formatMoney(
+                        account.total_income,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- TOTAL EXPENSE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Total Expense
+                </span>
+
+                <span class="report-stat-value report-expense">
+
+                    -${formatMoney(
+                        account.total_expense,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 mt-1">
+
+
+        <!-- NET MOVEMENT -->
+
+        <div class="col-md-3">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Net Movement
+                </span>
+
+                <span class="report-stat-value report-net">
+
+                    ${formatMoney(
+                        account.net_movement,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- TRANSACTIONS -->
+
+        <div class="col-md-3">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Transactions
+                </span>
+
+                <span class="report-stat-value">
+
+                    ${account.transaction_count}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- INCOME COUNT -->
+
+        <div class="col-md-3">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Income Transactions
+                </span>
+
+                <span class="report-stat-value report-income">
+
+                    ${counts.income}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- EXPENSE COUNT -->
+
+        <div class="col-md-3">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Expense Transactions
+                </span>
+
+                <span class="report-stat-value report-expense">
+
+                    ${counts.expense}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSFERS -->
+
+    <div class="row g-3 mt-1">
+
+
+        <div class="col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Transfer In
+                </span>
+
+                <span class="report-stat-value">
+
+                    +${formatMoney(
+                        account.transfer_in,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="report-stat">
+
+                <span class="report-stat-label">
+                    Transfer Out
+                </span>
+
+                <span class="report-stat-value">
+
+                    -${formatMoney(
+                        account.transfer_out,
+                        account.currency
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+
+    /* ========================================================
+       CATEGORY BREAKDOWN
+    ======================================================== */
+
+    html += `
+
+    <div class="row g-3 mt-1">
+
+
+        <!-- INCOME CATEGORIES -->
+
+        <div class="col-md-6">
+
+            <div class="report-section">
+
+                <div class="report-section-header">
+
+                    <i class="fa fa-arrow-down text-success me-1"></i>
+
+                    Income by Category
+
+                </div>
+
+                <div class="report-section-body">
+
+    `;
+
+
+    const incomeCategories =
+        account.income_categories || {};
+
+
+    const incomeKeys =
+        Object.keys(
+            incomeCategories
+        );
+
+
+    if (
+        incomeKeys.length === 0
+    ) {
+
+        html += `
+
+            <div class="text-center text-muted py-3">
+
+                No income data
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        incomeKeys.forEach(
+            function(category) {
+
+                html += `
+
+                    <div class="category-row">
+
+                        <span>
+
+                            ${escapeHtml(
+                                category
+                            )}
+
+                        </span>
+
+                        <strong
+                            class="income-text">
+
+                            +${formatMoney(
+                                incomeCategories[
+                                    category
+                                ],
+                                account.currency
+                            )}
+
+                        </strong>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+    }
+
+
+    html += `
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EXPENSE CATEGORIES -->
+
+        <div class="col-md-6">
+
+            <div class="report-section">
+
+                <div class="report-section-header">
+
+                    <i class="fa fa-arrow-up text-danger me-1"></i>
+
+                    Expense by Category
+
+                </div>
+
+                <div class="report-section-body">
+
+    `;
+
+
+    const expenseCategories =
+        account.expense_categories || {};
+
+
+    const expenseKeys =
+        Object.keys(
+            expenseCategories
+        );
+
+
+    if (
+        expenseKeys.length === 0
+    ) {
+
+        html += `
+
+            <div class="text-center text-muted py-3">
+
+                No expense data
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        expenseKeys.forEach(
+            function(category) {
+
+                html += `
+
+                    <div class="category-row">
+
+                        <span>
+
+                            ${escapeHtml(
+                                category
+                            )}
+
+                        </span>
+
+                        <strong
+                            class="expense-text">
+
+                            -${formatMoney(
+                                expenseCategories[
+                                    category
+                                ],
+                                account.currency
+                            )}
+
+                        </strong>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+    }
+
+
+    html += `
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+
+    /* ========================================================
+       TRANSACTION TABLE
+    ======================================================== */
+
+    html += `
+
+    <div class="report-section mt-3">
+
+        <div class="report-section-header">
+
+            <i class="fa fa-list me-1"></i>
+
+            Complete Account Transaction History
+
+        </div>
+
+
+        <div class="report-section-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="report-table" >
+
+                    <thead>
 
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                No accounts found.
-                            </td>
+
+                            <th>#</th>
+
+                            <th>Date</th>
+
+                            <th>Type</th>
+
+                            <th>Category</th>
+
+                            <th>Item</th>
+
+                            <th>Description</th>
+
+                            <th>Reference</th>
+
+                            <th class="text-end">
+                                Amount
+                            </th>
+
                         </tr>
 
-                    {% endif %}
+                    </thead>
+
+                    <tbody>
+
+    `;
+
+
+    if (
+        transactions.length === 0
+    ) {
+
+        html += `
+
+            <tr>
+
+                <td
+                    colspan="8"
+                    class="text-center text-muted py-4">
+
+                    No transactions found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+    else {
+
+        transactions.forEach(
+            function(
+                transaction,
+                index
+            ) {
+
+                const type =
+                    getTransactionType(
+                        transaction
+                    );
+
+
+                const amount =
+                    parseFloat(
+                        transaction.amount || 0
+                    );
+
+
+                const isIncome =
+                    type === "income";
+
+
+                const isExpense =
+                    type === "expense";
+
+
+                const isTransferIn =
+                    type === "transfer_in"
+                    ||
+                    type === "transfer-in"
+                    ||
+                    type === "transfer in";
+
+
+                const isTransferOut =
+                    type === "transfer_out"
+                    ||
+                    type === "transfer-out"
+                    ||
+                    type === "transfer out";
+
+
+                let badgeHtml = "";
+
+                let amountPrefix = "";
+
+                let amountClass = "";
+
+
+                if (isIncome) {
+
+                    badgeHtml = `
+
+                        <span class="badge bg-success">
+                            Income
+                        </span>
+
+                    `;
+
+                    amountPrefix = "+";
+
+                    amountClass =
+                        "income-text";
+
+                }
+
+                else if (isExpense) {
+
+                    badgeHtml = `
+
+                        <span class="badge bg-danger">
+                            Expense
+                        </span>
+
+                    `;
+
+                    amountPrefix = "-";
+
+                    amountClass =
+                        "expense-text";
+
+                }
+
+                else if (isTransferIn) {
+
+                    badgeHtml = `
+
+                        <span class="badge bg-info">
+                            Transfer In
+                        </span>
+
+                    `;
+
+                    amountPrefix = "+";
+
+                    amountClass =
+                        "text-info";
+
+                }
+
+                else if (isTransferOut) {
+
+                    badgeHtml = `
+
+                        <span class="badge bg-warning text-dark">
+                            Transfer Out
+                        </span>
+
+                    `;
+
+                    amountPrefix = "-";
+
+                    amountClass =
+                        "text-warning";
+
+                }
+
+                else {
+
+                    badgeHtml = `
+
+                        <span class="badge bg-secondary">
+                            ${escapeHtml(
+                                type || "Other"
+                            )}
+                        </span>
+
+                    `;
+
+                }
+
+
+                html += `
+
+                    <tr>
+
+                        <td>
+                            ${index + 1}
+                        </td>
+
+
+                        <td>
+
+                            ${formatDate(
+                                transaction.date
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${badgeHtml}
+
+                        </td>
+
+
+                        <td>
+
+                            ${escapeHtml(
+                                transaction.category
+                                ||
+                                "Other"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${escapeHtml(
+                                transaction.item
+                                ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${escapeHtml(
+                                transaction.description
+                                ||
+                                transaction.note
+                                ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td>
+
+                            ${escapeHtml(
+                                transaction.reference_no
+                                ||
+                                transaction.reference
+                                ||
+                                "-"
+                            )}
+
+                        </td>
+
+
+                        <td class="text-end">
+
+                            <span class="${amountClass}">
+
+                                ${amountPrefix}${formatMoney(
+                                    amount,
+                                    account.currency
+                                )}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        );
+
+    }
+
+
+    html += `
 
                     </tbody>
 
@@ -231,293 +3380,1490 @@ Transfer
 
     </div>
 
-    <style>
-.modal-backdrop {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.5);
-    display: none;
-    justify-content: center;
-    align-items: center;
+    `;
+
+
+    /* ========================================================
+       BALANCE SUMMARY
+    ======================================================== */
+
+    html += `
+
+    <div class="report-section mt-3">
+
+        <div class="report-section-header">
+
+            <i class="fa fa-calculator me-1"></i>
+
+            Balance Summary
+
+        </div>
+
+
+        <div class="report-section-body">
+
+
+            <div class="category-row">
+
+                <span>
+                    Opening Balance
+                </span>
+
+                <strong>
+
+                    ${formatMoney(
+                        account.opening_balance,
+                        account.currency
+                    )}
+
+                </strong>
+
+            </div>
+
+
+            <div class="category-row">
+
+                <span class="income-text">
+                    + Total Income
+                </span>
+
+                <strong class="income-text">
+
+                    ${formatMoney(
+                        account.total_income,
+                        account.currency
+                    )}
+
+                </strong>
+
+            </div>
+
+
+            <div class="category-row">
+
+                <span class="expense-text">
+                    - Total Expense
+                </span>
+
+                <strong class="expense-text">
+
+                    ${formatMoney(
+                        account.total_expense,
+                        account.currency
+                    )}
+
+                </strong>
+
+            </div>
+
+
+            <div class="category-row">
+
+                <span>
+                    + Transfer In
+                </span>
+
+                <strong>
+
+                    ${formatMoney(
+                        account.transfer_in,
+                        account.currency
+                    )}
+
+                </strong>
+
+            </div>
+
+
+            <div class="category-row">
+
+                <span>
+                    - Transfer Out
+                </span>
+
+                <strong>
+
+                    ${formatMoney(
+                        account.transfer_out,
+                        account.currency
+                    )}
+
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    margin-top:15px;
+                    padding:15px;
+                    background:#f1f5f9;
+                    border-radius:8px;
+                ">
+
+                <div
+                    class="d-flex justify-content-between">
+
+                    <strong>
+                        Net Movement
+                    </strong>
+
+                    <strong class="report-net">
+
+                        ${formatMoney(
+                            account.net_movement,
+                            account.currency
+                        )}
+
+                    </strong>
+
+                </div>
+
+
+                <div
+                    class="d-flex justify-content-between mt-2">
+
+                    <strong>
+                        Current Balance
+                    </strong>
+
+                    <strong class="report-balance">
+
+                        ${formatMoney(
+                            account.current_balance,
+                            account.currency
+                        )}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+
+    container.innerHTML =
+        html;
+
 }
 
-.modal-box {
-    background: white;
-    width: 400px;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+
+/* ============================================================
+   PRINT SINGLE ACCOUNT REPORT
+============================================================ */
+
+function printAccountReport() {
+
+    if (
+        !currentReportAccount
+    ) {
+
+        alert(
+            "Please open an account report first."
+        );
+
+        return;
+
+    }
+
+
+    const account =
+        currentReportAccount;
+
+
+    const printWindow =
+        window.open(
+            "",
+            "_blank",
+            "width=1200,height=900"
+        );
+
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow popups to print the report."
+        );
+
+        return;
+
+    }
+
+
+    /* ========================================================
+       INCOME CATEGORY HTML
+    ======================================================== */
+
+    let incomeCategoryHtml = "";
+
+
+    const incomeCategories =
+        account.income_categories || {};
+
+
+    Object.keys(
+        incomeCategories
+    ).forEach(
+        function(category) {
+
+            incomeCategoryHtml += `
+
+                <tr>
+
+                    <td>
+                        ${escapeHtml(category)}
+                    </td>
+
+                    <td class="income text-right">
+
+                        +${formatMoney(
+                            incomeCategories[
+                                category
+                            ],
+                            account.currency
+                        )}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (
+        !incomeCategoryHtml
+    ) {
+
+        incomeCategoryHtml = `
+
+            <tr>
+
+                <td colspan="2">
+                    No income categories
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       EXPENSE CATEGORY HTML
+    ======================================================== */
+
+    let expenseCategoryHtml = "";
+
+
+    const expenseCategories =
+        account.expense_categories || {};
+
+
+    Object.keys(
+        expenseCategories
+    ).forEach(
+        function(category) {
+
+            expenseCategoryHtml += `
+
+                <tr>
+
+                    <td>
+                        ${escapeHtml(category)}
+                    </td>
+
+                    <td class="expense text-right">
+
+                        -${formatMoney(
+                            expenseCategories[
+                                category
+                            ],
+                            account.currency
+                        )}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (
+        !expenseCategoryHtml
+    ) {
+
+        expenseCategoryHtml = `
+
+            <tr>
+
+                <td colspan="2">
+                    No expense categories
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       TRANSACTIONS HTML
+    ======================================================== */
+
+    let transactionHtml = "";
+
+
+    const transactions =
+        account.transactions || [];
+
+
+    transactions.forEach(
+        function(
+            transaction,
+            index
+        ) {
+
+            const type =
+                getTransactionType(
+                    transaction
+                );
+
+
+            const amount =
+                parseFloat(
+                    transaction.amount || 0
+                );
+
+
+            const isIncome =
+                type === "income";
+
+
+            const isExpense =
+                type === "expense";
+
+
+            const isTransferIn =
+                type === "transfer_in"
+                ||
+                type === "transfer-in"
+                ||
+                type === "transfer in";
+
+
+            const isTransferOut =
+                type === "transfer_out"
+                ||
+                type === "transfer-out"
+                ||
+                type === "transfer out";
+
+
+            let typeText =
+                type.toUpperCase();
+
+
+            let typeClass =
+                "";
+
+
+            let prefix =
+                "";
+
+
+            if (isIncome) {
+
+                typeText =
+                    "INCOME";
+
+                typeClass =
+                    "income";
+
+                prefix =
+                    "+";
+
+            }
+
+            else if (isExpense) {
+
+                typeText =
+                    "EXPENSE";
+
+                typeClass =
+                    "expense";
+
+                prefix =
+                    "-";
+
+            }
+
+            else if (isTransferIn) {
+
+                typeText =
+                    "TRANSFER IN";
+
+                typeClass =
+                    "transfer";
+
+                prefix =
+                    "+";
+
+            }
+
+            else if (isTransferOut) {
+
+                typeText =
+                    "TRANSFER OUT";
+
+                typeClass =
+                    "transfer";
+
+                prefix =
+                    "-";
+
+            }
+
+            else {
+
+                typeText =
+                    typeText || "OTHER";
+
+            }
+
+
+            transactionHtml += `
+
+                <tr>
+
+                    <td>
+                        ${index + 1}
+                    </td>
+
+                    <td>
+                        ${formatDate(
+                            transaction.date
+                        )}
+                    </td>
+
+                    <td class="${typeClass}">
+                        ${escapeHtml(typeText)}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            transaction.category
+                            ||
+                            "Other"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            transaction.item
+                            ||
+                            "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            transaction.description
+                            ||
+                            transaction.note
+                            ||
+                            "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            transaction.reference_no
+                            ||
+                            transaction.reference
+                            ||
+                            "-"
+                        )}
+                    </td>
+
+                    <td class="${typeClass} text-right">
+
+                        ${prefix}${formatMoney(
+                            amount,
+                            account.currency
+                        )}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (
+        !transactionHtml
+    ) {
+
+        transactionHtml = `
+
+            <tr>
+
+                <td
+                    colspan="8"
+                    class="text-center">
+
+                    No transactions found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       PRINT DOCUMENT
+    ======================================================== */
+
+    printWindow.document.open();
+
+
+    printWindow.document.write(`
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+${escapeHtml(account.name)} - Account Statement
+</title>
+
+
+<style>
+
+* {
+    box-sizing:border-box;
 }
 
-.modal-box h3 {
-    margin-bottom: 15px;
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    margin:0;
+
+    padding:30px;
+
+    color:#222;
+
+    background:#fff;
+
+    font-size:12px;
+
 }
 
-.input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+
+.invoice {
+
+    max-width:1100px;
+
+    margin:auto;
+
 }
 
-.btn {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+
+.header {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    border-bottom:3px solid #1d3557;
+
+    padding-bottom:18px;
+
+    margin-bottom:20px;
+
 }
 
-.btn-green { background: #2ecc71; color: white; }
-.btn-red { background: #e74c3c; color: white; }
 
-.close-btn {
-    background: #ccc;
-    margin-top: 8px;
+.company {
+
+    font-size:22px;
+
+    font-weight:700;
+
+    color:#1d3557;
+
 }
+
+
+.document-title {
+
+    text-align:right;
+
+}
+
+
+.document-title h1 {
+
+    margin:0;
+
+    font-size:25px;
+
+    color:#1d3557;
+
+}
+
+
+.document-title small {
+
+    color:#777;
+
+}
+
+
+.account-box {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    border:1px solid #ddd;
+
+    padding:15px;
+
+    border-radius:7px;
+
+    margin-bottom:20px;
+
+}
+
+
+.account-box div {
+
+    min-width:200px;
+
+}
+
+
+.label {
+
+    color:#777;
+
+    font-size:10px;
+
+    text-transform:uppercase;
+
+}
+
+
+.value {
+
+    font-size:14px;
+
+    font-weight:700;
+
+    margin-top:3px;
+
+}
+
+
+.stats {
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:10px;
+
+    margin-bottom:20px;
+
+}
+
+
+.stat {
+
+    border:1px solid #ddd;
+
+    padding:12px;
+
+    border-radius:7px;
+
+}
+
+
+.stat .label {
+
+    display:block;
+
+}
+
+
+.stat .value {
+
+    font-size:16px;
+
+}
+
+
+.income {
+
+    color:#198754 !important;
+
+    font-weight:700;
+
+}
+
+
+.expense {
+
+    color:#dc3545 !important;
+
+    font-weight:700;
+
+}
+
+
+.transfer {
+
+    color:#8e44ad !important;
+
+    font-weight:700;
+
+}
+
+
+.balance {
+
+    color:#0d6efd !important;
+
+    font-weight:700;
+
+}
+
+
+.net {
+
+    color:#6f42c1 !important;
+
+    font-weight:700;
+
+}
+
+
+.section {
+
+    margin-top:20px;
+
+}
+
+
+.section-title {
+
+    background:#1d3557;
+
+    color:#fff;
+
+    padding:9px 12px;
+
+    font-weight:700;
+
+    border-radius:5px 5px 0 0;
+
+}
+
+
+table {
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+
+th {
+
+    background:#f1f3f5;
+
+    font-size:10px;
+
+    text-align:left;
+
+}
+
+
+th,
+td {
+
+    padding:8px;
+
+    border:1px solid #ddd;
+
+}
+
+
+td {
+
+    font-size:10px;
+
+}
+
+
+.text-right {
+
+    text-align:right;
+
+}
+
+
+.balance-box {
+
+    margin-top:20px;
+
+    border:2px solid #1d3557;
+
+    padding:15px;
+
+    border-radius:7px;
+
+}
+
+
+.balance-row {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    padding:7px 0;
+
+    border-bottom:1px solid #eee;
+
+}
+
+
+.balance-row:last-child {
+
+    border-bottom:none;
+
+}
+
+
+.final-balance {
+
+    font-size:20px;
+
+    font-weight:700;
+
+    color:#0d6efd;
+
+}
+
+
+.footer {
+
+    margin-top:30px;
+
+    padding-top:15px;
+
+    border-top:1px solid #ddd;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    color:#777;
+
+    font-size:10px;
+
+}
+
+
+@page {
+
+    size:A4 landscape;
+
+    margin:12mm;
+
+}
+
+
+@media print {
+
+    body {
+
+        padding:0;
+
+    }
+
+}
+
 </style>
 
+</head>
 
 
-<!-- ========================= -->
-<!-- ACCOUNT TRANSFER MODAL -->
-<!-- ========================= -->
+<body>
 
 
-<div class="modal-backdrop" id="transferModal">
+<div class="invoice">
 
 
-<div class="modal-box">
+<!-- HEADER -->
 
+<div class="header">
 
+    <div>
 
-<h3>
-    <i class="fa fa-exchange"></i>
-    Transfer Money
-</h3>
+        <div class="company">
+            ACCOUNT FINANCIAL REPORT
+        </div>
 
+        <div style="margin-top:5px;color:#777;">
+            Complete Account Statement
+        </div>
 
+    </div>
 
 
+    <div class="document-title">
 
-<p 
-id="transferFromName"
-style="
-color:#555;
-font-size:13px;
-margin:10px 0;
-font-weight:600;">
-</p>
+        <h1>
+            ACCOUNT STATEMENT
+        </h1>
 
+        <small>
+            Generated:
+            ${new Date().toLocaleString()}
+        </small>
 
+    </div>
 
+</div>
 
 
+<!-- ACCOUNT INFORMATION -->
 
+<div class="account-box">
 
-<!-- ========================= -->
-<!-- AMOUNT -->
-<!-- ========================= -->
 
+    <div>
 
-<label>
-Amount
-</label>
+        <div class="label">
+            Account Name
+        </div>
 
+        <div class="value">
+            ${escapeHtml(account.name)}
+        </div>
 
+    </div>
 
-<input
 
-type="number"
+    <div>
 
-step="0.01"
+        <div class="label">
+            Account Type
+        </div>
 
-min="0.01"
+        <div class="value">
+            ${escapeHtml(account.type)}
+        </div>
 
-class="input"
+    </div>
 
-id="transferAmount"
 
-placeholder="Enter Amount">
+    <div>
 
+        <div class="label">
+            Currency
+        </div>
 
+        <div class="value">
+            ${escapeHtml(account.currency)}
+        </div>
 
+    </div>
 
 
-<!-- Amount Message -->
+    <div>
 
-<p
+        <div class="label">
+            Account ID
+        </div>
 
-id="transferAmountInfo"
+        <div class="value">
+            ${escapeHtml(account.id)}
+        </div>
 
-style="
-margin-top:8px;
-font-size:13px;
-font-weight:600;
-color:#e67e22;">
+    </div>
 
-<i class="fa fa-info-circle"></i>
 
-Please enter transfer amount
+</div>
 
-</p>
 
+<!-- STATISTICS -->
 
+<div class="stats">
 
 
+    <div class="stat">
 
+        <span class="label">
+            Opening Balance
+        </span>
 
+        <div class="value">
 
+            ${formatMoney(
+                account.opening_balance,
+                account.currency
+            )}
 
-<!-- ========================= -->
-<!-- DESTINATION ACCOUNT -->
-<!-- ========================= -->
+        </div>
 
+    </div>
 
-<label>
-Transfer To Account
-</label>
 
+    <div class="stat">
 
+        <span class="label">
+            Total Income
+        </span>
 
+        <div class="value income">
 
-<select
+            +${formatMoney(
+                account.total_income,
+                account.currency
+            )}
 
-class="input"
+        </div>
 
-id="transferToAccount">
+    </div>
 
 
+    <div class="stat">
 
-<option value="">
+        <span class="label">
+            Total Expense
+        </span>
 
--- Select Destination Account --
+        <div class="value expense">
 
-</option>
+            -${formatMoney(
+                account.total_expense,
+                account.currency
+            )}
 
+        </div>
 
+    </div>
 
 
+    <div class="stat">
 
-{% for account in accounts %}
+        <span class="label">
+            Current Balance
+        </span>
 
+        <div class="value balance">
 
+            ${formatMoney(
+                account.current_balance,
+                account.currency
+            )}
 
-<option
+        </div>
 
-value="{{ account._id|string }}"
+    </div>
 
-data-balance="{{ account.balance|float }}"
 
+</div>
+
+
+<!-- TRANSFERS -->
+
+<div class="section">
+
+<div class="section-title">
+    Transfer Summary
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+    Transfer In
+</th>
+
+<th>
+    Transfer Out
+</th>
+
+<th>
+    Net Movement
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+<tr>
+
+<td class="income text-right">
+
++${formatMoney(
+    account.transfer_in,
+    account.currency
+)}
+
+</td>
+
+
+<td class="expense text-right">
+
+-${formatMoney(
+    account.transfer_out,
+    account.currency
+)}
+
+</td>
+
+
+<td class="net text-right">
+
+${formatMoney(
+    account.net_movement,
+    account.currency
+)}
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- INCOME CATEGORY -->
+
+<div class="section">
+
+<div class="section-title">
+    Income by Category
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+    Category
+</th>
+
+<th class="text-right">
+    Amount
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${incomeCategoryHtml}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- EXPENSE CATEGORY -->
+
+<div class="section">
+
+<div class="section-title">
+    Expense by Category
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+    Category
+</th>
+
+<th class="text-right">
+    Amount
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${expenseCategoryHtml}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- TRANSACTION HISTORY -->
+
+<div class="section">
+
+<div class="section-title">
+    Complete Transaction History
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>Date</th>
+
+<th>Type</th>
+
+<th>Category</th>
+
+<th>Item</th>
+
+<th>Description</th>
+
+<th>Reference</th>
+
+<th class="text-right">
+    Amount
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${transactionHtml}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- BALANCE SUMMARY -->
+
+<div class="balance-box">
+
+
+<div class="balance-row">
+
+<span>
+    Opening Balance
+</span>
+
+<strong>
+
+${formatMoney(
+    account.opening_balance,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="balance-row">
+
+<span class="income">
+    + Total Income
+</span>
+
+<strong class="income">
+
+${formatMoney(
+    account.total_income,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="balance-row">
+
+<span class="expense">
+    - Total Expense
+</span>
+
+<strong class="expense">
+
+${formatMoney(
+    account.total_expense,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="balance-row">
+
+<span>
+    + Transfer In
+</span>
+
+<strong>
+
+${formatMoney(
+    account.transfer_in,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="balance-row">
+
+<span>
+    - Transfer Out
+</span>
+
+<strong>
+
+${formatMoney(
+    account.transfer_out,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="balance-row">
+
+<span>
+    Net Movement
+</span>
+
+<strong class="net">
+
+${formatMoney(
+    account.net_movement,
+    account.currency
+)}
+
+</strong>
+
+</div>
+
+
+<div
+    class="balance-row"
+    style="
+        margin-top:8px;
+        padding-top:12px;
+    "
 >
 
+<strong>
+    CURRENT BALANCE
+</strong>
 
-{{ account.name }}
+<strong class="final-balance">
 
--
+${formatMoney(
+    account.current_balance,
+    account.currency
+)}
 
-{{ account.currency }}
-
--
-
-$ {{ "%.2f"|format(account.balance|float) }}
-
-
-
-</option>
-
-
-
-
-{% endfor %}
-
-
-
-</select>
-
-
-
-
-
-
-
-<!-- Destination Balance -->
-
-<p
-
-id="transferDestinationInfo"
-
-style="
-color:#198754;
-font-size:13px;
-font-weight:600;
-margin-top:8px;">
-
-</p>
-
-
-
-
-
-
-
-
-<!-- BUTTONS -->
-
-
-<button
-
-class="btn btn-green"
-
-onclick="submitTransfer()">
-
-
-
-<i class="fa fa-check"></i>
-
-Transfer Money
-
-
-</button>
-
-
-
-
-
-
-
-
-<button
-
-class="btn close-btn"
-
-onclick="closeModal()">
-
-
-
-Close
-
-
-</button>
-
-
-
-
-
-
+</strong>
 
 </div>
 
 
 </div>
 
-</div>
- 
-</div>
 
+<!-- FOOTER -->
 
+<div class="footer">
+
+<span>
+    Account Statement
+</span>
+
+<span>
+    Transactions:
+    ${account.transaction_count}
+</span>
+
+<span>
+    Generated:
+    ${new Date().toLocaleString()}
+</span>
+
+</div>
 
 
 </div>
@@ -525,804 +4871,2403 @@ Close
 
 <script>
 
+window.onload = function() {
 
-// =====================================
-// ACCOUNT TRANSFER
-// ACCOUNT ---> ACCOUNT
-// =====================================
+    setTimeout(
+        function() {
+
+            window.print();
+
+        },
+        500
+    );
+
+};
+
+<\/script>
 
 
-let transferFrom = null;
+</body>
 
-let transferFromBalance = 0;
+</html>
+
+    `);
 
 
+    printWindow.document.close();
+
+}
 
 
-
-// =====================================
-// OPEN TRANSFER MODAL
-// =====================================
-
+/* ============================================================
+   OPEN TRANSFER
+============================================================ */
 
 function openTransfer(
-    account_id,
-    name,
-    balance
-){
+    accountId,
+    accountName,
+    balance,
+    currency
+) {
 
-
-    transferFrom = String(account_id);
+    transferFrom =
+        String(accountId);
 
 
     transferFromBalance =
-    parseFloat(balance || 0);
+        parseFloat(
+            balance || 0
+        );
 
 
-
-    console.log(
-        "TRANSFER FROM:",
-        transferFrom
-    );
+    transferFromCurrency =
+        currency || "USD";
 
 
-    console.log(
-        "BALANCE:",
+    const modal =
+        document.getElementById(
+            "transferModal"
+        );
+
+
+    if (modal) {
+
+        modal.classList.add(
+            "active"
+        );
+
+    }
+
+
+    const nameElement =
+        document.getElementById(
+            "transferFromName"
+        );
+
+
+    if (nameElement) {
+
+        nameElement.innerText =
+            accountName;
+
+    }
+
+
+    const balanceElement =
+        document.getElementById(
+            "transferAvailableBalance"
+        );
+
+
+    if (balanceElement) {
+
+        balanceElement.innerText =
+            formatMoney(
+                transferFromBalance,
+                transferFromCurrency
+            );
+
+    }
+
+
+    const amountInput =
+        document.getElementById(
+            "transferAmount"
+        );
+
+
+    if (amountInput) {
+
+        amountInput.value =
+            "";
+
+    }
+
+
+    const destination =
+        document.getElementById(
+            "transferToAccount"
+        );
+
+
+    if (destination) {
+
+        destination.value =
+            "";
+
+    }
+
+
+    const amountInfo =
+        document.getElementById(
+            "transferAmountInfo"
+        );
+
+
+    if (amountInfo) {
+
+        amountInfo.innerHTML = `
+
+            <i class="fa fa-info-circle"></i>
+
+            Enter transfer amount
+
+        `;
+
+        amountInfo.style.color =
+            "#e67e22";
+
+    }
+
+
+    const destinationInfo =
+        document.getElementById(
+            "transferDestinationInfo"
+        );
+
+
+    if (destinationInfo) {
+
+        destinationInfo.innerHTML =
+            "";
+
+    }
+
+
+    const summary =
+        document.getElementById(
+            "transferSummary"
+        );
+
+
+    if (summary) {
+
+        summary.classList.remove(
+            "show"
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   TRANSFER AMOUNT VALIDATION
+============================================================ */
+
+document.addEventListener(
+    "input",
+    function(event) {
+
+        if (
+            event.target.id !==
+            "transferAmount"
+        ) {
+
+            return;
+
+        }
+
+
+        const amount =
+            parseFloat(
+                event.target.value || 0
+            );
+
+
+        const info =
+            document.getElementById(
+                "transferAmountInfo"
+            );
+
+
+        const summary =
+            document.getElementById(
+                "transferSummary"
+            );
+
+
+        if (
+            !amount ||
+            amount <= 0
+        ) {
+
+            if (info) {
+
+                info.innerHTML = `
+
+                    <i class="fa fa-info-circle"></i>
+
+                    Enter transfer amount
+
+                `;
+
+                info.style.color =
+                    "#e67e22";
+
+            }
+
+
+            if (summary) {
+
+                summary.classList.remove(
+                    "show"
+                );
+
+            }
+
+            return;
+
+        }
+
+
+        if (
+            amount >
+            transferFromBalance
+        ) {
+
+            if (info) {
+
+                info.innerHTML = `
+
+                    <i class="fa fa-warning"></i>
+
+                    <span style="color:#e74c3c">
+
+                        Insufficient balance.
+
+                        Available:
+
+                        ${formatMoney(
+                            transferFromBalance,
+                            transferFromCurrency
+                        )}
+
+                    </span>
+
+                `;
+
+                info.style.color =
+                    "#e74c3c";
+
+            }
+
+
+            if (summary) {
+
+                summary.classList.remove(
+                    "show"
+                );
+
+            }
+
+            return;
+
+        }
+
+
+        if (info) {
+
+            info.innerHTML = `
+
+                <i class="fa fa-check-circle"></i>
+
+                Amount available for transfer
+
+            `;
+
+            info.style.color =
+                "#198754";
+
+        }
+
+
+        const summaryAmount =
+            document.getElementById(
+                "summaryAmount"
+            );
+
+
+        const summaryRemaining =
+            document.getElementById(
+                "summaryRemaining"
+            );
+
+
+        if (summaryAmount) {
+
+            summaryAmount.innerText =
+                formatMoney(
+                    amount,
+                    transferFromCurrency
+                );
+
+        }
+
+
+        if (summaryRemaining) {
+
+            summaryRemaining.innerText =
+                formatMoney(
+                    transferFromBalance - amount,
+                    transferFromCurrency
+                );
+
+        }
+
+
+        if (summary) {
+
+            summary.classList.add(
+                "show"
+            );
+
+        }
+
+    }
+);
+
+
+/* ============================================================
+   TRANSFER DESTINATION
+============================================================ */
+
+document.addEventListener(
+    "change",
+    function(event) {
+
+        if (
+            event.target.id !==
+            "transferToAccount"
+        ) {
+
+            return;
+
+        }
+
+
+        const select =
+            event.target;
+
+
+        const option =
+            select.options[
+                select.selectedIndex
+            ];
+
+
+        const info =
+            document.getElementById(
+                "transferDestinationInfo"
+            );
+
+
+        if (!select.value) {
+
+            if (info) {
+
+                info.innerHTML =
+                    "";
+
+            }
+
+            return;
+
+        }
+
+
+        const balance =
+            parseFloat(
+                option.dataset.balance || 0
+            );
+
+
+        const currency =
+            option.dataset.currency
+            ||
+            "USD";
+
+
+        if (info) {
+
+            info.innerHTML = `
+
+                <i class="fa fa-wallet"></i>
+
+                Destination Balance:
+
+                <strong>
+
+                    ${formatMoney(
+                        balance,
+                        currency
+                    )}
+
+                </strong>
+
+            `;
+
+        }
+
+    }
+);
+
+
+/* ============================================================
+   SUBMIT TRANSFER
+============================================================ */
+
+function submitTransfer() {
+
+    const amountInput =
+        document.getElementById(
+            "transferAmount"
+        );
+
+
+    const destination =
+        document.getElementById(
+            "transferToAccount"
+        );
+
+
+    const amount =
+        parseFloat(
+            amountInput
+            ? amountInput.value
+            : 0
+        );
+
+
+    const toAccount =
+        destination
+        ? destination.value
+        : "";
+
+
+    if (!transferFrom) {
+
+        alert(
+            "Source account missing."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !amount ||
+        amount <= 0
+    ) {
+
+        alert(
+            "Enter a valid amount."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        amount >
         transferFromBalance
-    );
+    ) {
+
+        alert(
+            "Insufficient balance. Available " +
+            formatMoney(
+                transferFromBalance,
+                transferFromCurrency
+            )
+        );
+
+        return;
+
+    }
 
 
+    if (!toAccount) {
 
-    document.getElementById(
-        "transferModal"
-    ).style.display="flex";
+        alert(
+            "Select destination account."
+        );
 
+        return;
 
-
-
-
-    document.getElementById(
-        "transferFromName"
-    ).innerHTML =
-
-    `
-    From Account:
-
-    <b>${name}</b>
-
-    <br>
-
-    Available Balance:
-
-    <span style="color:#198754">
-
-    $${transferFromBalance.toFixed(2)}
-
-    </span>
-    `;
+    }
 
 
+    if (
+        String(transferFrom)
+        ===
+        String(toAccount)
+    ) {
+
+        alert(
+            "You cannot transfer to the same account."
+        );
+
+        return;
+
+    }
 
 
-    document.getElementById(
-        "transferAmount"
-    ).value="";
+    const button =
+        document.getElementById(
+            "transferSubmitBtn"
+        );
 
 
+    if (button) {
 
-    document.getElementById(
-        "transferToAccount"
-    ).value="";
-
-
+        button.disabled =
+            true;
 
 
-    let amountInfo =
-    document.getElementById(
-        "transferAmountInfo"
-    );
+        button.innerHTML = `
 
+            <i class="fa fa-spinner fa-spin"></i>
 
-    if(amountInfo){
-
-        amountInfo.innerHTML =
-        `
-        <i class="fa fa-info-circle"></i>
-
-        Please enter transfer amount
+            Processing...
 
         `;
 
     }
 
 
+    fetch(
+        "/account/transfer",
+        {
+
+            method:
+                "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json",
+
+                "X-Requested-With":
+                    "XMLHttpRequest"
+
+            },
+
+            body:
+                JSON.stringify({
+
+                    from_account:
+                        String(
+                            transferFrom
+                        ),
+
+                    to_account:
+                        String(
+                            toAccount
+                        ),
+
+                    amount:
+                        amount
+
+                })
+
+        }
+    )
+
+    .then(
+        function(response) {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "HTTP " +
+                    response.status
+                );
+
+            }
+
+            return response.json();
+
+        }
+    )
+
+    .then(
+        function(data) {
+
+            if (data.error) {
+
+                alert(
+                    data.error
+                );
+
+                return;
+
+            }
 
 
+            alert(
+                data.message
+                ||
+                "Transfer completed successfully."
+            );
 
-    let destinationInfo =
-    document.getElementById(
-        "transferDestinationInfo"
+
+            window.location.reload();
+
+        }
+    )
+
+    .catch(
+        function(error) {
+
+            console.error(
+                "Transfer error:",
+                error
+            );
+
+
+            alert(
+                "Server error. Please try again."
+            );
+
+        }
+    )
+
+    .finally(
+        function() {
+
+            if (button) {
+
+                button.disabled =
+                    false;
+
+
+                button.innerHTML = `
+
+                    <i class="fa fa-check me-1"></i>
+
+                    Transfer Money
+
+                `;
+
+            }
+
+        }
     );
 
+}
 
-    if(destinationInfo){
 
-        destinationInfo.innerHTML="";
+/* ============================================================
+   CLOSE TRANSFER MODAL
+============================================================ */
+
+function closeModal() {
+
+    const modal =
+        document.getElementById(
+            "transferModal"
+        );
+
+
+    if (modal) {
+
+        modal.classList.remove(
+            "active"
+        );
 
     }
 
 
+    transferFrom =
+        null;
+
+
+    transferFromBalance =
+        0;
+
+
+    transferFromCurrency =
+        "USD";
 
 }
 
 
-
-
-
-
-
-
-// =====================================
-// LIVE AMOUNT VALIDATION
-// =====================================
-
+/* ============================================================
+   ESCAPE KEY
+============================================================ */
 
 document.addEventListener(
-"input",
-function(e){
+    "keydown",
+    function(event) {
 
+        if (
+            event.key === "Escape"
+        ) {
 
+            closeAccountReport();
 
-if(
-e.target.id !== "transferAmount"
-){
+            closeModal();
 
-return;
+        }
 
-}
-
-
-
-let amount =
-parseFloat(
-e.target.value || 0
+    }
 );
 
 
+/* ============================================================
+   BACKDROP - ACCOUNT REPORT
+============================================================ */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        const accountModal =
+            document.getElementById(
+                "accountReportModal"
+            );
 
 
-let info =
-document.getElementById(
-"transferAmountInfo"
+        if (accountModal) {
+
+            accountModal.addEventListener(
+                "click",
+                function(event) {
+
+                    if (
+                        event.target === this
+                    ) {
+
+                        closeAccountReport();
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        const transferModal =
+            document.getElementById(
+                "transferModal"
+            );
+
+
+        if (transferModal) {
+
+            transferModal.addEventListener(
+                "click",
+                function(event) {
+
+                    if (
+                        event.target === this
+                    ) {
+
+                        closeModal();
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
 );
 
 
+/* ============================================================
+   SIMPLE MONEY FUNCTION
+   Used by ALL ACCOUNTS invoice.
+============================================================ */
 
+function money(
+    value,
+    currency
+) {
 
-if(!info){
-
-return;
-
-}
-
-
-
-
-
-
-if(amount <= 0){
-
-
-info.innerHTML =
-
-`
-<i class="fa fa-info-circle"></i>
-
-Enter transfer amount
-
-`;
-
-
-info.style.color="#e67e22";
-
-
-return;
-
+    return formatMoney(
+        value,
+        currency || "USD"
+    );
 
 }
 
 
+/* ============================================================
+   PRINT ALL ACCOUNTS INVOICE
+============================================================ */
+
+function printAllAccountsInvoice() {
+
+    const reports =
+        Object.values(
+            accountReports
+        );
 
 
+    const grand =
+        allAccountsReport || {};
 
 
+    if (
+        !reports ||
+        reports.length === 0
+    ) {
 
-if(amount > transferFromBalance){
+        alert(
+            "No accounts available."
+        );
 
+        return;
 
-
-info.innerHTML =
-
-
-`
-<i class="fa fa-warning"></i>
-
-
-Transfer Amount:
-
-<b>
-$${amount.toFixed(2)}
-</b>
+    }
 
 
-<br>
+    /*
+       IMPORTANT:
+
+       Multiple currencies cannot safely be
+       mathematically combined.
+
+       We therefore use the first account currency
+       for the GRAND TOTAL display, matching the
+       backend grand report.
+    */
+
+    const currency =
+        reports[0].currency
+        ||
+        "USD";
 
 
-<span style="color:#e74c3c">
+    let accountRows = "";
 
 
-Insufficient Balance
+    /* ========================================================
+       ACCOUNT ROWS
+    ======================================================== */
+
+    reports.forEach(
+        function(
+            account,
+            index
+        ) {
+
+            accountRows += `
+
+            <tr>
+
+                <td>
+                    ${index + 1}
+                </td>
+
+                <td>
+                    <strong>
+                        ${escapeHtml(
+                            account.name
+                        )}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        account.type
+                    )}
+                </td>
+
+                <td class="right">
+                    ${money(
+                        account.opening_balance,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="income right">
+                    +${money(
+                        account.total_income,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="expense right">
+                    -${money(
+                        account.total_expense,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="transfer right">
+                    +${money(
+                        account.transfer_in,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="transfer right">
+                    -${money(
+                        account.transfer_out,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="net right">
+                    ${money(
+                        account.net_movement,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="balance right">
+                    ${money(
+                        account.current_balance,
+                        account.currency
+                    )}
+                </td>
+
+                <td class="center">
+                    ${account.transaction_count}
+                </td>
+
+            </tr>
+
+            `;
+
+        }
+    );
 
 
-<br>
+    /* ========================================================
+       GRAND TOTAL
+    ======================================================== */
+
+    accountRows += `
+
+    <tr class="grand">
+
+        <td colspan="3">
+            GRAND TOTAL
+        </td>
 
 
-Available:
+        <td class="right">
 
-$${transferFromBalance.toFixed(2)}
+            ${money(
+                grand.opening_balance,
+                currency
+            )}
+
+        </td>
 
 
+        <td class="income right">
+
+            +${money(
+                grand.total_income,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="expense right">
+
+            -${money(
+                grand.total_expense,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="transfer right">
+
+            +${money(
+                grand.transfer_in,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="transfer right">
+
+            -${money(
+                grand.transfer_out,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="net right">
+
+            ${money(
+                grand.net_movement,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="balance right">
+
+            ${money(
+                grand.current_balance,
+                currency
+            )}
+
+        </td>
+
+
+        <td class="center">
+
+            ${grand.transaction_count || 0}
+
+        </td>
+
+    </tr>
+
+    `;
+
+
+    /* ========================================================
+       ALL TRANSACTIONS
+    ======================================================== */
+
+    let transactions = [];
+
+
+    reports.forEach(
+        function(account) {
+
+            (
+                account.transactions || []
+            ).forEach(
+                function(transaction) {
+
+                    transactions.push({
+
+                        account:
+                            account.name,
+
+                        currency:
+                            account.currency,
+
+                        data:
+                            transaction
+
+                    });
+
+                }
+            );
+
+        }
+    );
+
+
+    transactions.sort(
+        function(a, b) {
+
+            return String(
+                b.data.date || ""
+            ).localeCompare(
+                String(
+                    a.data.date || ""
+                )
+            );
+
+        }
+    );
+
+
+    let transactionRows = "";
+
+
+    transactions.forEach(
+        function(
+            row,
+            index
+        ) {
+
+            const trx =
+                row.data;
+
+
+            const type =
+                getTransactionType(
+                    trx
+                );
+
+
+            const amount =
+                parseFloat(
+                    trx.amount || 0
+                );
+
+
+            let typeClass =
+                "transfer";
+
+
+            let prefix =
+                "";
+
+
+            let typeLabel =
+                type.toUpperCase();
+
+
+            if (
+                type === "income"
+            ) {
+
+                typeClass =
+                    "income";
+
+                prefix =
+                    "+";
+
+                typeLabel =
+                    "INCOME";
+
+            }
+
+            else if (
+                type === "expense"
+            ) {
+
+                typeClass =
+                    "expense";
+
+                prefix =
+                    "-";
+
+                typeLabel =
+                    "EXPENSE";
+
+            }
+
+            else if (
+                type === "transfer_in"
+                ||
+                type === "transfer-in"
+                ||
+                type === "transfer in"
+            ) {
+
+                typeClass =
+                    "transfer";
+
+                prefix =
+                    "+";
+
+                typeLabel =
+                    "TRANSFER IN";
+
+            }
+
+            else if (
+                type === "transfer_out"
+                ||
+                type === "transfer-out"
+                ||
+                type === "transfer out"
+            ) {
+
+                typeClass =
+                    "transfer";
+
+                prefix =
+                    "-";
+
+                typeLabel =
+                    "TRANSFER OUT";
+
+            }
+
+            else {
+
+                typeLabel =
+                    typeLabel ||
+                    "OTHER";
+
+            }
+
+
+            transactionRows += `
+
+            <tr>
+
+                <td>
+                    ${index + 1}
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        trx.date || "-"
+                    )}
+                </td>
+
+                <td>
+
+                    <strong>
+                        ${escapeHtml(
+                            row.account
+                        )}
+                    </strong>
+
+                </td>
+
+                <td class="${typeClass}">
+
+                    ${escapeHtml(
+                        typeLabel
+                    )}
+
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        trx.category ||
+                        "Other"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        trx.item ||
+                        "-"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        trx.description ||
+                        trx.note ||
+                        "-"
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHtml(
+                        trx.reference_no ||
+                        trx.reference ||
+                        "-"
+                    )}
+                </td>
+
+                <td class="${typeClass} right">
+
+                    ${prefix}
+
+                    ${money(
+                        amount,
+                        row.currency
+                    )}
+
+                </td>
+
+            </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (
+        !transactionRows
+    ) {
+
+        transactionRows = `
+
+        <tr>
+
+            <td
+                colspan="9"
+                class="center">
+
+                No transactions found.
+
+            </td>
+
+        </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       GRAND INCOME CATEGORIES
+    ======================================================== */
+
+    let incomeRows = "";
+
+
+    Object.entries(
+        grand.income_categories || {}
+    ).forEach(
+        function([
+            category,
+            amount
+        ]) {
+
+            incomeRows += `
+
+            <tr>
+
+                <td>
+                    ${escapeHtml(
+                        category
+                    )}
+                </td>
+
+                <td class="income right">
+
+                    +${money(
+                        amount,
+                        currency
+                    )}
+
+                </td>
+
+            </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (!incomeRows) {
+
+        incomeRows = `
+
+            <tr>
+
+                <td colspan="2">
+                    No income categories
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       GRAND EXPENSE CATEGORIES
+    ======================================================== */
+
+    let expenseRows = "";
+
+
+    Object.entries(
+        grand.expense_categories || {}
+    ).forEach(
+        function([
+            category,
+            amount
+        ]) {
+
+            expenseRows += `
+
+            <tr>
+
+                <td>
+                    ${escapeHtml(
+                        category
+                    )}
+                </td>
+
+                <td class="expense right">
+
+                    -${money(
+                        amount,
+                        currency
+                    )}
+
+                </td>
+
+            </tr>
+
+            `;
+
+        }
+    );
+
+
+    if (!expenseRows) {
+
+        expenseRows = `
+
+            <tr>
+
+                <td colspan="2">
+                    No expense categories
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       OPEN PRINT WINDOW
+    ======================================================== */
+
+    const printWindow =
+        window.open(
+            "",
+            "_blank",
+            "width=1400,height=900"
+        );
+
+
+    if (!printWindow) {
+
+        alert(
+            "Popup blocked. Please allow popups."
+        );
+
+        return;
+
+    }
+
+
+    printWindow.document.open();
+
+
+    printWindow.document.write(`
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+All Accounts Financial Report
+</title>
+
+
+<style>
+
+* {
+    box-sizing:border-box;
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    margin:0;
+
+    padding:20px;
+
+    color:#222;
+
+    font-size:11px;
+
+}
+
+
+.container {
+
+    max-width:1400px;
+
+    margin:auto;
+
+}
+
+
+.header {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    border-bottom:3px solid #1d3557;
+
+    padding-bottom:15px;
+
+    margin-bottom:20px;
+
+}
+
+
+.title {
+
+    font-size:24px;
+
+    font-weight:bold;
+
+    color:#1d3557;
+
+}
+
+
+.subtitle {
+
+    color:#777;
+
+    margin-top:5px;
+
+}
+
+
+.invoice-title {
+
+    text-align:right;
+
+}
+
+
+.invoice-title h2 {
+
+    margin:0;
+
+    color:#1d3557;
+
+}
+
+
+.summary {
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(6,1fr);
+
+    gap:10px;
+
+    margin-bottom:20px;
+
+}
+
+
+.box {
+
+    border:1px solid #ddd;
+
+    padding:12px;
+
+    border-radius:7px;
+
+}
+
+
+.box label {
+
+    display:block;
+
+    font-size:9px;
+
+    color:#777;
+
+    text-transform:uppercase;
+
+}
+
+
+.box strong {
+
+    display:block;
+
+    margin-top:6px;
+
+    font-size:15px;
+
+}
+
+
+.section {
+
+    margin-top:20px;
+
+}
+
+
+.section-title {
+
+    background:#1d3557;
+
+    color:white;
+
+    padding:9px;
+
+    font-weight:bold;
+
+}
+
+
+table {
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+
+th,
+td {
+
+    border:1px solid #ddd;
+
+    padding:6px;
+
+}
+
+
+th {
+
+    background:#f1f3f5;
+
+    font-size:9px;
+
+}
+
+
+td {
+
+    font-size:9px;
+
+}
+
+
+.right {
+
+    text-align:right;
+
+}
+
+
+.center {
+
+    text-align:center;
+
+}
+
+
+.income {
+
+    color:#198754;
+
+    font-weight:bold;
+
+}
+
+
+.expense {
+
+    color:#dc3545;
+
+    font-weight:bold;
+
+}
+
+
+.transfer {
+
+    color:#8e44ad;
+
+    font-weight:bold;
+
+}
+
+
+.net {
+
+    color:#6f42c1;
+
+    font-weight:bold;
+
+}
+
+
+.balance {
+
+    color:#0d6efd;
+
+    font-weight:bold;
+
+}
+
+
+.grand {
+
+    background:#eaf0f6;
+
+    font-weight:bold;
+
+}
+
+
+.category-table {
+
+    margin:0;
+
+}
+
+
+.category-table td {
+
+    border:none;
+
+    padding:4px;
+
+}
+
+
+.final {
+
+    margin-top:20px;
+
+    border:2px solid #1d3557;
+
+    padding:15px;
+
+}
+
+
+.final-row {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    padding:7px 0;
+
+    border-bottom:1px solid #eee;
+
+}
+
+
+.final-row:last-child {
+
+    border-bottom:none;
+
+}
+
+
+.final-balance {
+
+    font-size:20px;
+
+    color:#0d6efd;
+
+    font-weight:bold;
+
+}
+
+
+.footer {
+
+    margin-top:25px;
+
+    border-top:1px solid #ddd;
+
+    padding-top:10px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    color:#777;
+
+    font-size:9px;
+
+}
+
+
+@page {
+
+    size:A4 landscape;
+
+    margin:10mm;
+
+}
+
+
+@media print {
+
+    body {
+
+        padding:0;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<!-- HEADER -->
+
+<div class="header">
+
+    <div>
+
+        <div class="title">
+            ACCOUNT FINANCIAL REPORT
+        </div>
+
+        <div class="subtitle">
+            Complete All Accounts Financial Statement
+        </div>
+
+    </div>
+
+
+    <div class="invoice-title">
+
+        <h2>
+            ALL ACCOUNTS
+        </h2>
+
+        <div>
+            ${new Date().toLocaleString()}
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUMMARY -->
+
+<div class="summary">
+
+
+    <div class="box">
+
+        <label>
+            Total Accounts
+        </label>
+
+        <strong>
+            ${grand.total_accounts || reports.length}
+        </strong>
+
+    </div>
+
+
+    <div class="box">
+
+        <label>
+            Opening Balance
+        </label>
+
+        <strong>
+
+            ${money(
+                grand.opening_balance,
+                currency
+            )}
+
+        </strong>
+
+    </div>
+
+
+    <div class="box">
+
+        <label>
+            Total Income
+        </label>
+
+        <strong class="income">
+
+            +${money(
+                grand.total_income,
+                currency
+            )}
+
+        </strong>
+
+    </div>
+
+
+    <div class="box">
+
+        <label>
+            Total Expense
+        </label>
+
+        <strong class="expense">
+
+            -${money(
+                grand.total_expense,
+                currency
+            )}
+
+        </strong>
+
+    </div>
+
+
+    <div class="box">
+
+        <label>
+            Net Movement
+        </label>
+
+        <strong class="net">
+
+            ${money(
+                grand.net_movement,
+                currency
+            )}
+
+        </strong>
+
+    </div>
+
+
+    <div class="box">
+
+        <label>
+            Current Balance
+        </label>
+
+        <strong class="balance">
+
+            ${money(
+                grand.current_balance,
+                currency
+            )}
+
+        </strong>
+
+    </div>
+
+
+</div>
+
+
+<!-- ALL ACCOUNTS -->
+
+<div class="section">
+
+<div class="section-title">
+    ALL ACCOUNTS SUMMARY
+</div>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>Account</th>
+
+<th>Type</th>
+
+<th>Opening</th>
+
+<th>Income</th>
+
+<th>Expense</th>
+
+<th>Transfer In</th>
+
+<th>Transfer Out</th>
+
+<th>Net Movement</th>
+
+<th>Current Balance</th>
+
+<th>Transactions</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+${accountRows}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- CATEGORY SUMMARY -->
+
+<div class="section">
+
+<div class="section-title">
+    CATEGORY SUMMARY
+</div>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+    Income Category
+</th>
+
+<th>
+    Total Income
+</th>
+
+<th>
+    Expense Category
+</th>
+
+<th>
+    Total Expense
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+<tr>
+
+
+<td>
+
+<table class="category-table">
+
+${incomeRows}
+
+</table>
+
+</td>
+
+
+<td class="right">
+
+<strong class="income">
+
++${money(
+    grand.total_income,
+    currency
+)}
+
+</strong>
+
+</td>
+
+
+<td>
+
+<table class="category-table">
+
+${expenseRows}
+
+</table>
+
+</td>
+
+
+<td class="right">
+
+<strong class="expense">
+
+-${money(
+    grand.total_expense,
+    currency
+)}
+
+</strong>
+
+</td>
+
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- TRANSACTIONS -->
+
+<div class="section">
+
+<div class="section-title">
+
+COMPLETE TRANSACTION HISTORY —
+ALL ACCOUNTS
+
+</div>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>Date</th>
+
+<th>Account</th>
+
+<th>Type</th>
+
+<th>Category</th>
+
+<th>Item</th>
+
+<th>Description</th>
+
+<th>Reference</th>
+
+<th>Amount</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+${transactionRows}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FINAL -->
+
+<div class="final">
+
+
+<div class="final-row">
+
+<span>
+    Opening Balance
 </span>
 
-`;
+<strong>
+
+${money(
+    grand.opening_balance,
+    currency
+)}
+
+</strong>
+
+</div>
 
 
+<div class="final-row">
 
-info.style.color="#e74c3c";
+<span class="income">
+    + Total Income
+</span>
+
+<strong class="income">
+
+${money(
+    grand.total_income,
+    currency
+)}
+
+</strong>
+
+</div>
 
 
+<div class="final-row">
+
+<span class="expense">
+    - Total Expense
+</span>
+
+<strong class="expense">
+
+${money(
+    grand.total_expense,
+    currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="final-row">
+
+<span>
+    + Transfer In
+</span>
+
+<strong>
+
+${money(
+    grand.transfer_in,
+    currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="final-row">
+
+<span>
+    - Transfer Out
+</span>
+
+<strong>
+
+${money(
+    grand.transfer_out,
+    currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="final-row">
+
+<span>
+    Net Movement
+</span>
+
+<strong class="net">
+
+${money(
+    grand.net_movement,
+    currency
+)}
+
+</strong>
+
+</div>
+
+
+<div class="final-row">
+
+<span>
+    GRAND CURRENT BALANCE
+</span>
+
+<strong class="final-balance">
+
+${money(
+    grand.current_balance,
+    currency
+)}
+
+</strong>
+
+</div>
+
+
+</div>
+
+
+<!-- FOOTER -->
+
+<div class="footer">
+
+<span>
+    All Accounts Financial Report
+</span>
+
+<span>
+    Accounts:
+    ${grand.total_accounts || reports.length}
+</span>
+
+<span>
+    Transactions:
+    ${grand.transaction_count || 0}
+</span>
+
+<span>
+    Generated:
+    ${new Date().toLocaleString()}
+</span>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+window.onload = function() {
+
+    setTimeout(
+        function() {
+
+            window.print();
+
+        },
+        500
+    );
+
+};
+
+<\/script>
+
+
+</body>
+
+</html>
+
+    `);
+
+
+    printWindow.document.close();
 
 }
-
-else{
-
-
-
-info.innerHTML =
-
-
-`
-<i class="fa fa-check-circle"></i>
-
-
-Transfer Amount:
-
-<b>
-$${amount.toFixed(2)}
-</b>
-
-
-<br>
-
-
-Available Balance:
-
-<b>
-$${transferFromBalance.toFixed(2)}
-</b>
-
-`;
-
-
-
-info.style.color="#198754";
-
-
-
-}
-
-
-
-});
-
-
-
-
-
-
-
-
-
-// =====================================
-// DESTINATION ACCOUNT INFO
-// =====================================
-
-
-document.addEventListener(
-"change",
-function(e){
-
-
-
-if(
-e.target.id !== "transferToAccount"
-){
-
-return;
-
-}
-
-
-
-let option =
-e.target.options[
-e.target.selectedIndex
-];
-
-
-
-let info =
-document.getElementById(
-"transferDestinationInfo"
-);
-
-
-
-if(!info){
-
-return;
-
-}
-
-
-
-
-if(e.target.value){
-
-
-
-let balance =
-parseFloat(
-option.dataset.balance || 0
-);
-
-
-
-info.innerHTML =
-
-
-`
-<i class="fa fa-wallet"></i>
-
-
-Destination Balance:
-
-
-<b>
-
-$${balance.toFixed(2)}
-
-</b>
-
-`;
-
-
-
-}
-
-else{
-
-
-info.innerHTML="";
-
-
-}
-
-
-
-});
-
-
-
-
-
-
-
-
-
-// =====================================
-// SUBMIT TRANSFER
-// =====================================
-
-
-function submitTransfer(){
-
-
-
-let amount =
-parseFloat(
-document.getElementById(
-"transferAmount"
-).value
-);
-
-
-
-
-let to_account =
-document.getElementById(
-"transferToAccount"
-).value;
-
-
-
-
-
-
-
-if(!transferFrom){
-
-
-alert(
-"Source account missing"
-);
-
-
-return;
-
-
-}
-
-
-
-
-
-
-
-if(!amount || amount <=0){
-
-
-alert(
-"Enter valid amount"
-);
-
-
-return;
-
-
-}
-
-
-
-
-
-
-
-if(amount > transferFromBalance){
-
-
-
-alert(
-
-"Insufficient balance. Available $"+
-transferFromBalance.toFixed(2)
-
-);
-
-
-
-return;
-
-
-}
-
-
-
-
-
-
-
-if(!to_account){
-
-
-alert(
-"Select destination account"
-);
-
-
-return;
-
-
-}
-
-
-
-
-
-
-
-
-if(
-String(transferFrom)
-===
-String(to_account)
-){
-
-
-
-alert(
-"You cannot transfer to same account"
-);
-
-
-
-return;
-
-
-}
-
-
-
-
-
-
-
-
-fetch(
-"/account/transfer",
-{
-
-
-method:"POST",
-
-
-
-headers:{
-
-
-"Content-Type":
-
-"application/json"
-
-
-},
-
-
-
-body:JSON.stringify({
-
-
-
-from_account:String(transferFrom),
-
-
-
-to_account:String(to_account),
-
-
-
-amount:amount
-
-
-
-})
-
-
-
-}
-
-)
-
-
-
-
-
-.then(
-res=>res.json()
-)
-
-
-
-
-
-.then(
-data=>{
-
-
-
-console.log(data);
-
-
-
-
-if(data.error){
-
-
-
-alert(
-data.error
-);
-
-
-
-return;
-
-
-}
-
-
-
-
-
-
-alert(
-data.message
-);
-
-
-
-
-location.reload();
-
-
-
-}
-
-
-
-)
-
-
-
-
-
-.catch(
-()=>{
-
-
-alert(
-"Server error"
-);
-
-
-
-}
-
-);
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-// =====================================
-// CLOSE MODAL BUTTON ONLY
-// =====================================
-
-
-function closeTransferModal(){
-
-
-
-let modal =
-document.getElementById(
-"transferModal"
-);
-
-
-
-
-if(modal){
-
-
-modal.style.display="none";
-
-
-}
-
-
-
-}
-
-
-
-
-
-
-
-
-
-// =====================================
-// GLOBAL CLOSE BUTTON SUPPORT
-// =====================================
-
-
-function closeModal(){
-
-
-
-closeTransferModal();
-
-
-
-let amount =
-document.getElementById(
-"transferAmount"
-);
-
-
-
-let account =
-document.getElementById(
-"transferToAccount"
-);
-
-
-
-if(amount){
-
-amount.value="";
-
-}
-
-
-
-if(account){
-
-account.value="";
-
-}
-
-
-
-
-
-let info =
-document.getElementById(
-"transferAmountInfo"
-);
-
-
-
-if(info){
-
-info.innerHTML="";
-
-}
-
-
-
-
-let destination =
-document.getElementById(
-"transferDestinationInfo"
-);
-
-
-
-if(destination){
-
-destination.innerHTML="";
-
-}
-
-
-
-}
-
-
-
-
-
 
 </script>
 
 {% endblock %}
+

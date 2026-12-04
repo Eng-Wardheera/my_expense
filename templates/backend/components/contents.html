@@ -222,43 +222,3176 @@
 </div>
 
 
+<!-- =========================================================
+     YEARLY RATE — COMPLETE ACTIVE FINANCIAL YEAR
+     Dynamic | Responsive | Full Dark Mode
+     Flask / Jinja2 Compatible
+========================================================= -->
 
 
 
-<div class="row">
 
-{% for acc in account_cards %}
+ <div class="col-xxl-12">
 
-<div class="col-xl-4 col-lg-6 mb-4">
+    <div class="card stretch stretch-full">
 
-<div class="card shadow-sm">
+        <div class="yearly-progress-card" data-yearly-theme="light">
 
-<div class="card-body">
+            {% if active_year_progress %}
 
-<h6>
-{{ acc.name }}
-</h6>
+                {% set progress = active_year_progress.progress_percent|default(0, true)|float %}
+                {% set progress = [progress, 0]|max %}
+                {% set progress = [progress, 100]|min %}
+                {% set year_status = (active_year_progress.status or 'active')|lower|replace(' ', '-') %}
+
+                {% if progress < 25 %}
+                    {% set progress_color = 'progress-red' %}
+                    {% set progress_label = 'Just Started' %}
+                {% elif progress < 50 %}
+                    {% set progress_color = 'progress-orange' %}
+                    {% set progress_label = 'In Progress' %}
+                {% elif progress < 75 %}
+                    {% set progress_color = 'progress-blue' %}
+                    {% set progress_label = 'Halfway There' %}
+                {% elif progress < 100 %}
+                    {% set progress_color = 'progress-green' %}
+                    {% set progress_label = 'Almost Complete' %}
+                {% else %}
+                    {% set progress_color = 'progress-complete' %}
+                    {% set progress_label = 'Year Completed' %}
+                {% endif %}
+
+                <!-- HEADER -->
+                <div class="yearly-progress-header">
+                    <div class="yearly-header-info">
+                        <div class="yearly-heading-icon">
+                            <i class="feather-calendar"></i>
+                        </div>
+
+                        <div class="yearly-heading-text">
+                            <h3>{{ active_year_progress.title or 'Yearly Financial Summary' }}</h3>
+                            <p>
+                                <i class="feather-clock"></i>
+                                Financial Year:
+                                <strong>{{ active_year_progress.year_label or 'N/A' }}</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <span class="yearly-status status-{{ year_status }}">
+                        <span class="yearly-status-dot"></span>
+                        {{ year_status|replace('_', ' ')|replace('-', ' ')|title }}
+                    </span>
+                </div>
+
+                <!-- FINANCIAL YEAR DATES -->
+                <div class="yearly-progress-dates">
+
+                    <div class="yearly-date-item">
+                        <div class="yearly-date-icon">
+                            <i class="feather-calendar"></i>
+                        </div>
+                        <div class="yearly-date-content">
+                            <small>Start Date</small>
+                            <strong>
+                                {{ active_year_progress.start_date.strftime('%d %b %Y') if active_year_progress.start_date else 'N/A' }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="yearly-date-item yearly-today-item">
+                        <div class="yearly-date-icon">
+                            <i class="feather-sun"></i>
+                        </div>
+                        <div class="yearly-date-content">
+                            <small>Today</small>
+                            <strong>
+                                {{ active_year_progress.today.strftime('%d %b %Y') if active_year_progress.today else 'N/A' }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="yearly-date-item">
+                        <div class="yearly-date-icon">
+                            <i class="feather-flag"></i>
+                        </div>
+                        <div class="yearly-date-content">
+                            <small>End Date</small>
+                            <strong>
+                                {{ active_year_progress.end_date.strftime('%d %b %Y') if active_year_progress.end_date else 'N/A' }}
+                            </strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                
+{# ============================================================
+   YEARLY FINANCIAL PROGRESS — FULL DYNAMIC VERSION
+   Forward: 0% -> 100% (Green gets stronger)
+   Countdown: 100% -> 0% (Red gets stronger)
+   Milestones: 3, 6, 9 and 12 months
+   Timezone: Africa/Mogadishu (date supplied by backend)
+   ============================================================ #}
+
+{% set year_data = active_year_progress|default({}, true) %}
+{% set year_status = year_data.status|default('active', true)|lower %}
+{% set elapsed = year_data.elapsed_percent|default(0, true)|float %}
+{% set remaining = year_data.progress_percent|default(0, true)|float %}
+
+{% set elapsed = [100, [0, elapsed]|max]|min %}
+{% set remaining = [100, [0, remaining]|max]|min %}
+
+{% set elapsed_days = year_data.elapsed_days|default(0, true)|int %}
+{% set remaining_days = year_data.remaining_days|default(0, true)|int %}
+{% set total_days = year_data.total_days|default(0, true)|int %}
+
+{% set current_month = year_data.today.month if year_data and year_data.today else 1 %}
+
+{% set month_colors = {
+    1: '#2563eb',
+    2: '#7c3aed',
+    3: '#0891b2',
+    4: '#0d9488',
+    5: '#65a30d',
+    6: '#ca8a04',
+    7: '#ea580c',
+    8: '#e11d48',
+    9: '#9333ea',
+    10: '#0284c7',
+    11: '#4f46e5',
+    12: '#0f766e'
+} %}
+
+{% set month_color = month_colors.get(current_month, '#16a34a') %}
+
+{# ------------------------------------------------------------
+   MILESTONE LEVELS
+   ------------------------------------------------------------ #}
+
+{% if year_status == 'upcoming' %}
+    {% set milestone_level = 0 %}
+    {% set milestone_title = 'A New Financial Year Is Coming!' %}
+    {% set milestone_message = 'Prepare your plan, set realistic goals, and begin the new financial year with confidence.' %}
+{% elif year_status == 'completed' or elapsed >= 100 %}
+    {% set milestone_level = 4 %}
+    {% set milestone_title = 'Congratulations! Financial Year Completed!' %}
+    {% set milestone_message = 'You have reached the end of the financial year. Review your results, celebrate your progress, and prepare for the next year.' %}
+{% elif elapsed >= 75 %}
+    {% set milestone_level = 3 %}
+    {% set milestone_title = 'Final Quarter — Finish Strong!' %}
+    {% set milestone_message = 'You have passed three quarters of the year. Focus on your remaining goals, complete important tasks, and finish stronger than you started.' %}
+{% elif elapsed >= 50 %}
+    {% set milestone_level = 2 %}
+    {% set milestone_title = 'Half-Year Milestone Achieved!' %}
+    {% set milestone_message = 'You are halfway through the financial year. Review your progress, correct what is missing, and strengthen your plan for the remaining months.' %}
+{% elif elapsed >= 25 %}
+    {% set milestone_level = 1 %}
+    {% set milestone_title = 'First Quarter Completed — Keep Going!' %}
+    {% set milestone_message = 'You have passed your first three-month milestone. Your consistency matters. Keep building good habits and moving toward your financial goals.' %}
+{% else %}
+    {% set milestone_level = 0 %}
+    {% set milestone_title = 'A Great Start Begins with One Step!' %}
+    {% set milestone_message = 'Every successful year starts with a good plan. Stay consistent, track your progress, and remember that small steps create meaningful results.' %}
+{% endif %}
+
+{# Countdown urgency #}
+
+{% if year_status == 'upcoming' %}
+    {% set countdown_level = 0 %}
+    {% set countdown_title = 'Preparation Time' %}
+    {% set countdown_message = 'The financial year has not started yet. Use this time to prepare your budget and set clear priorities.' %}
+{% elif year_status == 'completed' or remaining <= 0 %}
+    {% set countdown_level = 4 %}
+    {% set countdown_title = 'Financial Year Deadline Reached!' %}
+    {% set countdown_message = 'The financial year has ended. Review your records, finalize your report, and prepare your goals for the next year.' %}
+{% elif remaining <= 25 %}
+    {% set countdown_level = 3 %}
+    {% set countdown_title = 'Urgent: Final Quarter Approaching Its End!' %}
+    {% set countdown_message = 'Approximately three months or less remain. Prioritize essential tasks, review your finances, and prepare for year-end closing.' %}
+{% elif remaining <= 50 %}
+    {% set countdown_level = 2 %}
+    {% set countdown_title = 'Warning: Time Is Moving!' %}
+    {% set countdown_message = 'Half the year or less remains. Check unfinished goals, improve your plan, and take action before time runs out.' %}
+{% elif remaining <= 75 %}
+    {% set countdown_level = 1 %}
+    {% set countdown_title = 'First Quarter Milestone Passed' %}
+    {% set countdown_message = 'Approximately nine months or less remain. Keep your records organized and make steady progress toward your goals.' %}
+{% else %}
+    {% set countdown_level = 0 %}
+    {% set countdown_title = 'You Have Time to Make Progress!' %}
+    {% set countdown_message = 'The year is still in its early stages. Plan wisely, stay consistent, and use the time available to build strong results.' %}
+{% endif %}
 
 
-<h3>
-${{ "%.2f"|format(acc.balance) }}
-</h3>
+{# ============================================================
+   1. FORWARD PROGRESS — 0% TO 100%
+   ============================================================ #}
 
+{% if year_status == 'upcoming' %}
+    {% set forward_color = 'yearly-upcoming' %}
+    {% set forward_label = 'Not Started Yet' %}
+{% elif year_status == 'completed' or elapsed >= 100 %}
+    {% set forward_color = 'yearly-completed' %}
+    {% set forward_label = 'Year Completed' %}
+{% elif elapsed >= 90 %}
+    {% set forward_color = 'yearly-near-complete' %}
+    {% set forward_label = 'Almost Complete' %}
+{% elif elapsed >= 50 %}
+    {% set forward_color = 'yearly-halfway' %}
+    {% set forward_label = 'More Than Halfway' %}
+{% else %}
+    {% set forward_color = 'yearly-forward' %}
+    {% set forward_label = 'Year in Progress' %}
+{% endif %}
 
-<small>
-{{ acc.type }}
-</small>
+<div
+    class="yearly-progress-section yearly-forward-section"
+    data-progress-level="{{ 1 if elapsed < 50 else (2 if elapsed < 80 else 3) }}"
+    data-month="{{ current_month }}"
+    style="--month-accent: {{ month_color }};"
+>
+    <div class="yearly-progress-summary">
+        <div class="yearly-progress-main">
+            <span class="yearly-section-label">FINANCIAL YEAR ELAPSED</span>
 
+            <div class="yearly-progress-percentage">
+                {{ "%.1f"|format(elapsed) }}<span>%</span>
+            </div>
 
+            <span class="yearly-progress-label {{ forward_color }}">
+                <span class="yearly-status-dot"></span>
+                {{ forward_label }}
+            </span>
+        </div>
+
+        <div class="yearly-progress-side">
+            <div class="yearly-progress-side-icon {{ forward_color }}">
+                <i class="feather-trending-up"></i>
+            </div>
+            <div>
+                <strong>Annual Overview</strong>
+                <small>Elapsed time · Forward</small>
+            </div>
+        </div>
+    </div>
+
+    {# Forward encouragement alert #}
+    <div
+        class="yearly-milestone-alert yearly-forward-alert"
+        data-level="{{ milestone_level }}"
+        role="status"
+        aria-live="polite"
+    >
+        <div class="yearly-alert-icon">
+            <i class="feather-award"></i>
+        </div>
+
+        <div class="yearly-alert-content">
+            <div class="yearly-alert-heading">
+                <strong>{{ milestone_title }}</strong>
+                <span class="yearly-alert-badge">
+                    {% if milestone_level == 4 %}
+                        COMPLETED
+                    {% elif milestone_level == 3 %}
+                        FINAL QUARTER
+                    {% elif milestone_level == 2 %}
+                        HALFWAY
+                    {% elif milestone_level == 1 %}
+                        FIRST MILESTONE
+                    {% else %}
+                        KEEP GOING
+                    {% endif %}
+                </span>
+            </div>
+
+            <p>{{ milestone_message }}</p>
+
+            <div class="yearly-alert-progress">
+                <span style="width: {{ elapsed }}%;"></span>
+            </div>
+
+            <small>Annual achievement: {{ "%.1f"|format(elapsed) }}%</small>
+        </div>
+    </div>
+
+    <div
+        class="yearly-progress-track"
+        role="progressbar"
+        aria-label="Financial year elapsed progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ elapsed }}"
+    >
+        <div
+            class="yearly-progress-fill {{ forward_color }}"
+            style="width: {{ elapsed }}%;"
+        ></div>
+    </div>
+
+    <div class="yearly-progress-days">
+        <div class="yearly-day-stat">
+            <span class="yearly-day-dot elapsed-dot"></span>
+            <span><strong>{{ elapsed_days }}</strong> days elapsed</span>
+        </div>
+
+        <div class="yearly-day-stat">
+            <span class="yearly-day-dot remaining-dot"></span>
+            <span><strong>{{ remaining_days }}</strong> days remaining</span>
+        </div>
+
+        <div class="yearly-day-stat yearly-total-days">
+            <i class="feather-calendar"></i>
+            <span><strong>{{ total_days }}</strong> total days</span>
+        </div>
+    </div>
 </div>
 
+<br>
+{# ============================================================
+   2. BACKWARD COUNTDOWN — 100% TO 0%
+   ============================================================ #}
+
+{% if year_status == 'upcoming' %}
+    {% set backward_color = 'yearly-upcoming' %}
+    {% set backward_label = 'Starts Soon' %}
+{% elif year_status == 'completed' or remaining <= 0 %}
+    {% set backward_color = 'yearly-completed' %}
+    {% set backward_label = 'Countdown Finished' %}
+{% elif remaining <= 10 %}
+    {% set backward_color = 'yearly-deadline' %}
+    {% set backward_label = 'Deadline Approaching' %}
+{% elif remaining <= 50 %}
+    {% set backward_color = 'yearly-countdown-mid' %}
+    {% else %}
+    {% set backward_color = 'yearly-countdown' %}
+    {% set backward_label = 'Time Remaining' %}
+{% endif %}
+
+<div
+    class="yearly-progress-section yearly-backward-section"
+    data-progress-level="{{ 1 if remaining > 50 else (2 if remaining > 25 else 3) }}"
+    data-month="{{ current_month }}"
+    style="--month-accent: {{ month_color }};"
+>
+    <div class="yearly-progress-summary">
+        <div class="yearly-progress-main">
+            <span class="yearly-section-label">FINANCIAL YEAR COUNTDOWN</span>
+
+            <div class="yearly-progress-percentage">
+                {{ "%.1f"|format(remaining) }}<span>%</span>
+            </div>
+
+            <span class="yearly-progress-label {{ backward_color }}">
+                <span class="yearly-status-dot"></span>
+                {{ backward_label }}
+            </span>
+        </div>
+
+        <div class="yearly-progress-side">
+            <div class="yearly-progress-side-icon {{ backward_color }}">
+                <i class="feather-trending-down"></i>
+            </div>
+            <div>
+                <strong>Annual Overview</strong>
+                <small>Remaining time · Countdown</small>
+            </div>
+        </div>
+    </div>
+
+    {# Countdown warning alert #}
+    <div
+        class="yearly-milestone-alert yearly-countdown-alert"
+        data-level="{{ countdown_level }}"
+        role="status"
+        aria-live="polite"
+    >
+        <div class="yearly-alert-icon">
+            <i class="feather-clock"></i>
+        </div>
+
+        <div class="yearly-alert-content">
+            <div class="yearly-alert-heading">
+                <strong>{{ countdown_title }}</strong>
+                <span class="yearly-alert-badge">
+                    {% if countdown_level == 4 %}
+                        FINISHED
+                    {% elif countdown_level == 3 %}
+                        URGENT
+                    {% elif countdown_level == 2 %}
+                        WARNING
+                    {% elif countdown_level == 1 %}
+                        MILESTONE
+                    {% else %}
+                        ON TRACK
+                    {% endif %}
+                </span>
+            </div>
+
+            <p>{{ countdown_message }}</p>
+
+            <div class="yearly-alert-progress">
+                <span style="width: {{ remaining }}%;"></span>
+            </div>
+
+            <small>Time remaining: {{ "%.1f"|format(remaining) }}%</small>
+        </div>
+    </div>
+
+    <div
+        class="yearly-progress-track"
+        role="progressbar"
+        aria-label="Financial year remaining progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ remaining }}"
+    >
+        <div
+            class="yearly-progress-fill {{ backward_color }}"
+            style="width: {{ remaining }}%;"
+        ></div>
+    </div>
+
+    <div class="yearly-progress-days">
+        <div class="yearly-day-stat">
+            <span class="yearly-day-dot remaining-dot"></span>
+            <span><strong>{{ remaining_days }}</strong> days remaining</span>
+        </div>
+
+        <div class="yearly-day-stat">
+            <span class="yearly-day-dot elapsed-dot"></span>
+            <span><strong>{{ elapsed_days }}</strong> days elapsed</span>
+        </div>
+
+        <div class="yearly-day-stat yearly-total-days">
+            <i class="feather-calendar"></i>
+            <span><strong>{{ total_days }}</strong> total days</span>
+        </div>
+    </div>
 </div>
 
+
+<style>
+/* ============================================================
+   BASE PROGRESS STYLES
+   ============================================================ */
+
+.yearly-forward-section,
+.yearly-backward-section {
+    --month-accent: #16a34a;
+}
+
+.yearly-progress-fill,
+.yearly-progress-side-icon,
+.yearly-milestone-alert,
+.yearly-alert-progress span {
+    transition:
+        width 700ms ease,
+        background 450ms ease,
+        color 300ms ease,
+        box-shadow 450ms ease,
+        border-color 350ms ease;
+}
+
+.yearly-progress-track {
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+/* ============================================================
+   FORWARD PROGRESS — GREEN GETS STRONGER
+   ============================================================ */
+
+.yearly-forward-section .yearly-progress-fill.yearly-forward {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, #4ade80 55%, var(--month-accent)),
+        #16a34a
+    );
+    box-shadow: 0 0 6px rgba(22, 163, 74, 0.15);
+}
+
+.yearly-forward-section[data-progress-level="2"] .yearly-progress-fill {
+    background: linear-gradient(90deg, #4ade80, #15803d);
+    box-shadow: 0 0 9px rgba(21, 128, 61, 0.22);
+}
+
+.yearly-forward-section[data-progress-level="3"] .yearly-progress-fill {
+    background: linear-gradient(90deg, #22c55e, #14532d);
+    box-shadow: 0 0 13px rgba(20, 83, 45, 0.28);
+}
+
+.yearly-progress-label.yearly-forward .yearly-status-dot {
+    background: #22c55e;
+}
+
+.yearly-progress-label.yearly-halfway .yearly-status-dot {
+    background: #3b82f6;
+}
+
+.yearly-progress-label.yearly-near-complete .yearly-status-dot {
+    background: #a855f7;
+}
+
+.yearly-progress-side-icon.yearly-forward {
+    color: #15803d;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.yearly-progress-side-icon.yearly-halfway {
+    color: #2563eb;
+    background: rgba(59, 130, 246, 0.12);
+}
+
+.yearly-progress-side-icon.yearly-near-complete {
+    color: #9333ea;
+    background: rgba(168, 85, 247, 0.12);
+}
+
+/* ============================================================
+   COUNTDOWN — RED GETS STRONGER AS TIME RUNS OUT
+   ============================================================ */
+
+.yearly-backward-section .yearly-progress-fill.yearly-countdown {
+    background: linear-gradient(90deg, #fecaca, #f87171);
+    box-shadow: 0 0 5px rgba(239, 68, 68, 0.12);
+}
+
+.yearly-backward-section[data-progress-level="2"] .yearly-progress-fill {
+    background: linear-gradient(90deg, #f87171, #dc2626);
+    box-shadow: 0 0 9px rgba(220, 38, 38, 0.22);
+}
+
+.yearly-backward-section[data-progress-level="3"] .yearly-progress-fill {
+    background: linear-gradient(90deg, #ef4444, #991b1b);
+    box-shadow: 0 0 13px rgba(153, 27, 27, 0.30);
+}
+
+.yearly-progress-label.yearly-countdown .yearly-status-dot {
+    background: #06b6d4;
+}
+
+.yearly-progress-label.yearly-countdown-mid .yearly-status-dot {
+    background: #f59e0b;
+}
+
+.yearly-progress-label.yearly-deadline .yearly-status-dot {
+    background: #ef4444;
+}
+
+.yearly-progress-side-icon.yearly-countdown {
+    color: #0891b2;
+    background: rgba(6, 182, 212, 0.12);
+}
+
+.yearly-progress-side-icon.yearly-countdown-mid {
+    color: #d97706;
+    background: rgba(245, 158, 11, 0.14);
+}
+
+.yearly-progress-side-icon.yearly-deadline {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+/* ============================================================
+   MONTHLY ACCENT COLORS
+   ============================================================ */
+
+.yearly-progress-section[data-month="1"]  { --month-accent: #2563eb; }
+.yearly-progress-section[data-month="2"]  { --month-accent: #7c3aed; }
+.yearly-progress-section[data-month="3"]  { --month-accent: #0891b2; }
+.yearly-progress-section[data-month="4"]  { --month-accent: #0d9488; }
+.yearly-progress-section[data-month="5"]  { --month-accent: #65a30d; }
+.yearly-progress-section[data-month="6"]  { --month-accent: #ca8a04; }
+.yearly-progress-section[data-month="7"]  { --month-accent: #ea580c; }
+.yearly-progress-section[data-month="8"]  { --month-accent: #e11d48; }
+.yearly-progress-section[data-month="9"]  { --month-accent: #9333ea; }
+.yearly-progress-section[data-month="10"] { --month-accent: #0284c7; }
+.yearly-progress-section[data-month="11"] { --month-accent: #4f46e5; }
+.yearly-progress-section[data-month="12"] { --month-accent: #0f766e; }
+
+.yearly-progress-section[data-month] .yearly-progress-side-icon {
+    border: 1px solid color-mix(
+        in srgb,
+        var(--month-accent) 25%,
+        transparent
+    );
+}
+
+/* ============================================================
+   ALERT LAYOUT
+   ============================================================ */
+
+.yearly-milestone-alert {
+    --alert-color: #16a34a;
+    --alert-bg: rgba(22, 163, 74, 0.07);
+    --alert-border: rgba(22, 163, 74, 0.22);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid var(--alert-border);
+    border-left: 4px solid var(--alert-color);
+    border-radius: 14px;
+    background: var(--alert-bg);
+}
+
+.yearly-alert-icon {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--alert-color);
+    background: var(--alert-bg);
+    border: 1px solid var(--alert-border);
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.yearly-alert-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.yearly-alert-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.yearly-alert-heading strong {
+    color: var(--alert-color);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.yearly-alert-badge {
+    padding: 4px 8px;
+    color: var(--alert-color);
+    background: var(--alert-bg);
+    border: 1px solid var(--alert-border);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.yearly-alert-content p {
+    margin: 7px 0 12px;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.yearly-alert-progress {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+}
+
+.yearly-alert-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--alert-color);
+}
+
+.yearly-alert-content small {
+    display: block;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+/* Forward alert levels: progressively stronger green */
+
+.yearly-forward-alert[data-level="0"] {
+    --alert-color: #16a34a;
+    --alert-bg: rgba(34, 197, 94, 0.06);
+    --alert-border: rgba(34, 197, 94, 0.22);
+}
+
+.yearly-forward-alert[data-level="1"] {
+    --alert-color: #15803d;
+    --alert-bg: rgba(34, 197, 94, 0.09);
+    --alert-border: rgba(21, 128, 61, 0.3);
+}
+
+.yearly-forward-alert[data-level="2"] {
+    --alert-color: #166534;
+    --alert-bg: rgba(22, 163, 74, 0.12);
+    --alert-border: rgba(22, 101, 52, 0.36);
+    box-shadow: 0 5px 18px rgba(22, 101, 52, 0.07);
+}
+
+.yearly-forward-alert[data-level="3"] {
+    --alert-color: #14532d;
+    --alert-bg: rgba(21, 128, 61, 0.15);
+    --alert-border: rgba(20, 83, 45, 0.45);
+    box-shadow: 0 6px 20px rgba(20, 83, 45, 0.11);
+}
+
+.yearly-forward-alert[data-level="4"] {
+    --alert-color: #166534;
+    --alert-bg: rgba(22, 163, 74, 0.12);
+    --alert-border: rgba(22, 101, 52, 0.35);
+}
+
+/* Countdown alert levels: progressively stronger urgency */
+
+.yearly-countdown-alert[data-level="0"] {
+    --alert-color: #0891b2;
+    --alert-bg: rgba(6, 182, 212, 0.06);
+    --alert-border: rgba(8, 145, 178, 0.22);
+}
+
+.yearly-countdown-alert[data-level="1"] {
+    --alert-color: #c2410c;
+    --alert-bg: rgba(249, 115, 22, 0.08);
+    --alert-border: rgba(234, 88, 12, 0.28);
+}
+
+.yearly-countdown-alert[data-level="2"] {
+    --alert-color: #dc2626;
+    --alert-bg: rgba(239, 68, 68, 0.10);
+    --alert-border: rgba(220, 38, 38, 0.35);
+    box-shadow: 0 5px 18px rgba(220, 38, 38, 0.08);
+}
+
+.yearly-countdown-alert[data-level="3"] {
+    --alert-color: #b91c1c;
+    --alert-bg: rgba(239, 68, 68, 0.14);
+    --alert-border: rgba(185, 28, 28, 0.42);
+    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.12);
+}
+
+.yearly-countdown-alert[data-level="4"] {
+    --alert-color: #991b1b;
+    --alert-bg: rgba(220, 38, 38, 0.09);
+    --alert-border: rgba(153, 27, 27, 0.3);
+}
+
+/* Upcoming and completed states */
+
+.yearly-progress-fill.yearly-upcoming,
+.yearly-progress-fill.yearly-completed {
+    background: linear-gradient(90deg, #94a3b8, #64748b);
+    box-shadow: none;
+}
+
+.yearly-progress-label.yearly-upcoming .yearly-status-dot,
+.yearly-progress-label.yearly-completed .yearly-status-dot {
+    background: #94a3b8;
+}
+
+.yearly-progress-side-icon.yearly-upcoming,
+.yearly-progress-side-icon.yearly-completed {
+    color: #64748b;
+    background: rgba(148, 163, 184, 0.15);
+}
+
+/* Status labels */
+
+.yearly-progress-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 480px) {
+    .yearly-milestone-alert {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .yearly-alert-icon {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .yearly-alert-heading {
+        align-items: flex-start;
+    }
+
+    .yearly-alert-heading strong {
+        font-size: 12px;
+    }
+
+    .yearly-alert-content p {
+        font-size: 11px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .yearly-progress-fill,
+    .yearly-progress-side-icon,
+    .yearly-milestone-alert,
+    .yearly-alert-progress span {
+        transition: none;
+    }
+}
+</style>
+
+
+                
+
+<!-- =========================================================
+     YEARLY FINANCIAL SUMMARY
+     TOTAL GAINED + TOTAL SEND
+     NET PROFIT / LOSS + SAVING BALANCE + NET CASH
+     WITH RED + GREEN NET BALANCE PROGRESS
+========================================================= -->
+
+{% set yp = active_year_progress|default({}, true) %}
+
+{# 1. INCOME AND EXPENSES #}
+{% set income = yp.get('total_gained', 0)|default(0, true)|float %}
+{% set expenses = yp.get('total_send', 0)|default(0, true)|float %}
+{% set net_profit = (income - expenses)|round(2) %}
+
+{# 2. SAVINGS BALANCE: SUPPORT ALTERNATIVE FIELD NAMES #}
+{% set saving_raw = yp.get('saving_net_balance') %}
+
+{% if saving_raw is none %}
+    {% set saving_raw = yp.get('saving_balance') %}
+{% endif %}
+{% if saving_raw is none %}
+    {% set saving_raw = yp.get('current_savings_balance') %}
+{% endif %}
+{% if saving_raw is none %}
+    {% set saving_raw = yp.get('savings_balance', 0) %}
+{% endif %}
+
+{% set saving_net_balance = saving_raw|default(0, true)|float %}
+
+{# 3. NET CASH: KEEP THE ORIGINAL FORMULA #}
+{% set net_cash = (net_profit + saving_net_balance)|round(2) %}
+
+{# 4. PERCENTAGES #}
+{% set income_bar = 100 if income > 0 else 0 %}
+{% set expense_bar = ((expenses / income * 100) if income > 0 else 0)|round(2) %}
+{% set profit_margin = ((net_profit / income * 100) if income > 0 else 0)|round(2) %}
+
+{% set expense_width = [100, [0, expense_bar]|max]|min %}
+{% set profit_width = [100, [0, profit_margin|abs]|max]|min %}
+{% set saving_width = 100 if saving_net_balance > 0 else 0 %}
+{% set cash_width = 100 if net_cash > 0 else 0 %}
+
+{# 5. NET BALANCE BAR: GREEN + RED FILL THE WHOLE BAR #}
+{% set net_balance = net_profit %}
+{% set net_balance_percent = ((net_balance / income * 100) if income > 0 else 0)|round(2) %}
+
+{% set balance_red_width = (
+    [100, [0, expense_bar]|max]|min
+) if income > 0 else (100 if expenses > 0 else 0) %}
+
+{% set balance_green_width = (
+    100 - balance_red_width
+) if income > 0 else 0 %}
+
+{% set result_status = (
+    'profit' if net_profit > 0
+    else ('loss' if net_profit < 0 else 'break-even')
+) %}
+
+{% set cash_status = (
+    'positive' if net_cash > 0
+    else ('negative' if net_cash < 0 else 'zero')
+) %}
+
+<section class="financial-summary">
+
+    <!-- HEADER -->
+    <header class="fs-heading">
+        <div class="fs-heading-copy">
+            <span class="fs-eyebrow">YEARLY OVERVIEW</span>
+            <h3>Financial Summary</h3>
+            <p>Income, expenses, savings and net cash overview.</p>
+        </div>
+
+        <div class="fs-heading-icon" aria-hidden="true">
+            <i class="feather-bar-chart-2"></i>
+        </div>
+    </header>
+
+    <!-- FINANCIAL YEAR -->
+    <div class="fs-period">
+        <i class="feather-calendar" aria-hidden="true"></i>
+        <span>
+            {{ yp.get('year_label') or yp.get('title') or 'Current Financial Year' }}
+        </span>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="fs-cards">
+
+        <!-- TOTAL GAINED -->
+        <article class="fs-card fs-income">
+            <div class="fs-card-top">
+                <div class="fs-icon">
+                    <i class="feather-trending-up" aria-hidden="true"></i>
+                </div>
+                <span class="fs-label">TOTAL GAINED</span>
+            </div>
+
+            <p class="fs-description">Total income received</p>
+
+            <div class="fs-amount">${{ "{:,.2f}".format(income) }}</div>
+
+            <div class="fs-track">
+                <span style="width: {{ income_bar }}%;"></span>
+            </div>
+
+            <div class="fs-card-bottom">
+                <span>Income baseline</span>
+                <strong>{{ income_bar }}%</strong>
+            </div>
+        </article>
+
+        <!-- TOTAL SEND -->
+        <article class="fs-card fs-expense">
+            <div class="fs-card-top">
+                <div class="fs-icon">
+                    <i class="feather-trending-down" aria-hidden="true"></i>
+                </div>
+                <span class="fs-label">TOTAL SEND</span>
+            </div>
+
+            <p class="fs-description">Total expenses paid</p>
+
+            <div class="fs-amount">${{ "{:,.2f}".format(expenses) }}</div>
+
+            <div class="fs-track">
+                <span style="width: {{ expense_width }}%;"></span>
+            </div>
+
+            <div class="fs-card-bottom">
+                <span>Income spent</span>
+                <strong>
+                    {% if income > 0 %}
+                        {{ "{:,.2f}".format(expense_bar) }}%
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </strong>
+            </div>
+        </article>
+
+        <!-- NET PROFIT / LOSS -->
+        <article class="fs-card fs-net {{ result_status }}">
+            <div class="fs-card-top">
+                <div class="fs-icon">
+                    {% if net_profit > 0 %}
+                        <i class="feather-check-circle" aria-hidden="true"></i>
+                    {% elif net_profit < 0 %}
+                        <i class="feather-alert-circle" aria-hidden="true"></i>
+                    {% else %}
+                        <i class="feather-minus-circle" aria-hidden="true"></i>
+                    {% endif %}
+                </div>
+                <span class="fs-label">NET RESULT</span>
+            </div>
+
+            <p class="fs-description">Income minus expenses</p>
+
+            <div class="fs-amount">
+                {% if net_profit < 0 %}-{% endif %}${{ "{:,.2f}".format(net_profit|abs) }}
+            </div>
+
+            <div class="fs-track">
+                <span style="width: {{ profit_width }}%;"></span>
+            </div>
+
+            <div class="fs-card-bottom">
+                <span>
+                    {% if net_profit > 0 %}
+                        Net profit
+                    {% elif net_profit < 0 %}
+                        Net loss
+                    {% else %}
+                        Break-even
+                    {% endif %}
+                </span>
+
+                <strong>
+                    {% if income > 0 %}
+                        {{ "{:,.2f}".format(profit_margin) }}%
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </strong>
+            </div>
+        </article>
+
+        <!-- SAVING BALANCE -->
+        <article class="fs-card fs-savings">
+            <div class="fs-card-top">
+                <div class="fs-icon">
+                    <i class="feather-piggy-bank" aria-hidden="true"></i>
+                </div>
+                <span class="fs-label">SAVING BALANCE</span>
+            </div>
+
+            <p class="fs-description">Current savings balance</p>
+
+            <div class="fs-amount">
+                {% if saving_net_balance < 0 %}-{% endif %}${{ "{:,.2f}".format(saving_net_balance|abs) }}
+            </div>
+
+            <div class="fs-track">
+                <span style="width: {{ saving_width }}%;"></span>
+            </div>
+
+            <div class="fs-card-bottom">
+                <span>Saved funds</span>
+                <strong>
+                    {% if saving_net_balance > 0 %}
+                        Saved
+                    {% elif saving_net_balance < 0 %}
+                        Negative
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </strong>
+            </div>
+        </article>
+
+        <!-- NET CASH -->
+        <article class="fs-card fs-cash {{ cash_status }}">
+            <div class="fs-card-top">
+                <div class="fs-icon">
+                    <i class="feather-wallet" aria-hidden="true"></i>
+                </div>
+                <span class="fs-label">NET CASH</span>
+            </div>
+
+            <p class="fs-description">Net result + savings balance</p>
+
+            <div class="fs-amount">
+                {% if net_cash < 0 %}-{% endif %}${{ "{:,.2f}".format(net_cash|abs) }}
+            </div>
+
+            <div class="fs-track">
+                <span style="width: {{ cash_width }}%;"></span>
+            </div>
+
+            <div class="fs-card-bottom">
+                <span>Combined calculation</span>
+                <strong>
+                    {% if net_cash > 0 %}
+                        Positive
+                    {% elif net_cash < 0 %}
+                        Negative
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </strong>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- INCOME VS EXPENSES -->
+    <section class="fs-details">
+
+        <div class="fs-details-heading">
+            <div>
+                <span class="fs-eyebrow">PERFORMANCE</span>
+                <h4>Income vs Expenses</h4>
+                <p>Compare spending with the income received.</p>
+            </div>
+
+            <div class="fs-details-icon">
+                <i class="feather-activity" aria-hidden="true"></i>
+            </div>
+        </div>
+
+        <!-- TOTAL INCOME -->
+        <div class="fs-metric">
+            <div class="fs-metric-heading">
+                <span class="fs-metric-name">
+                    <i class="fs-dot income-dot"></i>
+                    Total Gained
+                </span>
+
+                <strong>
+                    ${{ "{:,.2f}".format(income) }}
+                    <small>({{ income_bar }}%)</small>
+                </strong>
+            </div>
+
+            <div class="fs-track fs-track-large">
+                <span style="width: {{ income_bar }}%;"></span>
+            </div>
+        </div>
+
+        <!-- TOTAL EXPENSES -->
+        <div class="fs-metric">
+            <div class="fs-metric-heading">
+                <span class="fs-metric-name">
+                    <i class="fs-dot expense-dot"></i>
+                    Total Send
+                </span>
+
+                <strong>
+                    ${{ "{:,.2f}".format(expenses) }}
+                    <small>
+                        {% if income > 0 %}
+                            ({{ "{:,.2f}".format(expense_bar) }}%)
+                        {% else %}
+                            (N/A)
+                        {% endif %}
+                    </small>
+                </strong>
+            </div>
+
+            <div class="fs-track fs-track-large">
+                <span class="fs-expense-fill"
+                      style="width: {{ expense_width }}%;"></span>
+            </div>
+
+            {% if income > 0 and expenses > income %}
+                <p class="fs-warning">
+                    <i class="feather-alert-triangle" aria-hidden="true"></i>
+                    Expenses exceed income by
+                    ${{ "{:,.2f}".format(expenses - income) }}.
+                </p>
+            {% elif income == 0 and expenses > 0 %}
+                <p class="fs-warning">
+                    <i class="feather-alert-triangle" aria-hidden="true"></i>
+                    Income is zero, so the expense percentage cannot be calculated.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- NET BALANCE: RED + GREEN PROGRESS BAR -->
+        <div class="fs-net-balance">
+
+            <div class="fs-net-balance-heading">
+                <div>
+                    <span class="fs-eyebrow">NET BALANCE</span>
+                    <h4>Remaining vs Spent</h4>
+                    <p>Green represents the remaining share; red represents expenses.</p>
+                </div>
+
+                <strong class="fs-balance-total {{ result_status }}">
+                    {% if net_balance < 0 %}-{% endif %}${{ "{:,.2f}".format(net_balance|abs) }}
+                </strong>
+            </div>
+
+            <div class="fs-balance-progress"
+                 role="img"
+                 aria-label="Remaining {{ balance_green_width }} percent and expenses {{ balance_red_width }} percent">
+
+                <span class="fs-balance-green"
+                      style="width: {{ balance_green_width }}%;"></span>
+
+                <span class="fs-balance-red"
+                      style="width: {{ balance_red_width }}%;"></span>
+            </div>
+
+            <div class="fs-balance-legend">
+
+                <div class="fs-legend-item">
+                    <span class="fs-legend-dot fs-green-dot"></span>
+                    <div>
+                        <span>Net Balance</span>
+                        <strong>
+                            {% if net_balance < 0 %}-{% endif %}${{ "{:,.2f}".format(net_balance|abs) }}
+                            ({{ "{:,.2f}".format(net_balance_percent) }}%)
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="fs-legend-item">
+                    <span class="fs-legend-dot fs-red-dot"></span>
+                    <div>
+                        <span>Total Send</span>
+                        <strong>
+                            ${{ "{:,.2f}".format(expenses) }}
+                            ({% if income > 0 %}{{ "{:,.2f}".format(expense_bar) }}%{% else %}N/A{% endif %})
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            {% if income > 0 and expenses > income %}
+                <p class="fs-warning">
+                    <i class="feather-alert-triangle" aria-hidden="true"></i>
+                    Expenses exceed income. The progress bar is capped at 100%.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- NET PROFIT / LOSS CALCULATION -->
+        <div class="fs-result-panel {{ result_status }}">
+            <div class="fs-result-icon">
+                {% if net_profit > 0 %}
+                    <i class="feather-trending-up" aria-hidden="true"></i>
+                {% elif net_profit < 0 %}
+                    <i class="feather-trending-down" aria-hidden="true"></i>
+                {% else %}
+                    <i class="feather-minus" aria-hidden="true"></i>
+                {% endif %}
+            </div>
+
+            <div class="fs-result-content">
+                <span class="fs-result-label">
+                    {% if net_profit > 0 %}
+                        Net Profit
+                    {% elif net_profit < 0 %}
+                        Net Loss
+                    {% else %}
+                        Break-even
+                    {% endif %}
+                </span>
+
+                <strong class="fs-result-equation">
+                    ${{ "{:,.2f}".format(income) }}
+                    <span>−</span>
+                    ${{ "{:,.2f}".format(expenses) }}
+                    <span>=</span>
+                    {% if net_profit < 0 %}-{% endif %}${{ "{:,.2f}".format(net_profit|abs) }}
+                </strong>
+
+                <small>Net result = total gained minus total send.</small>
+            </div>
+        </div>
+
+        <!-- NET CASH CALCULATION -->
+        <div class="fs-result-panel fs-cash-panel {{ cash_status }}">
+            <div class="fs-result-icon">
+                <i class="feather-wallet" aria-hidden="true"></i>
+            </div>
+
+            <div class="fs-result-content">
+                <span class="fs-result-label">Net Cash</span>
+
+                <strong class="fs-result-equation">
+                    {% if net_profit < 0 %}-{% endif %}${{ "{:,.2f}".format(net_profit|abs) }}
+                    <span>+</span>
+                    {% if saving_net_balance < 0 %}-{% endif %}${{ "{:,.2f}".format(saving_net_balance|abs) }}
+                    <span>=</span>
+                    {% if net_cash < 0 %}-{% endif %}${{ "{:,.2f}".format(net_cash|abs) }}
+                </strong>
+
+                <small>Net Cash = Net Profit/Loss + Saving Net Balance.</small>
+            </div>
+        </div>
+
+    </section>
+</section>
+
+<style>
+.financial-summary,
+.financial-summary * {
+    box-sizing: border-box;
+}
+
+.financial-summary {
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+}
+
+/* HEADER */
+.fs-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.fs-heading-copy {
+    min-width: 0;
+}
+
+.fs-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: #3985e8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.fs-heading h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.fs-heading p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: .7;
+}
+
+.fs-heading-icon,
+.fs-details-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.25));
+    border-radius: 14px;
+    font-size: 20px;
+}
+
+/* PERIOD */
+.fs-period {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 18px;
+    padding: 8px 12px;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.22));
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.fs-period i {
+    color: #3985e8;
+}
+
+/* CARDS */
+.fs-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.fs-card {
+    --fs-accent: #3985e8;
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 19px;
+    overflow: hidden;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.23));
+    border-radius: 16px;
+    background: var(--yearly-card-bg, transparent);
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.fs-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--fs-accent);
+}
+
+.fs-income,
+.fs-net.profit,
+.fs-savings {
+    --fs-accent: #22a06b;
+}
+
+.fs-expense,
+.fs-net.loss,
+.fs-cash.negative {
+    --fs-accent: #e05260;
+}
+
+.fs-net.break-even,
+.fs-cash.zero {
+    --fs-accent: #3985e8;
+}
+
+.fs-cash.positive {
+    --fs-accent: #22a06b;
+}
+
+.fs-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.fs-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 12px;
+    color: var(--fs-accent);
+    background: color-mix(in srgb, var(--fs-accent) 12%, transparent);
+    font-size: 18px;
+}
+
+.fs-label {
+    color: var(--fs-accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-align: right;
+}
+
+.fs-description {
+    margin: 0 0 7px;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: .72;
+}
+
+.fs-amount {
+    max-width: 100%;
+    font-size: clamp(21px, 1.8vw, 29px);
+    font-weight: 850;
+    letter-spacing: -.6px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-track {
+    width: 100%;
+    height: 7px;
+    margin: 17px 0 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.fs-track > span {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    background: var(--fs-accent, #22a06b);
+    transition: width .35s ease;
+}
+
+.fs-expense-fill {
+    background: #e05260 !important;
+}
+
+.fs-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.fs-card-bottom span {
+    opacity: .72;
+}
+
+.fs-card-bottom strong {
+    color: var(--fs-accent);
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* PERFORMANCE DETAILS */
+.fs-details {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.23));
+    border-radius: 18px;
+    background: var(--yearly-card-bg, transparent);
+}
+
+.fs-details-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.fs-details-heading h4 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.fs-details-heading p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: .7;
+}
+
+.fs-details-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 18px;
+    opacity: .75;
+}
+
+.fs-metric {
+    margin-top: 20px;
+}
+
+.fs-metric-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.fs-metric-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fs-metric-heading > strong {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-metric-heading > strong small {
+    font-size: 11px;
+    opacity: .7;
+}
+
+.fs-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+}
+
+.income-dot {
+    background: #22a06b;
+}
+
+.expense-dot {
+    background: #e05260;
+}
+
+.fs-track-large {
+    height: 12px;
+    margin: 0;
+}
+
+.fs-track-large > span {
+    background: #22a06b;
+}
+
+.fs-track-large > .fs-expense-fill {
+    background: #e05260 !important;
+}
+
+.fs-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 10px 0 0;
+    color: #e05260;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* NET BALANCE PROGRESS */
+.fs-net-balance {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.23));
+    border-radius: 16px;
+    background: var(--yearly-card-bg, transparent);
+}
+
+.fs-net-balance-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.fs-net-balance-heading h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.fs-net-balance-heading p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: .7;
+}
+
+.fs-balance-total {
+    flex-shrink: 0;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-balance-total.profit {
+    color: #22a06b;
+}
+
+.fs-balance-total.loss {
+    color: #e05260;
+}
+
+.fs-balance-total.break-even {
+    color: #3985e8;
+}
+
+.fs-balance-progress {
+    display: flex;
+    width: 100%;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(128,128,128,.12);
+}
+
+.fs-balance-green,
+.fs-balance-red {
+    display: block;
+    height: 100%;
+    flex: 0 0 auto;
+    transition: width .35s ease;
+}
+
+.fs-balance-green {
+    background: #22a06b;
+}
+
+.fs-balance-red {
+    background: #e05260;
+}
+
+.fs-balance-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 17px;
+}
+
+.fs-legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.fs-legend-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    margin-top: 5px;
+    border-radius: 50%;
+}
+
+.fs-green-dot {
+    background: #22a06b;
+}
+
+.fs-red-dot {
+    background: #e05260;
+}
+
+.fs-legend-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.fs-legend-item > div > span {
+    font-size: 12px;
+    opacity: .7;
+}
+
+.fs-legend-item strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-result-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-top: 23px;
+    padding: 16px;
+    border: 1px solid var(--yearly-card-border, rgba(128,128,128,.22));
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--fs-result-color, #3985e8) 5%, transparent);
+}
+
+.fs-result-panel.profit {
+    --fs-result-color: #22a06b;
+}
+
+.fs-result-panel.loss,
+.fs-result-panel.negative {
+    --fs-result-color: #e05260;
+}
+
+.fs-result-panel.break-even,
+.fs-result-panel.zero {
+    --fs-result-color: #3985e8;
+}
+
+.fs-result-panel.positive {
+    --fs-result-color: #22a06b;
+}
+
+.fs-result-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+    color: var(--fs-result-color, #3985e8);
+    background: color-mix(in srgb, var(--fs-result-color, #3985e8) 12%, transparent);
+}
+
+.fs-result-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.fs-result-label {
+    color: var(--fs-result-color, #3985e8);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.fs-result-equation {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: clamp(15px, 1.8vw, 21px);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-result-equation > span {
+    opacity: .6;
+}
+
+.fs-result-content > small {
+    font-size: 11px;
+    line-height: 1.8;
+    opacity: .72;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .fs-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .fs-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-card {
+        padding: 17px;
+    }
+
+    .fs-details {
+        padding: 15px;
+    }
+
+    .fs-heading h3 {
+        font-size: 19px;
+    }
+
+    .fs-heading p {
+        font-size: 12px;
+    }
+
+    .fs-result-panel {
+        padding: 13px;
+    }
+
+    .fs-net-balance {
+        padding: 15px;
+    }
+
+    .fs-net-balance-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fs-balance-legend {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-card,
+    .fs-track > span,
+    .fs-balance-green,
+    .fs-balance-red {
+        transition: none;
+    }
+}
+</style>
+
+            {% else %}
+
+                <div class="yearly-progress-empty">
+                    <div class="yearly-empty-icon">
+                        <i class="feather-calendar"></i>
+                    </div>
+                    <h3>No Financial Year Found</h3>
+                    <p>
+                        No yearly financial record is currently available.
+                        Please verify the yearly_rates data and financial-year configuration.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        
+    </div>
 </div>
 
-{% endfor %}
 
+<style>
+/* =========================================================
+   YEARLY RATE UI — NXL TEMPLATE
+   Theme is controlled by data-yearly-theme on the card.
+========================================================= */
+
+.yearly-progress-card {
+    --yr-bg: #ffffff;
+    --yr-surface: #f7f9fc;
+    --yr-surface-hover: #eef3f9;
+    --yr-border: #e1e7f0;
+    --yr-heading: #06245f;
+    --yr-text: #273449;
+    --yr-muted: #68778d;
+    --yr-green: #218838;
+    --yr-green-bg: #e9f8ee;
+    --yr-red: #c62828;
+    --yr-red-bg: #fff0f1;
+    --yr-blue: #1769aa;
+    --yr-blue-bg: #eaf4ff;
+    --yr-purple: #6246b5;
+    --yr-purple-bg: #f1edff;
+    --yr-track: #e5eaf2;
+    --yr-total-start: #effaf1;
+    --yr-total-end: #ffffff;
+    --yr-total-border: #c7e8ce;
+
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 24px;
+    padding: 24px;
+    color: var(--yr-text);
+    background: var(--yr-bg);
+    border: 1px solid var(--yr-border);
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(6, 36, 95, .07);
+    color-scheme: light;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.yearly-progress-card,
+.yearly-progress-card * {
+    box-sizing: border-box;
+}
+
+.yearly-progress-card h3,
+.yearly-progress-card h4 {
+    color: var(--yr-heading);
+}
+
+.yearly-progress-card p {
+    color: var(--yr-muted);
+}
+
+/* HEADER */
+
+.yearly-progress-card .yearly-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--yr-border);
+}
+
+.yearly-progress-card .yearly-header-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.yearly-progress-card .yearly-heading-icon,
+.yearly-progress-card .yearly-date-icon,
+.yearly-progress-card .yearly-progress-side-icon,
+.yearly-progress-card .yearly-financial-icon,
+.yearly-progress-card .yearly-financial-heading-icon,
+.yearly-progress-card .yearly-empty-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+}
+
+.yearly-progress-card .yearly-heading-icon {
+    width: 46px;
+    height: 46px;
+    color: var(--yr-green);
+    background: var(--yr-green-bg);
+    font-size: 21px;
+}
+
+.yearly-progress-card .yearly-heading-text {
+    min-width: 0;
+}
+
+.yearly-progress-card .yearly-progress-header h3 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    line-height: 1.4;
+    font-weight: 750;
+}
+
+.yearly-progress-card .yearly-progress-header p {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.yearly-progress-card .yearly-progress-header p strong {
+    color: var(--yr-text);
+}
+
+.yearly-progress-card .yearly-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 8px 13px;
+    border: 1px solid #c9ebd2;
+    border-radius: 30px;
+    background: var(--yr-green-bg);
+    color: var(--yr-green);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.yearly-progress-card .yearly-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.yearly-progress-card .status-upcoming,
+.yearly-progress-card .status-scheduled {
+    color: #966000;
+    background: #fff5d9;
+    border-color: #f2dfa5;
+}
+
+.yearly-progress-card .status-completed,
+.yearly-progress-card .status-closed {
+    color: #536176;
+    background: #edf1f6;
+    border-color: #dce3ed;
+}
+
+.yearly-progress-card .status-cancelled {
+    color: var(--yr-red);
+    background: var(--yr-red-bg);
+    border-color: #f4cdd1;
+}
+
+/* DATES */
+
+.yearly-progress-card .yearly-progress-dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin: 22px 0 25px;
+}
+
+.yearly-progress-card .yearly-date-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--yr-border);
+    border-radius: 13px;
+    background: var(--yr-surface);
+}
+
+.yearly-progress-card .yearly-date-content {
+    min-width: 0;
+}
+
+.yearly-progress-card .yearly-date-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--yr-blue);
+    background: var(--yr-blue-bg);
+}
+
+.yearly-progress-card .yearly-today-item .yearly-date-icon {
+    color: var(--yr-green);
+    background: var(--yr-green-bg);
+}
+
+.yearly-progress-card .yearly-date-item small {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--yr-muted);
+    font-size: 11px;
+}
+
+.yearly-progress-card .yearly-date-item strong {
+    display: block;
+    color: var(--yr-heading);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* PROGRESS */
+
+.yearly-progress-card .yearly-progress-section {
+    padding: 20px;
+    border: 1px solid var(--yr-border);
+    border-radius: 14px;
+    background: var(--yr-surface);
+}
+
+.yearly-progress-card .yearly-progress-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.yearly-progress-card .yearly-section-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--yr-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.yearly-progress-card .yearly-progress-percentage {
+    color: var(--yr-heading);
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.yearly-progress-card .yearly-progress-percentage span {
+    margin-left: 2px;
+    color: var(--yr-muted);
+    font-size: 22px;
+}
+
+.yearly-progress-card .yearly-progress-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.yearly-progress-card .progress-red { color: #dc2626; }
+.yearly-progress-card .progress-orange { color: #ea580c; }
+.yearly-progress-card .progress-blue { color: #2563eb; }
+.yearly-progress-card .progress-green { color: #16a34a; }
+.yearly-progress-card .progress-complete { color: #047857; }
+
+.yearly-progress-card .yearly-progress-side {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--yr-muted);
+    font-size: 12px;
+}
+
+.yearly-progress-card .yearly-progress-side strong,
+.yearly-progress-card .yearly-progress-side small {
+    display: block;
+}
+
+.yearly-progress-card .yearly-progress-side strong {
+    margin-bottom: 4px;
+    color: var(--yr-heading);
+}
+
+.yearly-progress-card .yearly-progress-side small {
+    color: var(--yr-muted);
+}
+
+.yearly-progress-card .yearly-progress-side-icon {
+    width: 35px;
+    height: 35px;
+    color: var(--yr-green);
+    background: var(--yr-green-bg);
+}
+
+.yearly-progress-card .yearly-progress-track {
+    width: 100%;
+    height: 13px;
+    overflow: hidden;
+    border-radius: 30px;
+    background: var(--yr-track);
+}
+
+.yearly-progress-card .yearly-progress-fill {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    transition: width .6s ease;
+}
+
+.yearly-progress-card .yearly-progress-fill.progress-red {
+    background: linear-gradient(90deg, #dc2626, #fb7185);
+}
+
+.yearly-progress-card .yearly-progress-fill.progress-orange {
+    background: linear-gradient(90deg, #ea580c, #fbbf24);
+}
+
+.yearly-progress-card .yearly-progress-fill.progress-blue {
+    background: linear-gradient(90deg, #2563eb, #38bdf8);
+}
+
+.yearly-progress-card .yearly-progress-fill.progress-green {
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.yearly-progress-card .yearly-progress-fill.progress-complete {
+    background: linear-gradient(90deg, #047857, #34d399);
+}
+
+.yearly-progress-card .yearly-progress-days {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.yearly-progress-card .yearly-day-stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--yr-muted);
+    font-size: 11px;
+}
+
+.yearly-progress-card .yearly-day-stat strong {
+    color: var(--yr-heading);
+}
+
+.yearly-progress-card .yearly-day-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+}
+
+.yearly-progress-card .elapsed-dot { background: var(--yr-green); }
+.yearly-progress-card .remaining-dot { background: var(--yr-blue); }
+
+.yearly-progress-card .yearly-total-days i {
+    color: var(--yr-purple);
+}
+
+/* FINANCIAL HEADING */
+
+.yearly-progress-card .yearly-financial-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 27px 0 15px;
+}
+
+.yearly-progress-card .yearly-financial-heading h4 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.yearly-progress-card .yearly-financial-heading p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.yearly-progress-card .yearly-financial-heading-icon {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--yr-border);
+    background: var(--yr-surface);
+    color: var(--yr-blue);
+}
+
+/* FINANCIAL CARDS */
+
+.yearly-progress-card .yearly-financial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.yearly-progress-card .yearly-financial-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px;
+    overflow: hidden;
+    border: 1px solid var(--yr-border);
+    border-radius: 14px;
+    background: var(--yr-surface);
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.yearly-progress-card .yearly-financial-item:hover {
+    background: var(--yr-surface-hover);
+    border-color: #c7d2e2;
+    transform: translateY(-2px);
+}
+
+.yearly-progress-card .yearly-financial-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.yearly-progress-card .yearly-financial-icon {
+    width: 39px;
+    height: 39px;
+    background: var(--yr-track);
+    color: var(--yr-heading);
+    font-size: 18px;
+}
+
+.yearly-progress-card .yearly-financial-label {
+    color: var(--yr-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.yearly-progress-card .yearly-financial-item > small {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--yr-muted);
+    font-size: 12px;
+}
+
+.yearly-progress-card .yearly-money {
+    display: block;
+    min-width: 0;
+    color: var(--yr-heading);
+    font-size: clamp(16px, 1.5vw, 21px);
+    line-height: 1.4;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.yearly-progress-card .yearly-financial-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid var(--yr-border);
+    color: var(--yr-muted);
+    font-size: 10px;
+}
+
+.yearly-progress-card .income-item .yearly-financial-icon {
+    background: var(--yr-green-bg);
+    color: var(--yr-green);
+}
+
+.yearly-progress-card .income-item .yearly-money,
+.yearly-progress-card .income-item .yearly-financial-footer i {
+    color: var(--yr-green);
+}
+
+.yearly-progress-card .expense-item .yearly-financial-icon {
+    background: var(--yr-red-bg);
+    color: var(--yr-red);
+}
+
+.yearly-progress-card .expense-item .yearly-money,
+.yearly-progress-card .expense-item .yearly-financial-footer i {
+    color: var(--yr-red);
+}
+
+.yearly-progress-card .cash-item .yearly-financial-icon {
+    background: var(--yr-blue-bg);
+    color: var(--yr-blue);
+}
+
+.yearly-progress-card .cash-item .yearly-money,
+.yearly-progress-card .cash-item .yearly-financial-footer i {
+    color: var(--yr-blue);
+}
+
+.yearly-progress-card .savings-item .yearly-financial-icon {
+    background: var(--yr-purple-bg);
+    color: var(--yr-purple);
+}
+
+.yearly-progress-card .savings-item .yearly-money,
+.yearly-progress-card .savings-item .yearly-financial-footer i {
+    color: var(--yr-purple);
+}
+
+.yearly-progress-card .yearly-total-balance {
+    background: linear-gradient(145deg, var(--yr-total-start), var(--yr-total-end));
+    border-color: var(--yr-total-border);
+}
+
+.yearly-progress-card .yearly-total-balance .yearly-financial-icon {
+    background: var(--yr-green-bg);
+    color: var(--yr-green);
+}
+
+.yearly-progress-card .yearly-total-balance .yearly-money,
+.yearly-progress-card .yearly-total-balance .yearly-financial-footer i {
+    color: var(--yr-green);
+}
+
+/* EMPTY STATE */
+
+.yearly-progress-card .yearly-progress-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.yearly-progress-card .yearly-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    border: 1px solid var(--yr-border);
+    background: var(--yr-surface);
+    color: var(--yr-blue);
+    font-size: 28px;
+}
+
+.yearly-progress-card .yearly-progress-empty h3 {
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.yearly-progress-card .yearly-progress-empty p {
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   LIGHT MODE — EXPLICIT OVERRIDES
+========================================================= */
+
+.yearly-progress-card[data-yearly-theme="light"] {
+    --yr-bg: #ffffff;
+    --yr-surface: #f7f9fc;
+    --yr-surface-hover: #eef3f9;
+    --yr-border: #e1e7f0;
+    --yr-heading: #06245f;
+    --yr-text: #273449;
+    --yr-muted: #68778d;
+    --yr-green: #218838;
+    --yr-green-bg: #e9f8ee;
+    --yr-red: #c62828;
+    --yr-red-bg: #fff0f1;
+    --yr-blue: #1769aa;
+    --yr-blue-bg: #eaf4ff;
+    --yr-purple: #6246b5;
+    --yr-purple-bg: #f1edff;
+    --yr-track: #e5eaf2;
+    --yr-total-start: #effaf1;
+    --yr-total-end: #ffffff;
+    --yr-total-border: #c7e8ce;
+
+    color: var(--yr-text);
+    background: var(--yr-bg);
+    border-color: var(--yr-border);
+    color-scheme: light;
+    box-shadow: 0 5px 22px rgba(6, 36, 95, .07);
+}
+
+/* =========================================================
+   DARK MODE — EXPLICIT OVERRIDES
+========================================================= */
+
+.yearly-progress-card[data-yearly-theme="dark"] {
+    --yr-bg: #151a27;
+    --yr-surface: #1c2332;
+    --yr-surface-hover: #263146;
+    --yr-border: #30394b;
+    --yr-heading: #f0f4ff;
+    --yr-text: #dce3ef;
+    --yr-muted: #aab6c8;
+    --yr-green: #72e39a;
+    --yr-green-bg: rgba(50, 183, 58, .14);
+    --yr-red: #ff9ba7;
+    --yr-red-bg: rgba(239, 68, 68, .14);
+    --yr-blue: #8bc5ff;
+    --yr-blue-bg: rgba(59, 130, 246, .16);
+    --yr-purple: #c5b4ff;
+    --yr-purple-bg: rgba(139, 92, 246, .16);
+    --yr-track: #30394b;
+    --yr-total-start: rgba(50, 183, 58, .16);
+    --yr-total-end: #1c2332;
+    --yr-total-border: rgba(98, 217, 139, .3);
+
+    color: var(--yr-text);
+    background: var(--yr-bg);
+    border-color: var(--yr-border);
+    color-scheme: dark;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+}
+
+.yearly-progress-card[data-yearly-theme="dark"] .yearly-date-item,
+.yearly-progress-card[data-yearly-theme="dark"] .yearly-progress-section,
+.yearly-progress-card[data-yearly-theme="dark"] .yearly-financial-item {
+    background: var(--yr-surface);
+    border-color: var(--yr-border);
+}
+
+.yearly-progress-card[data-yearly-theme="dark"] .yearly-financial-item:hover {
+    background: var(--yr-surface-hover);
+}
+
+.yearly-progress-card[data-yearly-theme="dark"] .yearly-total-balance {
+    background: linear-gradient(145deg, var(--yr-total-start), var(--yr-total-end));
+    border-color: var(--yr-total-border);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+    .yearly-progress-card .yearly-financial-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .yearly-progress-card {
+        padding: 18px;
+    }
+
+    .yearly-progress-card .yearly-progress-dates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .yearly-progress-card .yearly-progress-section {
+        padding: 16px;
+    }
+
+    .yearly-progress-card .yearly-progress-days {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .yearly-progress-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .yearly-progress-card .yearly-progress-header h3 {
+        font-size: 18px;
+    }
+
+    .yearly-progress-card .yearly-progress-dates,
+    .yearly-progress-card .yearly-financial-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yearly-progress-card .yearly-progress-percentage {
+        font-size: 30px;
+    }
+
+    .yearly-progress-card .yearly-financial-item {
+        padding: 15px;
+    }
+
+    .yearly-progress-card .yearly-money {
+        font-size: 21px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yearly-progress-card,
+    .yearly-progress-card * {
+        transition: none !important;
+    }
+
+    .yearly-progress-card .yearly-financial-item:hover {
+        transform: none;
+    }
+}
+</style>
+
+<script>
+(function () {
+    "use strict";
+
+    const CARD_SELECTOR = ".yearly-progress-card";
+    let observer = null;
+    let scheduled = false;
+
+    /*
+     * NXL templates can use different theme classes/attributes.
+     * Read the explicit theme first, then inspect common class names.
+     */
+    function getThemeFromElement(element) {
+        if (!element) return null;
+
+        const attrNames = [
+            "data-bs-theme",
+            "data-theme",
+            "data-layout-mode",
+            "data-mode",
+            "theme"
+        ];
+
+        for (const attr of attrNames) {
+            const value = (element.getAttribute(attr) || "").toLowerCase();
+
+            if (["dark", "dark-mode", "darkmode"].includes(value)) {
+                return "dark";
+            }
+
+            if (["light", "light-mode", "lightmode"].includes(value)) {
+                return "light";
+            }
+        }
+
+        const classes = element.classList;
+
+        if (
+            classes.contains("dark") ||
+            classes.contains("dark-mode") ||
+            classes.contains("darkmode") ||
+            classes.contains("theme-dark") ||
+            classes.contains("layout-mode-dark") ||
+            classes.contains("data-dark-mode")
+        ) {
+            return "dark";
+        }
+
+        if (
+            classes.contains("light") ||
+            classes.contains("light-mode") ||
+            classes.contains("lightmode") ||
+            classes.contains("theme-light") ||
+            classes.contains("layout-mode-light")
+        ) {
+            return "light";
+        }
+
+        return null;
+    }
+
+    function detectTheme() {
+        const html = document.documentElement;
+        const body = document.body;
+
+        // Prefer the application's own explicit theme setting.
+        for (const element of [html, body]) {
+            const theme = getThemeFromElement(element);
+            if (theme) return theme;
+        }
+
+        // Check common NXL/theme switcher elements and their states.
+        const darkActive = document.querySelector(
+            '.dark-button.active, .dark-button.selected, ' +
+            '.dark-light-theme.active, [data-theme="dark"].active, ' +
+            '[data-bs-theme="dark"]'
+        );
+
+        const lightActive = document.querySelector(
+            '.light-button.active, .light-button.selected, ' +
+            '[data-theme="light"].active, [data-bs-theme="light"]'
+        );
+
+        if (darkActive && !lightActive) return "dark";
+        if (lightActive && !darkActive) return "light";
+
+        /*
+         * The icon button may indicate the action to perform, not
+         * the current theme. Use visibility only as a last fallback.
+         */
+        const darkButton = document.querySelector(".dark-button");
+        const lightButton = document.querySelector(".light-button");
+
+        if (darkButton && lightButton) {
+            const darkVisible = getComputedStyle(darkButton).display !== "none";
+            const lightVisible = getComputedStyle(lightButton).display !== "none";
+
+            if (darkVisible && !lightVisible) return "light";
+            if (lightVisible && !darkVisible) return "dark";
+        }
+
+        // Default to the requested light appearance.
+        return "light";
+    }
+
+    function syncTheme() {
+        scheduled = false;
+
+        const theme = detectTheme();
+
+        document.querySelectorAll(CARD_SELECTOR).forEach(function (card) {
+            if (card.getAttribute("data-yearly-theme") !== theme) {
+                card.setAttribute("data-yearly-theme", theme);
+            }
+        });
+    }
+
+    function scheduleSync() {
+        if (scheduled) return;
+
+        scheduled = true;
+        requestAnimationFrame(syncTheme);
+    }
+
+    function initialize() {
+        syncTheme();
+
+        if (observer) observer.disconnect();
+
+        observer = new MutationObserver(function (mutations) {
+            const relevantChange = mutations.some(function (mutation) {
+                if (mutation.type === "attributes") {
+                    return mutation.target !== mutation.target.closest(CARD_SELECTOR);
+                }
+                return true;
+            });
+
+            if (relevantChange) scheduleSync();
+        });
+
+        [document.documentElement, document.body].filter(Boolean).forEach(
+            function (element) {
+                observer.observe(element, {
+                    attributes: true,
+                    attributeFilter: [
+                        "class",
+                        "data-theme",
+                        "data-bs-theme",
+                        "data-layout-mode",
+                        "data-mode",
+                        "style"
+                    ],
+                    childList: true,
+                    subtree: true
+                });
+            }
+        );
+
+        // Recheck after NXL theme controls are clicked.
+        document.addEventListener("click", function (event) {
+            const target = event.target;
+
+            if (!target || !target.closest) return;
+
+            if (
+                target.closest(
+                    ".dark-button, .light-button, .dark-light-theme, " +
+                    "[data-theme], [data-bs-theme], " +
+                    "[data-layout-mode], [data-mode]"
+                )
+            ) {
+                setTimeout(scheduleSync, 0);
+                setTimeout(scheduleSync, 100);
+                setTimeout(scheduleSync, 300);
+            }
+        });
+
+        // Some templates dispatch a theme-change event.
+        document.addEventListener("themeChanged", scheduleSync);
+        document.addEventListener("theme-change", scheduleSync);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialize, { once: true });
+    } else {
+        initialize();
+    }
+})();
+</script>
+
+
+
+
+
+<!-- ============================================================
+     ACCOUNTS OVERVIEW — CHART
+============================================================ -->
+
+  <div class="col-xxl-12">
+
+    <div class="card stretch stretch-full">
+
+        <div class="card border-0 shadow-sm accounts-overview-card">
+
+
+        <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+
+                <div>
+                    <h5 class="mb-1 fw-bold">
+                        <i class="feather-bar-chart-2 me-2 text-primary"></i>
+                        Accounts Overview
+                    </h5>
+
+                    <p class="text-muted mb-0 small">
+                        Current balance by account
+                    </p>
+                </div>
+
+                <div class="account-count-badge">
+                    <i class="feather-layers me-1"></i>
+                    {{ account_cards|length }} Accounts
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="card-body px-4 pb-4">
+
+            {% if account_cards %}
+
+            <!-- Chart -->
+            <div class="accounts-chart-wrapper">
+                <canvas id="accountsBalanceChart"></canvas>
+            </div>
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="accounts-empty-state">
+
+                <div class="empty-icon">
+                    <i class="feather-credit-card"></i>
+                </div>
+
+                <h6 class="fw-bold mt-3 mb-1">
+                    No Accounts Found
+                </h6>
+
+                <p class="text-muted mb-0">
+                    There are currently no accounts to display.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
 </div>
+  </div>
+
+
+
+<!-- ============================================================
+     CHART.JS
+============================================================ -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const accountData = [
+        {% for acc in account_cards %}
+        {
+            name: {{ acc.name|default("Unknown Account")|tojson }},
+            balance: {{ acc.balance|default(0)|float }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+
+    const canvas = document.getElementById(
+        "accountsBalanceChart"
+    );
+
+    if (!canvas || !accountData.length) {
+        return;
+    }
+
+
+    const labels = accountData.map(
+        account => account.name
+    );
+
+    const balances = accountData.map(
+        account => account.balance
+    );
+
+
+    new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [
+                {
+                    label: "Balance",
+
+                    data: balances,
+
+                    borderWidth: 0,
+
+                    borderRadius: 7,
+
+                    barThickness: 28,
+
+                    maxBarThickness: 32
+                }
+            ]
+        },
+
+
+        options: {
+
+            indexAxis: "y",
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+
+                tooltip: {
+
+                    backgroundColor: "#111827",
+
+                    padding: 12,
+
+                    displayColors: false,
+
+                    callbacks: {
+
+                        title: function (items) {
+
+                            return items[0].label;
+
+                        },
+
+                        label: function (context) {
+
+                            const value =
+                                Number(context.raw || 0);
+
+                            return " Balance: $" +
+                                value.toLocaleString(
+                                    "en-US",
+                                    {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }
+                                );
+                        }
+                    }
+                }
+            },
+
+
+            scales: {
+
+                x: {
+
+                    beginAtZero: true,
+
+                    grid: {
+                        display: true,
+                        drawBorder: false
+                    },
+
+                    ticks: {
+
+                        callback: function (value) {
+
+                            return "$" +
+                                Number(value).toLocaleString();
+                        },
+
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+
+
+                y: {
+
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    },
+
+                    ticks: {
+
+                        autoSkip: false,
+
+                        font: {
+                            size: 12,
+                            weight: "500"
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+});
+
+</script>
+
+<!-- ============================================================
+     ACCOUNTS CHART STYLE
+============================================================ -->
+
+<style>
+
+.accounts-overview-card {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+
+.accounts-chart-wrapper {
+
+    position: relative;
+
+    width: 100%;
+
+    /*
+     * Height automatically grows depending
+     * on number of accounts.
+     */
+    height: {{ [account_cards|length * 45, 320]|max }}px;
+
+    min-height: 320px;
+
+    max-height: 850px;
+
+    overflow-y: auto;
+
+    padding: 10px 5px 10px 0;
+}
+
+
+/* Scrollbar */
+
+.accounts-chart-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+
+.accounts-chart-wrapper::-webkit-scrollbar-track {
+    background: #f5f6f8;
+    border-radius: 10px;
+}
+
+.accounts-chart-wrapper::-webkit-scrollbar-thumb {
+    background: #cfd4dc;
+    border-radius: 10px;
+}
+
+
+/* Account count */
+
+.account-count-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 7px 12px;
+
+    border-radius: 8px;
+
+    background: #f3f6fb;
+
+    color: #344054;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+
+/* Empty state */
+
+.accounts-empty-state {
+
+    min-height: 280px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+}
+
+
+.empty-icon {
+
+    width: 58px;
+
+    height: 58px;
+
+    border-radius: 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #f3f6fb;
+
+    color: #667085;
+
+    font-size: 24px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+
+    .accounts-chart-wrapper {
+
+        min-height: 300px;
+
+        height: {{ [account_cards|length * 43, 300]|max }}px;
+    }
+
+    .accounts-overview-card .card-header {
+
+        padding-left: 18px !important;
+
+        padding-right: 18px !important;
+    }
+
+    .accounts-overview-card .card-body {
+
+        padding-left: 18px !important;
+
+        padding-right: 18px !important;
+    }
+
+}
+
+</style>
+
 
 
 {% if user.role == "superadmin" %}
@@ -536,6 +3669,3736 @@ ${{ "%.2f"|format(acc.balance) }}
     </div>
 
 </div>
+
+
+
+<!-- ============================================================
+     LATEST ACCOUNT TRANSFERS
+============================================================ -->
+
+<div class="col-xxl-8">
+
+    <div class="card stretch stretch-full">
+
+        <!-- HEADER -->
+        <div class="card-header d-flex align-items-center justify-content-between">
+
+            <div>
+                <h5 class="card-title mb-1">
+                    Latest Account Transfers
+                </h5>
+
+                <p class="text-muted fs-12 mb-0">
+                    Recent account and saving movements
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <!-- TOTAL TRANSFERS -->
+                <div class="text-end">
+                    <div class="fw-bold text-dark">
+                        {{ total_account_transfers or 0 }}
+                    </div>
+
+                    <small class="text-muted">
+                        Transfers
+                    </small>
+                </div>
+
+                <!-- TOTAL AMOUNT -->
+                <div class="text-end">
+                    <div class="fw-bold text-primary">
+                        ${{ "{:,.2f}".format(total_transfer_amount or 0) }}
+                    </div>
+
+                    <small class="text-muted">
+                        Total Amount
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BODY -->
+        <div class="card-body p-0">
+
+            {% if dashboard_transfers %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="bg-light">
+
+                        <tr>
+
+                            <th class="ps-4">
+                                Type
+                            </th>
+
+                            <th>
+                                From
+                            </th>
+
+                            <th>
+                                To
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <!-- <th>
+                                Reference
+                            </th> -->
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+                            <th class="text-end pe-4">
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for transfer in dashboard_transfers %}
+
+                        <tr  data-transfer-index="{{ loop.index0 }}">
+
+                            <!-- TYPE -->
+                            <td class="ps-4">
+
+                                {% if transfer.type == "Account → Saving" %}
+
+                                    <span class="badge bg-primary-subtle text-primary">
+                                        <i class="feather-arrow-right me-1"></i>
+                                        Account → Saving
+                                    </span>
+
+                                {% elif transfer.type == "Saving → Account" %}
+
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="feather-arrow-right me-1"></i>
+                                        Saving → Account
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-info-subtle text-info">
+                                        <i class="feather-arrow-right me-1"></i>
+                                        Account → Account
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- FROM -->
+                            <td>
+
+                                <div class="fw-semibold text-dark">
+                                    {{ transfer.from_name or "N/A" }}
+                                </div>
+
+                            </td>
+
+
+                            <!-- TO -->
+                            <td>
+
+                                <div class="fw-semibold text-dark">
+                                    {{ transfer.to_name or "N/A" }}
+                                </div>
+
+                            </td>
+
+
+                            <!-- AMOUNT -->
+                            <td>
+
+                                <span class="fw-bold text-dark">
+
+                                    {{ transfer.currency or "USD" }}
+                                    {{ "{:,.2f}".format(transfer.amount or 0) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- REFERENCE -->
+                            <!-- <td>
+
+                                {% if transfer.reference and transfer.reference != "N/A" %}
+
+                                    <span class="text-muted font-monospace fs-12">
+                                        {{ transfer.reference }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td> -->
+
+
+                            <!-- DATE -->
+                            <td>
+
+                                {% if transfer.created_at %}
+
+                                    {% if transfer.created_at.strftime is defined %}
+
+                                        <span class="text-muted fs-12">
+                                            {{ transfer.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="text-muted fs-12">
+                                            {{ transfer.created_at }}
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td>
+
+                                {% set status = (transfer.status or "completed")|lower %}
+
+                                {% if status in ["completed", "complete", "success", "successful"] %}
+
+                                    <span class="badge bg-success">
+                                        <i class="feather-check-circle me-1"></i>
+                                        Completed
+                                    </span>
+
+                                {% elif status in ["pending", "processing"] %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="feather-clock me-1"></i>
+                                        Pending
+                                    </span>
+
+                                {% elif status in ["cancelled", "canceled", "failed"] %}
+
+                                    <span class="badge bg-danger">
+                                        <i class="feather-x-circle me-1"></i>
+                                        {{ status|capitalize }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ status|capitalize }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                          
+                                <!-- ACTION -->
+                                <td class="text-end pe-4">
+
+                                   <button type="button" class="transfer-view-btn" onclick="openTransferModal(this)" data-transfer='{{ transfer | tojson | safe }}' > <i class="feather-eye"></i> <span>View</span> </button>
+
+
+                                </td>
+
+
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            
+
+<!-- ============================================================
+     TRANSFER VIEW BUTTON
+     ============================================================ -->
+
+<!-- ============================================================
+     TRANSFER DETAILS MODAL
+     PURE HTML + CSS + JS
+     NO BOOTSTRAP
+     ============================================================ -->
+
+<div
+    id="transferDetailsModal"
+    class="transfer-modal"
+    aria-hidden="true"
+>
+
+    <!-- OVERLAY -->
+    <div
+        class="transfer-modal-overlay"
+        onclick="closeTransferModal()"
+    ></div>
+
+
+    <!-- MODAL CONTAINER -->
+    <div
+        class="transfer-modal-container"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transferModalTitle"
+    >
+
+        <!-- ====================================================
+             HEADER
+             ==================================================== -->
+
+        <div class="transfer-modal-header">
+
+            <div class="transfer-modal-title-wrapper">
+
+                <div class="transfer-modal-icon">
+                    <i class="feather-repeat"></i>
+                </div>
+
+                <div>
+
+                    <h3 id="transferModalTitle">
+                        Transfer Details
+                    </h3>
+
+                    <p>
+                        Complete information about this transfer
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="transfer-modal-close"
+                onclick="closeTransferModal()"
+                aria-label="Close"
+            >
+                <i class="feather-x"></i>
+            </button>
+
+        </div>
+
+
+        <!-- ====================================================
+             BODY
+             ==================================================== -->
+
+        <div class="transfer-modal-body">
+
+
+            <!-- =================================================
+                 SUMMARY
+                 ================================================= -->
+
+            <div class="transfer-summary">
+
+                <div class="transfer-summary-item">
+
+                    <span class="summary-label">
+                        Transfer Type
+                    </span>
+
+                    <strong
+                        id="modalTransferType"
+                        class="summary-value"
+                    >
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="transfer-summary-item">
+
+                    <span class="summary-label">
+                        Amount
+                    </span>
+
+                    <strong
+                        id="modalTransferAmount"
+                        class="summary-amount"
+                    >
+                        USD 0.00
+                    </strong>
+
+                </div>
+
+
+                <div class="transfer-summary-item">
+
+                    <span class="summary-label">
+                        Status
+                    </span>
+
+                    <span
+                        id="modalTransferStatus"
+                        class="transfer-status"
+                    >
+                        —
+                    </span>
+
+                </div>
+
+
+                <div class="transfer-summary-item">
+
+                    <span class="summary-label">
+                        Reference
+                    </span>
+
+                    <strong
+                        id="modalTransferReference"
+                        class="summary-value"
+                    >
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 TRANSFER INFORMATION
+                 ================================================= -->
+
+            <div class="transfer-section">
+
+                <div class="transfer-section-header">
+
+                    <div class="section-icon">
+                        <i class="feather-info"></i>
+                    </div>
+
+                    <div>
+
+                        <h4>
+                            Transfer Information
+                        </h4>
+
+                        <p>
+                            Transfer identification details
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="transfer-info-grid">
+
+                    <!-- FROM ACCOUNT -->
+
+                    <div
+                        id="infoFromAccount"
+                        class="transfer-info-card"
+                    >
+
+                        <span class="info-label">
+                            From Account ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalFromAccountId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalFromAccountId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TO ACCOUNT -->
+
+                    <div
+                        id="infoToAccount"
+                        class="transfer-info-card"
+                    >
+
+                        <span class="info-label">
+                            To Account ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalToAccountId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalToAccountId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FROM SAVING -->
+
+                    <div
+                        id="infoFromSaving"
+                        class="transfer-info-card"
+                    >
+
+                        <span class="info-label">
+                            From Saving ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalFromSavingId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalFromSavingId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TO SAVING -->
+
+                    <div
+                        id="infoToSaving"
+                        class="transfer-info-card"
+                    >
+
+                        <span class="info-label">
+                            To Saving ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalToSavingId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalToSavingId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TRANSFER ID -->
+
+                    <div class="transfer-info-card">
+
+                        <span class="info-label">
+                            Transfer ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalTransferId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalTransferId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- USER ID -->
+
+                    <div class="transfer-info-card">
+
+                        <span class="info-label">
+                            User ID
+                        </span>
+
+                        <div class="info-value-row">
+
+                            <span
+                                id="modalUserId"
+                                class="info-value id-value"
+                            >
+                                —
+                            </span>
+
+                            <button
+                                type="button"
+                                class="copy-id-btn"
+                                onclick="copyTransferValue('modalUserId')"
+                                title="Copy"
+                            >
+                                <i class="feather-copy"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 BALANCE MOVEMENT
+                 CARDS ARE DYNAMICALLY SHOWN BY TRANSFER TYPE
+                 ================================================= -->
+
+            <div class="transfer-section">
+
+                <div class="transfer-section-header">
+
+                    <div class="section-icon balance-icon">
+                        <i class="feather-bar-chart-2"></i>
+                    </div>
+
+                    <div>
+
+                        <h4>
+                            Balance Movement
+                        </h4>
+
+                        <p id="balanceMovementDescription">
+                            Account and saving balances before and after transfer
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="balanceGrid"
+                    class="balance-grid"
+                >
+
+                    <!-- =========================================
+                         FROM ACCOUNT
+                         ========================================= -->
+
+                    <div
+                        id="balanceFromAccount"
+                        class="balance-card"
+                    >
+
+                        <div class="balance-card-header">
+
+                            <div class="balance-card-icon account-icon">
+                                <i class="feather-credit-card"></i>
+                            </div>
+
+                            <div>
+
+                                <span class="balance-direction">
+                                    FROM ACCOUNT
+                                </span>
+
+                                <strong
+                                    id="modalFromAccountName"
+                                    class="balance-name"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="balance-values">
+
+                            <div class="balance-value">
+
+                                <span>
+                                    Before
+                                </span>
+
+                                <strong
+                                    id="modalFromAccountBefore"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+
+                            <div class="balance-arrow">
+                                <i class="feather-arrow-right"></i>
+                            </div>
+
+
+                            <div class="balance-value">
+
+                                <span>
+                                    After
+                                </span>
+
+                                <strong
+                                    id="modalFromAccountAfter"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         TO ACCOUNT
+                         ========================================= -->
+
+                    <div
+                        id="balanceToAccount"
+                        class="balance-card"
+                    >
+
+                        <div class="balance-card-header">
+
+                            <div class="balance-card-icon account-icon">
+                                <i class="feather-credit-card"></i>
+                            </div>
+
+                            <div>
+
+                                <span class="balance-direction">
+                                    TO ACCOUNT
+                                </span>
+
+                                <strong
+                                    id="modalToAccountName"
+                                    class="balance-name"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="balance-values">
+
+                            <div class="balance-value">
+
+                                <span>
+                                    Before
+                                </span>
+
+                                <strong
+                                    id="modalToAccountBefore"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+
+                            <div class="balance-arrow">
+                                <i class="feather-arrow-right"></i>
+                            </div>
+
+
+                            <div class="balance-value">
+
+                                <span>
+                                    After
+                                </span>
+
+                                <strong
+                                    id="modalToAccountAfter"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         FROM SAVING
+                         ========================================= -->
+
+                    <div
+                        id="balanceFromSaving"
+                        class="balance-card"
+                    >
+
+                        <div class="balance-card-header">
+
+                            <div class="balance-card-icon saving-icon">
+                                <i class="feather-save"></i>
+                            </div>
+
+                            <div>
+
+                                <span class="balance-direction">
+                                    FROM SAVING
+                                </span>
+
+                                <strong
+                                    id="modalFromSavingName"
+                                    class="balance-name"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="balance-values">
+
+                            <div class="balance-value">
+
+                                <span>
+                                    Before
+                                </span>
+
+                                <strong
+                                    id="modalFromSavingBefore"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+
+                            <div class="balance-arrow">
+                                <i class="feather-arrow-right"></i>
+                            </div>
+
+
+                            <div class="balance-value">
+
+                                <span>
+                                    After
+                                </span>
+
+                                <strong
+                                    id="modalFromSavingAfter"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         TO SAVING
+                         ========================================= -->
+
+                    <div
+                        id="balanceToSaving"
+                        class="balance-card"
+                    >
+
+                        <div class="balance-card-header">
+
+                            <div class="balance-card-icon saving-icon">
+                                <i class="feather-save"></i>
+                            </div>
+
+                            <div>
+
+                                <span class="balance-direction">
+                                    TO SAVING
+                                </span>
+
+                                <strong
+                                    id="modalToSavingName"
+                                    class="balance-name"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="balance-values">
+
+                            <div class="balance-value">
+
+                                <span>
+                                    Before
+                                </span>
+
+                                <strong
+                                    id="modalToSavingBefore"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+
+                            <div class="balance-arrow">
+                                <i class="feather-arrow-right"></i>
+                            </div>
+
+
+                            <div class="balance-value">
+
+                                <span>
+                                    After
+                                </span>
+
+                                <strong
+                                    id="modalToSavingAfter"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ADDITIONAL INFORMATION
+                 ================================================= -->
+
+            <div class="transfer-section">
+
+                <div class="transfer-section-header">
+
+                    <div class="section-icon">
+                        <i class="feather-file-text"></i>
+                    </div>
+
+                    <div>
+
+                        <h4>
+                            Additional Information
+                        </h4>
+
+                        <p>
+                            Description and transaction dates
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="additional-info-grid">
+
+                    <div class="additional-info-item">
+
+                        <span>
+                            Description
+                        </span>
+
+                        <strong id="modalDescription">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="additional-info-item">
+
+                        <span>
+                            Created At
+                        </span>
+
+                        <strong id="modalCreatedAt">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div class="additional-info-item">
+
+                        <span>
+                            Updated At
+                        </span>
+
+                        <strong id="modalUpdatedAt">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================================
+             FOOTER
+             ==================================================== -->
+
+        <div class="transfer-modal-footer">
+
+            <button
+                type="button"
+                class="transfer-close-btn"
+                onclick="closeTransferModal()"
+            >
+                <i class="feather-x"></i>
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     COPY TOASTER
+     NO BOOTSTRAP
+     ============================================================ -->
+
+<div
+    id="transferCopyToast"
+    class="transfer-copy-toast"
+    aria-live="polite"
+>
+
+    <div class="copy-toast-icon">
+        <i class="feather-check"></i>
+    </div>
+
+    <div class="copy-toast-content">
+
+        <strong>
+            Copied!
+        </strong>
+
+        <span>
+            ID copied to clipboard
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     CSS
+     NO BOOTSTRAP
+     ============================================================ -->
+
+<style>
+
+.transfer-view-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 8px 13px;
+
+    border: 1px solid #dbe3ec;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #334155;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        transform .2s ease;
+
+}
+
+.transfer-view-btn:hover {
+
+    background: #f8fafc;
+
+    border-color: #2563eb;
+
+    color: #2563eb;
+
+}
+
+.transfer-view-btn:active {
+
+    transform: scale(.97);
+
+}
+
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+
+.transfer-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+}
+
+.transfer-modal.show {
+
+    display: flex;
+
+}
+
+
+/* ============================================================
+   OVERLAY
+   ============================================================ */
+
+.transfer-modal-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: rgba(15, 23, 42, .72);
+
+    backdrop-filter: blur(5px);
+
+}
+
+
+/* ============================================================
+   CONTAINER
+   ============================================================ */
+
+.transfer-modal-container {
+
+    position: relative;
+
+    z-index: 2;
+
+    width: min(1080px, 100%);
+
+    max-height: 92vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 30px 80px rgba(15, 23, 42, .30);
+
+    overflow: hidden;
+
+    animation:
+        transferModalIn .22s ease;
+
+}
+
+@keyframes transferModalIn {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(20px)
+            scale(.97);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.transfer-modal-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 20px 24px;
+
+    border-bottom:
+        1px solid #e8edf3;
+
+    background: #ffffff;
+
+}
+
+.transfer-modal-title-wrapper {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+}
+
+.transfer-modal-icon {
+
+    width: 44px;
+
+    height: 44px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border-radius: 12px;
+
+    background: #eff6ff;
+
+    color: #2563eb;
+
+    font-size: 20px;
+
+}
+
+.transfer-modal-header h3 {
+
+    margin: 0;
+
+    color: #0f172a;
+
+    font-size: 19px;
+
+    font-weight: 700;
+
+}
+
+.transfer-modal-header p {
+
+    margin: 4px 0 0;
+
+    color: #64748b;
+
+    font-size: 12px;
+
+}
+
+.transfer-modal-close {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border: 0;
+
+    border-radius: 9px;
+
+    background: #f1f5f9;
+
+    color: #64748b;
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+    transition: .2s ease;
+
+}
+
+.transfer-modal-close:hover {
+
+    background: #fee2e2;
+
+    color: #dc2626;
+
+}
+
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.transfer-modal-body {
+
+    padding: 22px 24px;
+
+    overflow-y: auto;
+
+}
+
+
+/* ============================================================
+   SUMMARY
+   ============================================================ */
+
+.transfer-summary {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 22px;
+
+}
+
+.transfer-summary-item {
+
+    padding: 14px 16px;
+
+    border:
+        1px solid #e5e7eb;
+
+    border-radius: 12px;
+
+    background: #f8fafc;
+
+}
+
+.summary-label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64748b;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: .3px;
+
+}
+
+.summary-value {
+
+    color: #0f172a;
+
+    font-size: 13px;
+
+}
+
+.summary-amount {
+
+    color: #2563eb;
+
+    font-size: 17px;
+
+}
+
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+
+.transfer-status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    text-transform: capitalize;
+
+}
+
+
+/* ============================================================
+   SECTION
+   ============================================================ */
+
+.transfer-section {
+
+    margin-bottom: 22px;
+
+    border:
+        1px solid #e5e7eb;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+}
+
+.transfer-section-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 15px 17px;
+
+    border-bottom:
+        1px solid #e5e7eb;
+
+    background: #f8fafc;
+
+}
+
+.section-icon {
+
+    width: 36px;
+
+    height: 36px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border-radius: 9px;
+
+    background: #e0e7ff;
+
+    color: #4338ca;
+
+}
+
+.balance-icon {
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+}
+
+.transfer-section-header h4 {
+
+    margin: 0;
+
+    color: #0f172a;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+}
+
+.transfer-section-header p {
+
+    margin: 3px 0 0;
+
+    color: #64748b;
+
+    font-size: 11px;
+
+}
+
+
+/* ============================================================
+   INFO GRID
+   ============================================================ */
+
+.transfer-info-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    padding: 16px;
+
+}
+
+.transfer-info-card {
+
+    min-width: 0;
+
+    padding: 13px;
+
+    border:
+        1px solid #edf0f4;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+}
+
+.info-label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #64748b;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+}
+
+.info-value-row {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+.info-value {
+
+    min-width: 0;
+
+    flex: 1;
+
+    color: #111827;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    word-break: break-all;
+
+}
+
+.id-value {
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 11px;
+
+    color: #475569;
+
+}
+
+.copy-id-btn {
+
+    width: 30px;
+
+    height: 30px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid #e2e8f0;
+
+    border-radius: 7px;
+
+    background: #ffffff;
+
+    color: #64748b;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+
+}
+
+.copy-id-btn:hover {
+
+    background: #eff6ff;
+
+    color: #2563eb;
+
+    border-color: #bfdbfe;
+
+}
+
+
+/* ============================================================
+   BALANCE GRID
+   ============================================================ */
+
+.balance-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 13px;
+
+    padding: 16px;
+
+}
+
+.balance-card {
+
+    min-width: 0;
+
+    padding: 15px;
+
+    border:
+        1px solid #e5e7eb;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+}
+
+.balance-card-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+
+}
+
+.balance-card-icon {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border-radius: 10px;
+
+    font-size: 17px;
+
+}
+
+.account-icon {
+
+    background: #eff6ff;
+
+    color: #2563eb;
+
+}
+
+.saving-icon {
+
+    background: #f0fdf4;
+
+    color: #16a34a;
+
+}
+
+.balance-direction {
+
+    display: block;
+
+    color: #94a3b8;
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    letter-spacing: .5px;
+
+}
+
+.balance-name {
+
+    display: block;
+
+    max-width: 360px;
+
+    margin-top: 3px;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #0f172a;
+
+    font-size: 13px;
+
+}
+
+.balance-values {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        30px
+        minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+.balance-value {
+
+    min-width: 0;
+
+    padding: 11px;
+
+    border-radius: 9px;
+
+    background: #f8fafc;
+
+}
+
+.balance-value span {
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+}
+
+.balance-value strong {
+
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #0f172a;
+
+    font-size: 13px;
+
+}
+
+.balance-arrow {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #94a3b8;
+
+}
+
+
+/* ============================================================
+   ADDITIONAL INFO
+   ============================================================ */
+
+.additional-info-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+
+    padding: 16px;
+
+}
+
+.additional-info-item {
+
+    min-width: 0;
+
+    padding: 13px;
+
+    border-radius: 10px;
+
+    background: #f8fafc;
+
+}
+
+.additional-info-item span {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64748b;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+}
+
+.additional-info-item strong {
+
+    display: block;
+
+    color: #1e293b;
+
+    font-size: 12px;
+
+    word-break: break-word;
+
+}
+
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.transfer-modal-footer {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    padding: 15px 24px;
+
+    border-top:
+        1px solid #e8edf3;
+
+    background: #ffffff;
+
+}
+
+.transfer-close-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 9px 15px;
+
+    border:
+        1px solid #dbe3ec;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #475569;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+
+}
+
+.transfer-close-btn:hover {
+
+    background: #f8fafc;
+
+    color: #0f172a;
+
+}
+
+
+/* ============================================================
+   COPY TOASTER
+   ============================================================ */
+
+.transfer-copy-toast {
+
+    position: fixed;
+
+    top: 22px;
+
+    right: 22px;
+
+    z-index: 100000;
+
+    min-width: 250px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 13px 16px;
+
+    border:
+        1px solid #bbf7d0;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 15px 40px rgba(15, 23, 42, .18);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform:
+        translateY(-12px)
+        translateX(10px);
+
+    transition:
+        opacity .22s ease,
+        visibility .22s ease,
+        transform .22s ease;
+
+}
+
+.transfer-copy-toast.show {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    transform:
+        translateY(0)
+        translateX(0);
+
+}
+
+.copy-toast-icon {
+
+    width: 34px;
+
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #dcfce7;
+
+    color: #16a34a;
+
+    font-size: 16px;
+
+}
+
+.copy-toast-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+
+}
+
+.copy-toast-content strong {
+
+    color: #15803d;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+.copy-toast-content span {
+
+    color: #64748b;
+
+    font-size: 11px;
+
+}
+
+
+/* ============================================================
+   HIDDEN CARD
+   ============================================================ */
+
+.transfer-hidden {
+
+    display: none !important;
+
+}
+
+
+/* ============================================================
+   BODY LOCK
+   ============================================================ */
+
+body.transfer-modal-open {
+
+    overflow: hidden;
+
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 800px) {
+
+    .transfer-summary {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+    .transfer-info-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .balance-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .additional-info-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .transfer-modal {
+
+        padding: 8px;
+
+    }
+
+    .transfer-modal-container {
+
+        max-height: 96vh;
+
+        border-radius: 14px;
+
+    }
+
+    .transfer-modal-header {
+
+        padding: 15px;
+
+    }
+
+    .transfer-modal-body {
+
+        padding: 15px;
+
+    }
+
+    .transfer-modal-footer {
+
+        padding: 12px 15px;
+
+    }
+
+    .transfer-summary {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .balance-values {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .balance-arrow {
+
+        display: none;
+
+    }
+
+    .transfer-copy-toast {
+
+        top: 12px;
+
+        right: 12px;
+
+        left: 12px;
+
+        min-width: 0;
+
+    }
+
+}
+
+</style>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+     NO BOOTSTRAP
+     ============================================================ -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+
+    /* ============================================================
+       GLOBAL TOAST TIMER
+       ============================================================ */
+
+    let copyToastTimer = null;
+
+
+    /* ============================================================
+       SAFE VALUE
+       ============================================================ */
+
+    function safeValue(value, fallback = "—") {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            value === "null" ||
+            value === "None"
+        ) {
+
+            return fallback;
+
+        }
+
+        return String(value);
+
+    }
+
+
+    /* ============================================================
+       VALID VALUE
+       ============================================================ */
+
+    function hasValue(value) {
+
+        return !(
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            value === "null" ||
+            value === "None"
+        );
+
+    }
+
+
+    /* ============================================================
+       SET TEXT
+       ============================================================ */
+
+    function setText(
+        id,
+        value,
+        fallback = "—"
+    ) {
+
+        const element =
+            document.getElementById(id);
+
+        if (!element) {
+            return;
+        }
+
+        element.textContent =
+            safeValue(
+                value,
+                fallback
+            );
+
+    }
+
+
+    /* ============================================================
+       SHOW / HIDE ELEMENT
+       ============================================================ */
+
+    function showElement(id) {
+
+        const element =
+            document.getElementById(id);
+
+        if (!element) {
+            return;
+        }
+
+        element.classList.remove(
+            "transfer-hidden"
+        );
+
+    }
+
+
+    function hideElement(id) {
+
+        const element =
+            document.getElementById(id);
+
+        if (!element) {
+            return;
+        }
+
+        element.classList.add(
+            "transfer-hidden"
+        );
+
+    }
+
+
+    /* ============================================================
+       FORMAT MONEY
+       ============================================================ */
+
+    function formatMoney(
+        value,
+        currency = "USD"
+    ) {
+
+        if (!hasValue(value)) {
+
+            return "—";
+
+        }
+
+        const number =
+            Number(value);
+
+        if (Number.isNaN(number)) {
+
+            return safeValue(value);
+
+        }
+
+        return (
+            currency +
+            " " +
+            number.toLocaleString(
+                undefined,
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            )
+        );
+
+    }
+
+
+    /* ============================================================
+       FORMAT BALANCE
+       ============================================================ */
+
+    function formatBalance(
+        value,
+        currency
+    ) {
+
+        if (!hasValue(value)) {
+
+            return "—";
+
+        }
+
+        return formatMoney(
+            value,
+            currency
+        );
+
+    }
+
+
+    /* ============================================================
+       FORMAT DATE
+       ============================================================ */
+
+    function formatDate(value) {
+
+        if (!hasValue(value)) {
+
+            return "—";
+
+        }
+
+        try {
+
+            const date =
+                new Date(value);
+
+            if (
+                Number.isNaN(
+                    date.getTime()
+                )
+            ) {
+
+                return String(value);
+
+            }
+
+            return date.toLocaleString();
+
+        } catch (error) {
+
+            return String(value);
+
+        }
+
+    }
+
+
+    /* ============================================================
+       NORMALIZE TRANSFER TYPE
+       ============================================================ */
+
+    function normalizeTransferType(
+        transfer
+    ) {
+
+        let type =
+            transfer.transfer_type ||
+            transfer.type ||
+            transfer.transaction_type ||
+            "";
+
+        type =
+            String(type)
+            .toLowerCase()
+            .trim();
+
+
+        /*
+         * ACCOUNT → SAVING
+         */
+
+        if (
+            [
+                "account_to_saving",
+                "account-saving",
+                "account_to_save",
+                "account_to_savings",
+                "deposit_to_saving",
+                "account-saving-transfer"
+            ].includes(type)
+        ) {
+
+            return "account_to_saving";
+
+        }
+
+
+        /*
+         * SAVING → ACCOUNT
+         */
+
+        if (
+            [
+                "saving_to_account",
+                "saving-account",
+                "saving_to_wallet",
+                "withdraw_from_saving",
+                "saving-account-transfer"
+            ].includes(type)
+        ) {
+
+            return "saving_to_account";
+
+        }
+
+
+        /*
+         * If backend sends labels
+         */
+
+        if (
+            type.includes("saving")
+            &&
+            type.includes("account")
+        ) {
+
+            if (
+                type.includes("account")
+                &&
+                type.indexOf("account")
+                <
+                type.indexOf("saving")
+            ) {
+
+                return "account_to_saving";
+
+            }
+
+            return "saving_to_account";
+
+        }
+
+
+        return "account_to_account";
+
+    }
+
+
+    /* ============================================================
+       OPEN MODAL
+       ============================================================ */
+
+    window.openTransferModal =
+        function (button) {
+
+            if (!button) {
+                return;
+            }
+
+
+            const rawData =
+                button.getAttribute(
+                    "data-transfer"
+                );
+
+
+            if (!rawData) {
+
+                console.error(
+                    "Transfer data is missing."
+                );
+
+                return;
+
+            }
+
+
+            let transfer;
+
+
+            try {
+
+                transfer =
+                    JSON.parse(
+                        rawData
+                    );
+
+            } catch (error) {
+
+                console.error(
+                    "Invalid transfer JSON:",
+                    error
+                );
+
+                return;
+
+            }
+
+
+            console.log(
+                "TRANSFER MODAL DATA:",
+                transfer
+            );
+
+
+            /* ====================================================
+               TYPE
+               ==================================================== */
+
+            const transferType =
+                normalizeTransferType(
+                    transfer
+                );
+
+
+            /* ====================================================
+               CURRENCY
+               ==================================================== */
+
+            const currency =
+                safeValue(
+                    transfer.currency,
+                    "USD"
+                );
+
+
+            /* ====================================================
+               AMOUNT
+               ==================================================== */
+
+            const amount =
+                Number(
+                    transfer.amount || 0
+                );
+
+
+            /* ====================================================
+               SUMMARY
+               ==================================================== */
+
+            let typeLabel =
+                "Account → Account";
+
+
+            if (
+                transferType ===
+                "account_to_saving"
+            ) {
+
+                typeLabel =
+                    "Account → Saving";
+
+            }
+
+
+            if (
+                transferType ===
+                "saving_to_account"
+            ) {
+
+                typeLabel =
+                    "Saving → Account";
+
+            }
+
+
+            setText(
+                "modalTransferType",
+                typeLabel
+            );
+
+
+            setText(
+                "modalTransferAmount",
+                formatMoney(
+                    amount,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalTransferReference",
+                transfer.reference_no ||
+                transfer.reference
+            );
+
+
+            setText(
+                "modalTransferStatus",
+                transfer.status ||
+                "completed"
+            );
+
+
+            /* ====================================================
+               RESET ALL CARDS FIRST
+               ==================================================== */
+
+            showElement(
+                "infoFromAccount"
+            );
+
+            showElement(
+                "infoToAccount"
+            );
+
+            showElement(
+                "infoFromSaving"
+            );
+
+            showElement(
+                "infoToSaving"
+            );
+
+
+            showElement(
+                "balanceFromAccount"
+            );
+
+            showElement(
+                "balanceToAccount"
+            );
+
+            showElement(
+                "balanceFromSaving"
+            );
+
+            showElement(
+                "balanceToSaving"
+            );
+
+
+            /* ====================================================
+               IDS
+               ==================================================== */
+
+            const fromAccountId =
+                transfer.from_account_id ||
+                transfer.from_account ||
+                transfer.source_account_id ||
+                transfer.source_account;
+
+
+            const toAccountId =
+                transfer.to_account_id ||
+                transfer.to_account ||
+                transfer.destination_account_id ||
+                transfer.destination_account;
+
+
+            const fromSavingId =
+                transfer.from_saving_id ||
+                transfer.from_saving ||
+                transfer.source_saving_id ||
+                transfer.source_saving;
+
+
+            const toSavingId =
+                transfer.to_saving_id ||
+                transfer.to_saving ||
+                transfer.destination_saving_id ||
+                transfer.destination_saving;
+
+
+            /* ====================================================
+               DISPLAY IDS
+               ==================================================== */
+
+            setText(
+                "modalFromAccountId",
+                fromAccountId
+            );
+
+            setText(
+                "modalToAccountId",
+                toAccountId
+            );
+
+            setText(
+                "modalFromSavingId",
+                fromSavingId
+            );
+
+            setText(
+                "modalToSavingId",
+                toSavingId
+            );
+
+
+            setText(
+                "modalTransferId",
+                transfer._id ||
+                transfer.transfer_id ||
+                transfer.id
+            );
+
+
+            setText(
+                "modalUserId",
+                transfer.user_id
+            );
+
+
+            /* ====================================================
+               NAMES
+               ==================================================== */
+
+            const fromAccountName =
+                transfer.from_account_name ||
+                transfer.source_account_name ||
+                "Unknown Account";
+
+
+            const toAccountName =
+                transfer.to_account_name ||
+                transfer.destination_account_name ||
+                "Unknown Account";
+
+
+            const fromSavingName =
+                transfer.from_saving_name ||
+                transfer.source_saving_name ||
+                "Unknown Saving";
+
+
+            const toSavingName =
+                transfer.to_saving_name ||
+                transfer.destination_saving_name ||
+                "Unknown Saving";
+
+
+            setText(
+                "modalFromAccountName",
+                fromAccountId
+                    ? fromAccountName
+                    : "—"
+            );
+
+
+            setText(
+                "modalToAccountName",
+                toAccountId
+                    ? toAccountName
+                    : "—"
+            );
+
+
+            setText(
+                "modalFromSavingName",
+                fromSavingId
+                    ? fromSavingName
+                    : "—"
+            );
+
+
+            setText(
+                "modalToSavingName",
+                toSavingId
+                    ? toSavingName
+                    : "—"
+            );
+
+
+            /* ====================================================
+               BALANCES FROM BACKEND
+               ==================================================== */
+
+            let fromAccountBefore =
+                transfer.from_account_balance_before;
+
+            let fromAccountAfter =
+                transfer.from_account_balance_after;
+
+
+            let toAccountBefore =
+                transfer.to_account_balance_before;
+
+            let toAccountAfter =
+                transfer.to_account_balance_after;
+
+
+            let fromSavingBefore =
+                transfer.from_saving_balance_before;
+
+            let fromSavingAfter =
+                transfer.from_saving_balance_after;
+
+
+            let toSavingBefore =
+                transfer.to_saving_balance_before;
+
+            let toSavingAfter =
+                transfer.to_saving_balance_after;
+
+
+            /* ====================================================
+               CALCULATE MISSING ACCOUNT BALANCES
+               ==================================================== */
+
+            if (
+                transferType ===
+                "account_to_account"
+            ) {
+
+                if (
+                    !hasValue(
+                        fromAccountBefore
+                    )
+                    &&
+                    hasValue(
+                        fromAccountAfter
+                    )
+                ) {
+
+                    fromAccountBefore =
+                        Number(
+                            fromAccountAfter
+                        ) + amount;
+
+                }
+
+
+                if (
+                    !hasValue(
+                        toAccountBefore
+                    )
+                    &&
+                    hasValue(
+                        toAccountAfter
+                    )
+                ) {
+
+                    toAccountBefore =
+                        Number(
+                            toAccountAfter
+                        ) - amount;
+
+                }
+
+            }
+
+
+            /* ====================================================
+               ACCOUNT → SAVING
+               ==================================================== */
+
+            if (
+                transferType ===
+                "account_to_saving"
+            ) {
+
+                if (
+                    !hasValue(
+                        fromAccountBefore
+                    )
+                    &&
+                    hasValue(
+                        fromAccountAfter
+                    )
+                ) {
+
+                    fromAccountBefore =
+                        Number(
+                            fromAccountAfter
+                        ) + amount;
+
+                }
+
+
+                if (
+                    !hasValue(
+                        toSavingBefore
+                    )
+                    &&
+                    hasValue(
+                        toSavingAfter
+                    )
+                ) {
+
+                    toSavingBefore =
+                        Number(
+                            toSavingAfter
+                        ) - amount;
+
+                }
+
+            }
+
+
+            /* ====================================================
+               SAVING → ACCOUNT
+               ==================================================== */
+
+            if (
+                transferType ===
+                "saving_to_account"
+            ) {
+
+                if (
+                    !hasValue(
+                        fromSavingBefore
+                    )
+                    &&
+                    hasValue(
+                        fromSavingAfter
+                    )
+                ) {
+
+                    fromSavingBefore =
+                        Number(
+                            fromSavingAfter
+                        ) + amount;
+
+                }
+
+
+                if (
+                    !hasValue(
+                        toAccountBefore
+                    )
+                    &&
+                    hasValue(
+                        toAccountAfter
+                    )
+                ) {
+
+                    toAccountBefore =
+                        Number(
+                            toAccountAfter
+                        ) - amount;
+
+                }
+
+            }
+
+
+            /* ====================================================
+               DISPLAY ACCOUNT BALANCES
+               ==================================================== */
+
+            setText(
+                "modalFromAccountBefore",
+                formatBalance(
+                    fromAccountBefore,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalFromAccountAfter",
+                formatBalance(
+                    fromAccountAfter,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalToAccountBefore",
+                formatBalance(
+                    toAccountBefore,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalToAccountAfter",
+                formatBalance(
+                    toAccountAfter,
+                    currency
+                )
+            );
+
+
+            /* ====================================================
+               DISPLAY SAVING BALANCES
+               ==================================================== */
+
+            setText(
+                "modalFromSavingBefore",
+                formatBalance(
+                    fromSavingBefore,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalFromSavingAfter",
+                formatBalance(
+                    fromSavingAfter,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalToSavingBefore",
+                formatBalance(
+                    toSavingBefore,
+                    currency
+                )
+            );
+
+
+            setText(
+                "modalToSavingAfter",
+                formatBalance(
+                    toSavingAfter,
+                    currency
+                )
+            );
+
+
+            /* ====================================================
+               SHOW ONLY CORRECT TRANSFER SIDE
+               ==================================================== */
+
+            if (
+                transferType ===
+                "account_to_account"
+            ) {
+
+                /*
+                 * SHOW:
+                 * FROM ACCOUNT
+                 * TO ACCOUNT
+                 *
+                 * HIDE:
+                 * FROM SAVING
+                 * TO SAVING
+                 */
+
+                showElement(
+                    "infoFromAccount"
+                );
+
+                showElement(
+                    "infoToAccount"
+                );
+
+                hideElement(
+                    "infoFromSaving"
+                );
+
+                hideElement(
+                    "infoToSaving"
+                );
+
+
+                showElement(
+                    "balanceFromAccount"
+                );
+
+                showElement(
+                    "balanceToAccount"
+                );
+
+                hideElement(
+                    "balanceFromSaving"
+                );
+
+                hideElement(
+                    "balanceToSaving"
+                );
+
+
+                setText(
+                    "balanceMovementDescription",
+                    "Account balances before and after transfer"
+                );
+
+            }
+
+
+            else if (
+                transferType ===
+                "account_to_saving"
+            ) {
+
+                /*
+                 * SHOW:
+                 * FROM ACCOUNT
+                 * TO SAVING
+                 *
+                 * HIDE:
+                 * TO ACCOUNT
+                 * FROM SAVING
+                 */
+
+                showElement(
+                    "infoFromAccount"
+                );
+
+                hideElement(
+                    "infoToAccount"
+                );
+
+                hideElement(
+                    "infoFromSaving"
+                );
+
+                showElement(
+                    "infoToSaving"
+                );
+
+
+                showElement(
+                    "balanceFromAccount"
+                );
+
+                hideElement(
+                    "balanceToAccount"
+                );
+
+                hideElement(
+                    "balanceFromSaving"
+                );
+
+                showElement(
+                    "balanceToSaving"
+                );
+
+
+                setText(
+                    "balanceMovementDescription",
+                    "Account and saving balances before and after transfer"
+                );
+
+            }
+
+
+            else if (
+                transferType ===
+                "saving_to_account"
+            ) {
+
+                /*
+                 * SHOW:
+                 * FROM SAVING
+                 * TO ACCOUNT
+                 *
+                 * HIDE:
+                 * FROM ACCOUNT
+                 * TO SAVING
+                 */
+
+                hideElement(
+                    "infoFromAccount"
+                );
+
+                showElement(
+                    "infoToAccount"
+                );
+
+                showElement(
+                    "infoFromSaving"
+                );
+
+                hideElement(
+                    "infoToSaving"
+                );
+
+
+                hideElement(
+                    "balanceFromAccount"
+                );
+
+                showElement(
+                    "balanceToAccount"
+                );
+
+                showElement(
+                    "balanceFromSaving"
+                );
+
+                hideElement(
+                    "balanceToSaving"
+                );
+
+
+                setText(
+                    "balanceMovementDescription",
+                    "Saving and account balances before and after transfer"
+                );
+
+            }
+
+
+            /* ====================================================
+               DESCRIPTION
+               ==================================================== */
+
+            setText(
+                "modalDescription",
+                transfer.description ||
+                transfer.note
+            );
+
+
+            /* ====================================================
+               DATES
+               ==================================================== */
+
+            setText(
+                "modalCreatedAt",
+                formatDate(
+                    transfer.created_at ||
+                    transfer.date
+                )
+            );
+
+
+            setText(
+                "modalUpdatedAt",
+                formatDate(
+                    transfer.updated_at
+                )
+            );
+
+
+            /* ====================================================
+               OPEN MODAL
+               ==================================================== */
+
+            const modal =
+                document.getElementById(
+                    "transferDetailsModal"
+                );
+
+
+            if (!modal) {
+
+                console.error(
+                    "Transfer modal not found."
+                );
+
+                return;
+
+            }
+
+
+            modal.classList.add(
+                "show"
+            );
+
+
+            modal.setAttribute(
+                "aria-hidden",
+                "false"
+            );
+
+
+            document.body.classList.add(
+                "transfer-modal-open"
+            );
+
+        };
+
+
+    /* ============================================================
+       CLOSE MODAL
+       ============================================================ */
+
+    window.closeTransferModal =
+        function () {
+
+            const modal =
+                document.getElementById(
+                    "transferDetailsModal"
+                );
+
+
+            if (!modal) {
+                return;
+            }
+
+
+            modal.classList.remove(
+                "show"
+            );
+
+
+            modal.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+
+            document.body.classList.remove(
+                "transfer-modal-open"
+            );
+
+        };
+
+
+    /* ============================================================
+       SHOW COPY TOASTER
+       ============================================================ */
+
+    function showCopyToast(
+        message = "ID copied to clipboard"
+    ) {
+
+        const toast =
+            document.getElementById(
+                "transferCopyToast"
+            );
+
+
+        if (!toast) {
+            return;
+        }
+
+
+        const text =
+            toast.querySelector(
+                ".copy-toast-content span"
+            );
+
+
+        if (text) {
+
+            text.textContent =
+                message;
+
+        }
+
+
+        toast.classList.add(
+            "show"
+        );
+
+
+        if (copyToastTimer) {
+
+            clearTimeout(
+                copyToastTimer
+            );
+
+        }
+
+
+        copyToastTimer =
+            setTimeout(
+                function () {
+
+                    toast.classList.remove(
+                        "show"
+                    );
+
+                },
+                1800
+            );
+
+    }
+
+
+    /* ============================================================
+       COPY TRANSFER VALUE
+       ============================================================ */
+
+    window.copyTransferValue =
+        async function (elementId) {
+
+            const element =
+                document.getElementById(
+                    elementId
+                );
+
+
+            if (!element) {
+                return;
+            }
+
+
+            const value =
+                element.textContent.trim();
+
+
+            if (
+                !value ||
+                value === "—"
+            ) {
+
+                return;
+
+            }
+
+
+            try {
+
+                /*
+                 * Modern clipboard API
+                 */
+
+                if (
+                    navigator.clipboard &&
+                    navigator.clipboard.writeText
+                ) {
+
+                    await navigator.clipboard.writeText(
+                        value
+                    );
+
+                }
+
+                /*
+                 * Fallback for HTTP/local environment
+                 */
+
+                else {
+
+                    const textarea =
+                        document.createElement(
+                            "textarea"
+                        );
+
+                    textarea.value =
+                        value;
+
+                    textarea.style.position =
+                        "fixed";
+
+                    textarea.style.opacity =
+                        "0";
+
+                    textarea.style.pointerEvents =
+                        "none";
+
+                    document.body.appendChild(
+                        textarea
+                    );
+
+                    textarea.focus();
+
+                    textarea.select();
+
+                    document.execCommand(
+                        "copy"
+                    );
+
+                    textarea.remove();
+
+                }
+
+
+                /* ================================================
+                   VISUAL FEEDBACK
+                   ================================================ */
+
+                element.classList.add(
+                    "copy-success-value"
+                );
+
+
+                setTimeout(
+                    function () {
+
+                        element.classList.remove(
+                            "copy-success-value"
+                        );
+
+                    },
+                    1000
+                );
+
+
+                /* ================================================
+                   TOASTER
+                   ================================================ */
+
+                showCopyToast(
+                    "ID copied to clipboard"
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Copy failed:",
+                    error
+                );
+
+
+                showCopyToast(
+                    "Copy failed"
+                );
+
+            }
+
+        };
+
+
+    /* ============================================================
+       ESCAPE KEY
+       ============================================================ */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Escape"
+            ) {
+
+                closeTransferModal();
+
+            }
+
+        }
+    );
+
+
+    /* ============================================================
+       CLICK OUTSIDE
+       ============================================================ */
+
+    document.addEventListener(
+        "click",
+        function (event) {
+
+            const modal =
+                document.getElementById(
+                    "transferDetailsModal"
+                );
+
+
+            if (!modal) {
+                return;
+            }
+
+
+            if (
+                event.target === modal
+            ) {
+
+                closeTransferModal();
+
+            }
+
+        }
+    );
+
+
+})();
+
+</script>
+
+
+<!-- ============================================================
+     SMALL COPY SUCCESS STYLE
+     ============================================================ -->
+
+<style>
+
+.copy-success-value {
+
+    color: #16a34a !important;
+
+    transition:
+        color .2s ease;
+
+}
+
+</style>
+
+
+
+
+            </div>
+
+            {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <div class="text-center py-5">
+
+                <div class="mb-3">
+
+                    <div
+                        class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light"
+                        style="width:70px;height:70px;"
+                    >
+                        <i
+                            class="feather-repeat text-muted"
+                            style="font-size:28px;"
+                        ></i>
+                    </div>
+
+                </div>
+
+                <h6 class="fw-semibold mb-1">
+                    No Account Transfers
+                </h6>
+
+                <p class="text-muted fs-12 mb-0">
+                    There are no account or saving transfers to display yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
 
 
 

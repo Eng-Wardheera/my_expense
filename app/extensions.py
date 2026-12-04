@@ -1,6 +1,11 @@
-from flask_pymongo import PyMongo
+# app/extensions.py
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 from flask_mail import Mail
 
+db = SQLAlchemy()
 
-mongo = PyMongo()
+migrate = Migrate()
+
 mail = Mail()

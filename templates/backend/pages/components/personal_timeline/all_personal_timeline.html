@@ -1,0 +1,8383 @@
+{% extends 'backend/home/base.html' %}
+
+{% block title %}
+    Personal Timeline
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   PERSONAL TIMELINE
+   ADVANCED PURE CSS
+========================================================= */
+
+:root {
+    --pt-primary: #06245f;
+    --pt-primary-2: #0b3a91;
+    --pt-green: #32b73a;
+    --pt-green-dark: #168520;
+    --pt-purple: #33206f;
+
+    --pt-danger: #d63c3c;
+    --pt-warning: #d99a19;
+    --pt-info: #177ddc;
+
+    --pt-bg: #f5f7fb;
+    --pt-card: #ffffff;
+    --pt-border: #e5e9f1;
+    --pt-border-2: #dce2ec;
+
+    --pt-text: #26344d;
+    --pt-text-dark: #06245f;
+    --pt-muted: #7d8799;
+    --pt-muted-2: #9aa3b3;
+
+    --pt-shadow:
+        0 10px 35px rgba(6, 36, 95, .07);
+
+    --pt-shadow-hover:
+        0 18px 45px rgba(6, 36, 95, .13);
+
+    --pt-radius: 16px;
+}
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+.pt-page {
+    width: 100%;
+    padding-bottom: 40px;
+}
+
+.pt-page *,
+.pt-page *::before,
+.pt-page *::after {
+    box-sizing: border-box;
+}
+
+.pt-page button,
+.pt-page input,
+.pt-page select,
+.pt-page textarea {
+    font-family: inherit;
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.pt-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 22px;
+}
+
+.pt-page-header-left {
+    min-width: 0;
+}
+
+.pt-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    margin-bottom: 8px;
+
+    color: var(--pt-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pt-breadcrumb a {
+    color: var(--pt-muted);
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.pt-breadcrumb a:hover {
+    color: var(--pt-primary);
+}
+
+.pt-breadcrumb i {
+    font-size: 9px;
+    color: #b5bdc9;
+}
+
+.pt-breadcrumb-current {
+    color: var(--pt-primary);
+    font-weight: 700;
+}
+
+.pt-page-title {
+    margin: 0;
+
+    color: var(--pt-primary);
+    font-size: 27px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.pt-page-subtitle {
+    margin: 6px 0 0;
+
+    color: var(--pt-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pt-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.pt-btn {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 14px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.pt-btn:hover {
+    transform: translateY(-1px);
+}
+
+.pt-btn:active {
+    transform: translateY(0);
+}
+
+.pt-btn-primary {
+    background: var(--pt-primary);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(6, 36, 95, .18);
+}
+
+.pt-btn-primary:hover {
+    background: var(--pt-primary-2);
+    color: #fff;
+}
+
+.pt-btn-green {
+    background: var(--pt-green);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(50, 183, 58, .18);
+}
+
+.pt-btn-green:hover {
+    background: var(--pt-green-dark);
+    color: #fff;
+}
+
+.pt-btn-secondary {
+    background: #fff;
+    border-color: var(--pt-border-2);
+    color: var(--pt-text);
+}
+
+.pt-btn-secondary:hover {
+    background: #f7f9fc;
+    border-color: #cbd3df;
+}
+
+.pt-btn-danger {
+    background: var(--pt-danger);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(214, 60, 60, .16);
+}
+
+.pt-btn-danger:hover {
+    background: #bd2f2f;
+}
+
+.pt-btn-warning {
+    background: #fff8e8;
+    border-color: #f2dfac;
+    color: #9a6c0c;
+}
+
+.pt-btn-warning:hover {
+    background: #fff2d2;
+}
+
+.pt-btn-sm {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 11px;
+}
+
+/* =========================================================
+   HEADER ACTION
+========================================================= */
+
+.pt-header-action {
+    min-height: 38px;
+}
+
+/* =========================================================
+   STATS
+========================================================= */
+
+.pt-stats-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 13px;
+
+    margin-bottom: 20px;
+}
+
+.pt-stat-card {
+    position: relative;
+
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 16px;
+
+    background: var(--pt-card);
+    border: 1px solid var(--pt-border);
+    border-radius: var(--pt-radius);
+
+    box-shadow: var(--pt-shadow);
+
+    overflow: hidden;
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.pt-stat-card::after {
+    content: "";
+
+    position: absolute;
+
+    right: -25px;
+    top: -25px;
+
+    width: 85px;
+    height: 85px;
+
+    border-radius: 50%;
+
+    background: rgba(6, 36, 95, .035);
+}
+
+.pt-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--pt-shadow-hover);
+}
+
+.pt-stat-icon {
+    position: relative;
+    z-index: 1;
+
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 18px;
+}
+
+.pt-stat-icon-blue {
+    background: #edf3ff;
+    color: var(--pt-primary);
+}
+
+.pt-stat-icon-purple {
+    background: #f1edfb;
+    color: var(--pt-purple);
+}
+
+.pt-stat-icon-green {
+    background: #eaf8ec;
+    color: var(--pt-green-dark);
+}
+
+.pt-stat-icon-gray {
+    background: #f0f2f5;
+    color: #657084;
+}
+
+.pt-stat-content {
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+}
+
+.pt-stat-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.pt-stat-value {
+    display: block;
+
+    color: var(--pt-primary);
+
+    font-size: 23px;
+    line-height: 1;
+    font-weight: 800;
+}
+
+/* =========================================================
+   MAIN CARD
+========================================================= */
+
+.pt-main-card {
+    background: var(--pt-card);
+    border: 1px solid var(--pt-border);
+    border-radius: var(--pt-radius);
+
+    box-shadow: var(--pt-shadow);
+
+    overflow: hidden;
+}
+
+/* =========================================================
+   FILTER HEADER
+========================================================= */
+
+.pt-filter-header {
+    padding: 17px 18px;
+
+    border-bottom: 1px solid var(--pt-border);
+
+    background: #fbfcfe;
+}
+
+.pt-filter-form {
+    display: grid;
+
+    grid-template-columns:
+        minmax(220px, 1.8fr)
+        minmax(150px, 1fr)
+        minmax(150px, 1fr)
+        minmax(140px, 1fr)
+        auto;
+
+    gap: 9px;
+
+    align-items: end;
+}
+
+.pt-field {
+    min-width: 0;
+}
+
+.pt-field-label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #69748a;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+}
+
+.pt-input-wrap {
+    position: relative;
+}
+
+.pt-input-icon {
+    position: absolute;
+
+    left: 11px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #9aa3b3;
+
+    font-size: 12px;
+
+    pointer-events: none;
+}
+
+.pt-input,
+.pt-select,
+.pt-textarea {
+    width: 100%;
+
+    border: 1px solid var(--pt-border-2);
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: var(--pt-text);
+
+    outline: none;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
+}
+
+.pt-input,
+.pt-select {
+    height: 39px;
+
+    padding: 0 11px;
+
+    font-size: 12px;
+}
+
+.pt-input.has-icon {
+    padding-left: 32px;
+}
+
+.pt-textarea {
+    min-height: 105px;
+
+    padding: 11px 12px;
+
+    resize: vertical;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.pt-input:focus,
+.pt-select:focus,
+.pt-textarea:focus {
+    border-color: var(--pt-primary);
+
+    box-shadow:
+        0 0 0 3px rgba(6, 36, 95, .07);
+}
+
+.pt-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* =========================================================
+   TABLE HEADER
+========================================================= */
+
+.pt-table-heading {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 16px 18px;
+}
+
+.pt-table-heading-left {
+    min-width: 0;
+}
+
+.pt-table-title {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.pt-table-subtitle {
+    margin: 4px 0 0;
+
+    color: var(--pt-muted);
+
+    font-size: 11px;
+}
+
+.pt-table-heading-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pt-result-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 26px;
+
+    padding: 0 8px;
+
+    border-radius: 8px;
+
+    background: #eef3fb;
+    color: var(--pt-primary);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.pt-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+
+    border-top: 1px solid var(--pt-border);
+}
+
+.pt-table {
+    width: 100%;
+    min-width: 1250px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.pt-table thead th {
+    padding: 12px 11px;
+
+    background: #f7f9fc;
+
+    border-bottom: 1px solid var(--pt-border);
+
+    color: #6e788b;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: .45px;
+    text-transform: uppercase;
+
+    text-align: left;
+
+    white-space: nowrap;
+}
+
+.pt-table tbody td {
+    padding: 13px 11px;
+
+    border-bottom: 1px solid #edf0f5;
+
+    color: var(--pt-text);
+
+    font-size: 11px;
+
+    vertical-align: middle;
+}
+
+.pt-table tbody tr {
+    transition:
+        background .16s ease;
+}
+
+.pt-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.pt-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* =========================================================
+   NUMBER
+========================================================= */
+
+.pt-row-number {
+    width: 45px;
+
+    color: #929bad !important;
+
+    font-weight: 700;
+}
+
+/* =========================================================
+   EVENT CELL
+========================================================= */
+
+.pt-event-cell {
+    min-width: 240px;
+}
+
+.pt-event {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pt-event-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #edf3ff;
+    color: var(--pt-primary);
+
+    font-size: 14px;
+}
+
+.pt-event-info {
+    min-width: 0;
+}
+
+.pt-event-title {
+    display: block;
+
+    max-width: 230px;
+
+    overflow: hidden;
+
+    color: var(--pt-primary);
+
+    font-size: 12px;
+    font-weight: 800;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pt-event-count {
+    display: inline-flex;
+
+    align-items: center;
+
+    margin-top: 4px;
+
+    padding: 3px 6px;
+
+    border-radius: 6px;
+
+    background: #f1edfb;
+
+    color: var(--pt-purple);
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.pt-event-description {
+    display: block;
+
+    max-width: 230px;
+
+    margin-top: 3px;
+
+    overflow: hidden;
+
+    color: #919aaa;
+
+    font-size: 9px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   REACTION
+========================================================= */
+
+.pt-reaction {
+    display: inline-flex;
+    align-items: center;
+
+    max-width: 100px;
+
+    overflow: hidden;
+
+    font-size: 18px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   CATEGORY
+========================================================= */
+
+.pt-category {
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 5px 8px;
+
+    border-radius: 7px;
+
+    background: #f1edfb;
+    color: var(--pt-purple);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    text-transform: capitalize;
+}
+
+/* =========================================================
+   EVENT TYPE
+========================================================= */
+
+.pt-event-type {
+    color: #526078;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   DATES
+========================================================= */
+
+.pt-date {
+    color: #69758a;
+
+    font-size: 10px;
+
+    white-space: nowrap;
+}
+
+.pt-date-empty {
+    color: #a5adba;
+}
+
+.pt-ongoing-text {
+    color: var(--pt-green-dark);
+
+    font-weight: 800;
+}
+
+/* =========================================================
+   DURATION
+========================================================= */
+
+.pt-duration {
+    color: var(--pt-primary);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.pt-status {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 8px;
+
+    border-radius: 7px;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    text-transform: capitalize;
+
+    white-space: nowrap;
+}
+
+.pt-status-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+.pt-status-ongoing {
+    background: #eaf8ec;
+    color: var(--pt-green-dark);
+}
+
+.pt-status-ended {
+    background: #eef1f5;
+    color: #687387;
+}
+
+.pt-status-draft {
+    background: #fff7e7;
+    color: #9a6c0c;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.pt-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+.pt-action-btn {
+    width: 31px;
+    height: 31px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 8px;
+
+    background: #fff;
+
+    cursor: pointer;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        color .18s ease,
+        transform .18s ease;
+}
+
+.pt-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.pt-view-btn {
+    color: var(--pt-primary);
+}
+
+.pt-view-btn:hover {
+    background: var(--pt-primary);
+    border-color: var(--pt-primary);
+    color: #fff;
+}
+
+.pt-edit-btn {
+    color: var(--pt-green-dark);
+}
+
+.pt-edit-btn:hover {
+    background: var(--pt-green);
+    border-color: var(--pt-green);
+    color: #fff;
+}
+
+.pt-delete-btn {
+    color: var(--pt-danger);
+}
+
+.pt-delete-btn:hover {
+    background: var(--pt-danger);
+    border-color: var(--pt-danger);
+    color: #fff;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.pt-empty-state {
+    padding: 65px 20px;
+
+    text-align: center;
+}
+
+.pt-empty-icon {
+    width: 62px;
+    height: 62px;
+
+    margin: 0 auto 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: #f0f3f8;
+
+    color: #8994a7;
+
+    font-size: 23px;
+}
+
+.pt-empty-title {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.pt-empty-text {
+    max-width: 460px;
+
+    margin: 7px auto 18px;
+
+    color: var(--pt-muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.pt-pagination-wrapper {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 15px 18px;
+
+    border-top: 1px solid var(--pt-border);
+
+    background: #fbfcfe;
+}
+
+.pt-pagination-info {
+    color: var(--pt-muted);
+
+    font-size: 11px;
+}
+
+.pt-pagination-info strong {
+    color: var(--pt-primary);
+}
+
+.pt-pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pt-page-link {
+    min-width: 31px;
+    height: 31px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 8px;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 8px;
+
+    background: #fff;
+
+    color: #59667d;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: .18s ease;
+}
+
+.pt-page-link:hover {
+    background: #f1f4f9;
+
+    border-color: #cbd3df;
+
+    color: var(--pt-primary);
+}
+
+.pt-page-link.active {
+    background: var(--pt-primary);
+
+    border-color: var(--pt-primary);
+
+    color: #fff;
+}
+
+.pt-page-link.disabled {
+    opacity: .45;
+
+    pointer-events: none;
+}
+
+.pt-page-dots {
+    padding: 0 4px;
+
+    color: #929baa;
+
+    font-size: 11px;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.pt-modal {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.pt-modal.is-open {
+    display: flex;
+}
+
+.pt-modal-backdrop {
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(8, 18, 40, .64);
+
+    backdrop-filter: blur(4px);
+}
+
+.pt-modal-dialog {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 720px;
+
+    max-height: calc(100vh - 40px);
+
+    display: flex;
+    flex-direction: column;
+
+    background: #fff;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, .22);
+
+    overflow: hidden;
+
+    animation: ptModalIn .22s ease;
+}
+
+.pt-detail-dialog {
+    max-width: 1450px;
+}
+
+.pt-delete-dialog {
+    max-width: 470px;
+}
+
+@keyframes ptModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.pt-modal-header {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 20px 22px;
+
+    border-bottom: 1px solid var(--pt-border);
+
+    background: #fbfcfe;
+}
+
+.pt-modal-eyebrow {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--pt-green-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+.pt-modal-header h3 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.pt-modal-header p {
+    margin: 4px 0 0;
+
+    color: var(--pt-muted);
+
+    font-size: 11px;
+}
+
+.pt-modal-close {
+    width: 34px;
+    height: 34px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: #69758a;
+
+    cursor: pointer;
+
+    transition: .18s ease;
+}
+
+.pt-modal-close:hover {
+    background: var(--pt-danger);
+
+    border-color: var(--pt-danger);
+
+    color: #fff;
+}
+
+.pt-modal-body {
+    padding: 21px;
+
+    overflow-y: auto;
+}
+
+.pt-modal-footer {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    padding: 14px 21px;
+
+    border-top: 1px solid var(--pt-border);
+
+    background: #fbfcfe;
+}
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.pt-form-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.pt-form-group {
+    min-width: 0;
+}
+
+.pt-form-group-full {
+    grid-column: 1 / -1;
+}
+
+.pt-required {
+    color: var(--pt-danger);
+}
+
+.pt-radio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.pt-radio-option {
+    position: relative;
+}
+
+.pt-radio-option input {
+    position: absolute;
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+.pt-radio-label {
+    min-height: 38px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 11px;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: #5d6980;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .18s ease;
+}
+
+.pt-radio-option input:checked + .pt-radio-label {
+    background: #edf3ff;
+
+    border-color: var(--pt-primary);
+
+    color: var(--pt-primary);
+}
+
+.pt-reaction-picker {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.pt-reaction-display {
+    width: 48px;
+    height: 39px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    font-size: 19px;
+}
+
+.pt-reaction-cycle {
+    height: 39px;
+
+    padding: 0 11px;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: var(--pt-primary);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.pt-char-counter {
+    display: flex;
+
+    justify-content: flex-end;
+
+    margin-top: 5px;
+
+    color: #9aa3b3;
+
+    font-size: 9px;
+}
+
+.pt-help-text {
+    margin-top: 5px;
+
+    color: #929baa;
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.pt-custom-event {
+    display: none;
+
+    margin-top: 8px;
+}
+
+.pt-custom-event.show {
+    display: block;
+}
+
+/* =========================================================
+   DETAIL SUMMARY
+========================================================= */
+
+.pt-detail-summary {
+    margin-bottom: 18px;
+
+    padding: 18px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #fbfcff,
+            #fff
+        );
+}
+
+.pt-detail-main {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    margin-bottom: 17px;
+}
+
+.pt-detail-avatar {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--pt-primary),
+            var(--pt-purple)
+        );
+
+    color: #fff;
+
+    font-size: 19px;
+}
+
+.pt-detail-main > div:last-child > span {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+}
+
+.pt-detail-main h2 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.pt-detail-reaction {
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 4px;
+
+    color: #7b8495;
+
+    font-size: 10px;
+}
+
+.pt-detail-reaction strong {
+    color: var(--pt-text);
+}
+
+.pt-detail-meta-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.pt-detail-meta-grid > div {
+    min-width: 0;
+
+    padding: 10px;
+
+    border: 1px solid #edf0f5;
+
+    border-radius: 9px;
+
+    background: #fff;
+}
+
+.pt-detail-meta-grid span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #929baa;
+
+    font-size: 9px;
+}
+
+.pt-detail-meta-grid strong {
+    display: block;
+
+    overflow: hidden;
+
+    color: var(--pt-primary);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pt-detail-text-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+.pt-detail-text-box {
+    min-height: 100px;
+
+    padding: 13px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 13px;
+
+    background: #fff;
+}
+
+.pt-detail-text-heading {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 8px;
+
+    color: var(--pt-primary);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pt-detail-text-heading i {
+    color: var(--pt-green-dark);
+}
+
+#detail_description,
+#detail_notes {
+    color: #68748a;
+
+    font-size: 11px;
+
+    line-height: 1.7;
+
+    white-space: pre-wrap;
+
+    word-break: break-word;
+}
+
+/* =========================================================
+   FULL PERSON REPORT
+========================================================= */
+
+.pt-full-report-section {
+    width: 100%;
+
+    margin-top: 5px;
+}
+
+.pt-person-report {
+    width: 100%;
+}
+
+/* =========================================================
+   PERSON REPORT HEADER
+========================================================= */
+
+.pt-person-report-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 18px;
+
+    margin-bottom: 14px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 15px;
+
+    background: #fff;
+}
+
+.pt-person-report-identity {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    min-width: 0;
+}
+
+.pt-person-avatar {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--pt-primary),
+            var(--pt-purple)
+        );
+
+    color: #fff;
+
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.pt-report-label {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: var(--pt-green-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+}
+
+.pt-person-report-identity h3 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.pt-person-report-identity p {
+    margin: 4px 0 0;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+}
+
+.pt-report-refresh-btn {
+    min-height: 35px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 0 11px;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: var(--pt-primary);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+.pt-report-refresh-btn:hover {
+    background: var(--pt-primary);
+
+    border-color: var(--pt-primary);
+
+    color: #fff;
+}
+
+/* =========================================================
+   PERSON REPORT STATS
+========================================================= */
+
+.pt-person-stat-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 9px;
+
+    margin-bottom: 13px;
+}
+
+.pt-person-stat {
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 70px;
+
+    padding: 11px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 12px;
+
+    background: #fff;
+}
+
+.pt-person-stat-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #eef3fb;
+
+    color: var(--pt-primary);
+
+    font-size: 13px;
+}
+
+.pt-person-stat span {
+    display: block;
+
+    margin-bottom: 2px;
+
+    color: var(--pt-muted);
+
+    font-size: 9px;
+}
+
+.pt-person-stat strong {
+    color: var(--pt-primary);
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   PERSON REPORT TOOLBAR
+========================================================= */
+
+.pt-report-toolbar {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 11px 13px;
+
+    margin-bottom: 9px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 11px;
+
+    background: #f9fafc;
+}
+
+.pt-report-toolbar-title {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    color: var(--pt-primary);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pt-report-toolbar-title i {
+    color: var(--pt-green-dark);
+}
+
+.pt-report-toolbar-title b {
+    min-width: 23px;
+    height: 21px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 6px;
+
+    border-radius: 6px;
+
+    background: #eaf8ec;
+
+    color: var(--pt-green-dark);
+
+    font-size: 9px;
+}
+
+.pt-report-filters {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+}
+
+.pt-report-search {
+    position: relative;
+}
+
+.pt-report-search i {
+    position: absolute;
+
+    left: 10px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #9aa3b3;
+
+    font-size: 10px;
+}
+
+.pt-report-search input,
+.pt-report-status-filter {
+    height: 34px;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 8px;
+
+    background: #fff;
+
+    color: var(--pt-text);
+
+    font-size: 10px;
+
+    outline: none;
+}
+
+.pt-report-search input {
+    width: 200px;
+
+    padding: 0 10px 0 28px;
+}
+
+.pt-report-status-filter {
+    padding: 0 9px;
+
+    cursor: pointer;
+}
+
+.pt-report-search input:focus,
+.pt-report-status-filter:focus {
+    border-color: var(--pt-primary);
+}
+
+/* =========================================================
+   PERSON REPORT TABLE
+========================================================= */
+
+.pt-report-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 12px;
+
+    background: #fff;
+}
+
+.pt-report-table {
+    width: 100%;
+
+    min-width: 1150px;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+}
+
+.pt-report-table thead th {
+    padding: 11px 10px;
+
+    background: #f6f8fb;
+
+    border-bottom: 1px solid var(--pt-border);
+
+    color: #6e788b;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: .4px;
+
+    text-transform: uppercase;
+
+    text-align: left;
+
+    white-space: nowrap;
+}
+
+.pt-report-table tbody td {
+    padding: 11px 10px;
+
+    border-bottom: 1px solid #edf0f5;
+
+    color: var(--pt-text);
+
+    font-size: 10px;
+
+    vertical-align: middle;
+}
+
+.pt-report-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pt-report-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.pt-report-number {
+    width: 38px;
+
+    color: #929bad !important;
+
+    font-weight: 700;
+}
+
+.pt-report-event-cell {
+    min-width: 210px;
+}
+
+.pt-report-event {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.pt-report-event-icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: #eef3fb;
+
+    color: var(--pt-primary);
+
+    font-size: 11px;
+}
+
+.pt-report-event-info {
+    min-width: 0;
+}
+
+.pt-report-event-info strong {
+    display: block;
+
+    max-width: 210px;
+
+    overflow: hidden;
+
+    color: var(--pt-primary);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+.pt-report-event-info span {
+    display: block;
+
+    max-width: 210px;
+
+    margin-top: 2px;
+
+    overflow: hidden;
+
+    color: #8b95a7;
+
+    font-size: 8px;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+.pt-reaction-cell {
+    display: inline-block;
+
+    max-width: 80px;
+
+    overflow: hidden;
+
+    font-size: 15px;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+.pt-category-badge {
+    display: inline-flex;
+
+    padding: 4px 7px;
+
+    border-radius: 6px;
+
+    background: #f2effa;
+
+    color: var(--pt-purple);
+
+    font-size: 8px;
+
+    font-weight: 800;
+}
+
+.pt-event-type {
+    color: #56647b;
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.pt-date-cell {
+    color: #69758a !important;
+
+    font-size: 9px !important;
+
+    white-space: nowrap;
+}
+
+.pt-ongoing-date {
+    color: var(--pt-green-dark);
+
+    font-weight: 800;
+}
+
+.pt-duration-cell {
+    color: var(--pt-primary);
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+.pt-report-status {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 4px 7px;
+
+    border-radius: 6px;
+
+    background: #f2f4f7;
+
+    color: #667085;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    text-transform: capitalize;
+
+    white-space: nowrap;
+}
+
+.pt-report-status.status-ongoing {
+    background: #eaf8ec;
+
+    color: var(--pt-green-dark);
+}
+
+.pt-report-status.status-ended {
+    background: #eef1f5;
+
+    color: #657084;
+}
+
+.pt-report-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+}
+
+.pt-report-action {
+    width: 27px;
+    height: 27px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--pt-border-2);
+
+    border-radius: 7px;
+
+    background: #fff;
+
+    cursor: pointer;
+
+    transition: .18s ease;
+}
+
+.pt-report-edit {
+    color: var(--pt-primary);
+}
+
+.pt-report-edit:hover {
+    background: var(--pt-primary);
+
+    border-color: var(--pt-primary);
+
+    color: #fff;
+}
+
+.pt-report-delete {
+    color: var(--pt-danger);
+}
+
+.pt-report-delete:hover {
+    background: var(--pt-danger);
+
+    border-color: var(--pt-danger);
+
+    color: #fff;
+}
+
+/* =========================================================
+   REPORT EMPTY
+========================================================= */
+
+.pt-report-empty-cell {
+    padding: 0 !important;
+}
+
+.pt-report-empty {
+    padding: 45px 20px;
+
+    text-align: center;
+}
+
+.pt-report-empty .pt-empty-icon {
+    width: 45px;
+    height: 45px;
+
+    margin-bottom: 10px;
+
+    font-size: 17px;
+}
+
+.pt-report-empty h4 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 13px;
+}
+
+.pt-report-empty p {
+    margin: 4px 0 0;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+}
+
+.pt-report-filter-empty {
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 27px;
+
+    color: var(--pt-muted);
+
+    text-align: center;
+}
+
+.pt-report-filter-empty i {
+    margin-bottom: 3px;
+
+    font-size: 18px;
+}
+
+.pt-report-filter-empty strong {
+    color: var(--pt-primary);
+
+    font-size: 11px;
+}
+
+.pt-report-filter-empty span {
+    font-size: 9px;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.pt-report-loading {
+    min-height: 170px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+}
+
+.pt-spinner {
+    width: 28px;
+    height: 28px;
+
+    border: 3px solid #e5eaf2;
+
+    border-top-color: var(--pt-primary);
+
+    border-radius: 50%;
+
+    animation:
+        ptSpin .8s linear infinite;
+}
+
+@keyframes ptSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================
+   REPORT ERROR
+========================================================= */
+
+.pt-report-error {
+    padding: 45px 20px;
+
+    text-align: center;
+}
+
+.pt-error-icon {
+    margin-bottom: 9px;
+
+    color: var(--pt-danger);
+
+    font-size: 27px;
+}
+
+.pt-report-error h4 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 14px;
+}
+
+.pt-report-error p {
+    margin: 6px 0 14px;
+
+    color: var(--pt-muted);
+
+    font-size: 10px;
+}
+
+/* =========================================================
+   DELETE MODAL
+========================================================= */
+
+.pt-delete-content {
+    padding: 8px 0;
+}
+
+.pt-delete-icon {
+    width: 58px;
+    height: 58px;
+
+    margin: 4px auto 15px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 17px;
+
+    background: #fff0f0;
+
+    color: var(--pt-danger);
+
+    font-size: 22px;
+}
+
+.pt-delete-content h4 {
+    margin: 0;
+
+    color: var(--pt-primary);
+
+    font-size: 16px;
+
+    text-align: center;
+}
+
+.pt-delete-content p {
+    margin: 8px auto 0;
+
+    max-width: 350px;
+
+    color: var(--pt-muted);
+
+    font-size: 11px;
+
+    line-height: 1.6;
+
+    text-align: center;
+}
+
+.pt-delete-name {
+    display: block;
+
+    margin-top: 11px;
+
+    padding: 9px 11px;
+
+    border-radius: 8px;
+
+    background: #f8f9fb;
+
+    color: var(--pt-primary);
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    text-align: center;
+}
+
+/* =========================================================
+   LOADING OVERLAY
+========================================================= */
+
+.pt-loading {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 100000;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        rgba(7, 18, 39, .52);
+
+    backdrop-filter: blur(3px);
+}
+
+.pt-loading.show {
+    display: flex;
+}
+
+.pt-loading-box {
+    min-width: 180px;
+
+    padding: 20px;
+
+    border-radius: 14px;
+
+    background: #fff;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, .18);
+
+    text-align: center;
+}
+
+.pt-loading-box .pt-spinner {
+    margin: 0 auto 10px;
+}
+
+.pt-loading-text {
+    color: var(--pt-primary);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+.pt-toast-container {
+    position: fixed;
+
+    right: 20px;
+    bottom: 20px;
+
+    z-index: 100001;
+
+    width: min(380px, calc(100vw - 40px));
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    pointer-events: none;
+}
+
+.pt-toast {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 12px 13px;
+
+    border: 1px solid var(--pt-border);
+
+    border-radius: 11px;
+
+    background: #fff;
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, .12);
+
+    pointer-events: auto;
+
+    animation:
+        ptToastIn .25s ease;
+}
+
+@keyframes ptToastIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pt-toast-icon {
+    width: 27px;
+    height: 27px;
+
+    min-width: 27px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    font-size: 11px;
+}
+
+.pt-toast-content {
+    min-width: 0;
+}
+
+.pt-toast-title {
+    margin-bottom: 2px;
+
+    color: var(--pt-primary);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.pt-toast-message {
+    color: #68748a;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+.pt-toast-success .pt-toast-icon {
+    background: #eaf8ec;
+    color: var(--pt-green-dark);
+}
+
+.pt-toast-danger .pt-toast-icon {
+    background: #fff0f0;
+    color: var(--pt-danger);
+}
+
+.pt-toast-warning .pt-toast-icon {
+    background: #fff7e7;
+    color: #9a6c0c;
+}
+
+.pt-toast-info .pt-toast-icon {
+    background: #edf5ff;
+    color: var(--pt-info);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .pt-filter-form {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .pt-filter-form .pt-field:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .pt-filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .pt-detail-meta-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .pt-stats-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .pt-person-stat-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .pt-page-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .pt-header-actions {
+        width: 100%;
+
+        justify-content: flex-start;
+    }
+
+    .pt-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-filter-form .pt-field:first-child,
+    .pt-filter-actions {
+        grid-column: auto;
+    }
+
+    .pt-filter-actions {
+        width: 100%;
+    }
+
+    .pt-filter-actions .pt-btn {
+        flex: 1;
+    }
+
+    .pt-pagination-wrapper {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .pt-pagination {
+        width: 100%;
+
+        overflow-x: auto;
+
+        padding-bottom: 2px;
+    }
+
+    .pt-detail-meta-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .pt-detail-text-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-person-report-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .pt-report-refresh-btn {
+        width: 100%;
+    }
+
+    .pt-report-toolbar {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .pt-report-filters {
+        width: 100%;
+    }
+
+    .pt-report-search {
+        flex: 1;
+    }
+
+    .pt-report-search input {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .pt-page-title {
+        font-size: 23px;
+    }
+
+    .pt-header-actions {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        width: 100%;
+    }
+
+    .pt-header-actions .pt-btn {
+        width: 100%;
+    }
+
+    .pt-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-stats-grid .pt-stat-card {
+        min-height: 70px;
+    }
+
+    .pt-table-heading {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .pt-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-form-group-full {
+        grid-column: auto;
+    }
+
+    .pt-modal {
+        padding: 10px;
+    }
+
+    .pt-modal-dialog {
+        max-height: calc(100vh - 20px);
+
+        border-radius: 14px;
+    }
+
+    .pt-modal-header {
+        padding: 16px;
+    }
+
+    .pt-modal-body {
+        padding: 15px;
+    }
+
+    .pt-modal-footer {
+        padding: 12px 15px;
+    }
+
+    .pt-person-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-report-filters {
+        width: 100%;
+
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .pt-report-search input,
+    .pt-report-status-filter {
+        width: 100%;
+    }
+
+    .pt-detail-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@media print {
+
+    .no-print,
+    .pt-header-actions,
+    .pt-filter-header,
+    .pt-pagination-wrapper,
+    .pt-actions,
+    .pt-modal,
+    .pt-loading,
+    .pt-toast-container {
+        display: none !important;
+    }
+
+    .pt-page {
+        padding: 0;
+    }
+
+    .pt-main-card,
+    .pt-stat-card {
+        box-shadow: none;
+
+        border: 1px solid #ddd;
+    }
+
+    .pt-table-wrapper {
+        overflow: visible;
+    }
+
+}
+
+
+
+/* =========================================================
+   RESPONSIVE ADD / EDIT FORM — OVERRIDES
+   Keep every form field accessible on desktop, tablet and phone.
+========================================================= */
+#timelineFormModal {
+    box-sizing: border-box;
+    padding: clamp(6px, 2vw, 22px);
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+#timelineFormModal *,
+#timelineFormModal *::before,
+#timelineFormModal *::after { box-sizing: border-box; }
+#timelineFormModal .pt-modal-dialog {
+    width: min(100%, 760px);
+    max-width: 760px;
+    height: auto;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#timelineFormModal #timelineForm {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+#timelineFormModal .pt-modal-header {
+    flex: 0 0 auto;
+    gap: 12px;
+    padding: 17px 20px;
+}
+#timelineFormModal .pt-modal-header > div { min-width: 0; }
+#timelineFormModal .pt-modal-header h3 {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+#timelineFormModal .pt-modal-header p {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+#timelineFormModal .pt-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 20px;
+}
+#timelineFormModal .pt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+}
+#timelineFormModal .pt-form-group,
+#timelineFormModal .pt-form-group-full { min-width: 0; }
+#timelineFormModal .pt-form-group-full { grid-column: 1 / -1; }
+#timelineFormModal .pt-field-label {
+    display: block;
+    margin: 0 0 7px;
+    line-height: 1.4;
+}
+#timelineFormModal .pt-input,
+#timelineFormModal .pt-select,
+#timelineFormModal .pt-textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    font: inherit;
+}
+#timelineFormModal .pt-input,
+#timelineFormModal .pt-select { min-height: 43px; }
+#timelineFormModal .pt-textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+#timelineFormModal .pt-help-text,
+#timelineFormModal .pt-char-counter {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+#timelineFormModal .pt-custom-event { width: 100%; margin-top: 8px; }
+#timelineFormModal .pt-custom-event .pt-input { width: 100%; }
+#timelineFormModal .pt-reaction-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#timelineFormModal .pt-modal-footer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 20px;
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+}
+#timelineFormModal .pt-modal-footer .pt-btn { min-height: 42px; }
+#timelineFormModal .pt-modal-footer .pt-btn-green { min-width: 150px; }
+@media (max-width: 760px) {
+    #timelineFormModal { padding: 8px; align-items: center; }
+    #timelineFormModal .pt-modal-dialog {
+        width: 100%;
+        max-width: 620px;
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 14px;
+    }
+    #timelineFormModal .pt-modal-header { padding: 14px 15px; }
+    #timelineFormModal .pt-modal-body { padding: 15px; }
+    #timelineFormModal .pt-form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    #timelineFormModal .pt-form-group-full { grid-column: 1; }
+    #timelineFormModal .pt-modal-footer { padding: 12px 15px; }
+    #timelineFormModal .pt-modal-footer .pt-btn { flex: 1 1 130px; }
+}
+@media (max-width: 380px) {
+    #timelineFormModal { padding: 4px; }
+    #timelineFormModal .pt-modal-dialog {
+        max-height: calc(100vh - 8px);
+        max-height: calc(100dvh - 8px);
+        border-radius: 11px;
+    }
+    #timelineFormModal .pt-modal-header { padding: 12px; }
+    #timelineFormModal .pt-modal-body { padding: 12px; }
+    #timelineFormModal .pt-modal-footer { padding: 10px 12px; }
+    #timelineFormModal .pt-modal-footer .pt-btn { flex: 1 1 100%; width: 100%; }
+}
+@media (max-height: 620px) and (min-width: 761px) {
+    #timelineFormModal { align-items: flex-start; }
+    #timelineFormModal .pt-modal-dialog {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+    }
+}
+
+</style>
+
+
+<div class="pt-page">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="pt-page-header">
+
+        <div class="pt-page-header-left">
+
+            <div class="pt-breadcrumb">
+
+                <a href="{{ url_for('main.index') }}">
+                    Personal
+                </a>
+
+                <i class="fa fa-angle-right"></i>
+
+                <span class="pt-breadcrumb-current">
+                    Timeline
+                </span>
+
+            </div>
+
+            <h1 class="pt-page-title">
+                Personal Timeline
+            </h1>
+
+            <p class="pt-page-subtitle">
+                Manage, review and track your complete personal
+                timeline history.
+            </p>
+
+        </div>
+
+
+        <div class="pt-header-actions">
+
+            <!-- IMPORT -->
+
+            <form
+                method="POST"
+                action="{{ url_for('main.import_personal_timeline') }}"
+                enctype="multipart/form-data"
+                id="ptImportForm"
+                style="display:none;"
+            >
+
+                <input
+                    type="file"
+                    id="ptImportFile"
+                    name="file"
+                    accept=".xlsx,.xls,.csv"
+                >
+
+            </form>
+
+            <button
+                type="button"
+                class="pt-btn pt-btn-secondary pt-header-action"
+                onclick="document.getElementById('ptImportFile').click();"
+            >
+                <i class="fa fa-upload"></i>
+                Import
+            </button>
+
+
+            <!-- SAMPLE -->
+
+            <a
+                href="{{ url_for('main.export_personal_timeline_sample') }}"
+                class="pt-btn pt-btn-secondary pt-header-action"
+            >
+                <i class="fa fa-file-excel-o"></i>
+                Sample
+            </a>
+
+
+            <!-- EXPORT -->
+
+            <button
+                type="button"
+                class="pt-btn pt-btn-secondary pt-header-action"
+                onclick="showPtToast('Export is not configured yet.', 'info');"
+            >
+                <i class="fa fa-download"></i>
+                Export
+            </button>
+
+
+            <!-- ADD -->
+
+            <button
+                type="button"
+                class="pt-btn pt-btn-green pt-header-action"
+                onclick="openAddModal()"
+            >
+                <i class="fa fa-plus"></i>
+                Add Timeline
+            </button>
+
+
+            <!-- DELETE ALL -->
+
+            <form
+                method="POST"
+                action="{{ url_for('main.delete_all_personal_timeline') }}"
+                id="ptDeleteAllForm"
+                onsubmit="return confirmDeleteAllTimeline();"
+                style="margin:0;"
+            >
+                {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+
+                <button
+                    type="submit"
+                    class="pt-btn pt-btn-danger pt-header-action"
+                >
+                    <i class="fa fa-trash"></i>
+                    Delete All
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATISTICS
+    ====================================================== -->
+
+    <div class="pt-stats-grid">
+
+        <!-- TOTAL -->
+
+        <div class="pt-stat-card">
+
+            <div class="pt-stat-icon pt-stat-icon-blue">
+                <i class="fa fa-list-alt"></i>
+            </div>
+
+            <div class="pt-stat-content">
+
+                <span class="pt-stat-label">
+                    Total Records
+                </span>
+
+                <strong class="pt-stat-value">
+                    {{ total_count or 0 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- PEOPLE -->
+
+        <div class="pt-stat-card">
+
+            <div class="pt-stat-icon pt-stat-icon-purple">
+                <i class="fa fa-users"></i>
+            </div>
+
+            <div class="pt-stat-content">
+
+                <span class="pt-stat-label">
+                    People / Relationships
+                </span>
+
+                <strong class="pt-stat-value">
+                    {{ relationship_count or 0 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ONGOING -->
+
+        <div class="pt-stat-card">
+
+            <div class="pt-stat-icon pt-stat-icon-green">
+                <i class="fa fa-spinner"></i>
+            </div>
+
+            <div class="pt-stat-content">
+
+                <span class="pt-stat-label">
+                    Ongoing
+                </span>
+
+                <strong class="pt-stat-value">
+                    {{ ongoing_count or 0 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ENDED -->
+
+        <div class="pt-stat-card">
+
+            <div class="pt-stat-icon pt-stat-icon-gray">
+                <i class="fa fa-check-circle"></i>
+            </div>
+
+            <div class="pt-stat-content">
+
+                <span class="pt-stat-label">
+                    Ended
+                </span>
+
+                <strong class="pt-stat-value">
+                    {{ ended_count or 0 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN CARD
+    ====================================================== -->
+
+    <div class="pt-main-card">
+
+
+        <!-- =================================================
+             FILTER
+        ================================================== -->
+
+        <div class="pt-filter-header">
+
+            <form
+                method="GET"
+                action="{{ url_for('main.personal_timeline') }}"
+                class="pt-filter-form"
+            >
+
+                <!-- SEARCH -->
+
+                <div class="pt-field">
+
+                    <label class="pt-field-label">
+                        Search
+                    </label>
+
+                    <div class="pt-input-wrap">
+
+                        <i class="fa fa-search pt-input-icon"></i>
+
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ search or '' }}"
+                            class="pt-input has-icon"
+                            placeholder="Search person, description, notes..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <div class="pt-field">
+
+                    <label class="pt-field-label">
+                        Category
+                    </label>
+
+                    <select
+                        name="category"
+                        class="pt-select"
+                    >
+
+                        <option value="">
+                            All Categories
+                        </option>
+
+                        {% for value in categories %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if category == value %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ value|replace('_', ' ')|title }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- EVENT TYPE -->
+
+                <div class="pt-field">
+
+                    <label class="pt-field-label">
+                        Event Type
+                    </label>
+
+                    <select
+                        name="event_type"
+                        class="pt-select"
+                    >
+
+                        <option value="">
+                            All Event Types
+                        </option>
+
+                        {% for value in event_types %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if event_type == value %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ value|replace('_', ' ')|title }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="pt-field">
+
+                    <label class="pt-field-label">
+                        Status
+                    </label>
+
+                    <select
+                        name="status"
+                        class="pt-select"
+                    >
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option
+                            value="ongoing"
+                            {% if status == 'ongoing' %}
+                                selected
+                            {% endif %}
+                        >
+                            Ongoing
+                        </option>
+
+                        <option
+                            value="ended"
+                            {% if status == 'ended' %}
+                                selected
+                            {% endif %}
+                        >
+                            Ended
+                        </option>
+
+                        {% for value in ['draft', 'active', 'completed', 'cancelled'] %}
+
+                            {% if value in event_types or value == status %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if status == value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ value|title }}
+                                </option>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="pt-filter-actions">
+
+                    <button
+                        type="submit"
+                        class="pt-btn pt-btn-primary"
+                    >
+                        <i class="fa fa-search"></i>
+                        Filter
+                    </button>
+
+                    <a
+                        href="{{ url_for('main.personal_timeline') }}"
+                        class="pt-btn pt-btn-secondary"
+                    >
+                        <i class="fa fa-refresh"></i>
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- =================================================
+             TABLE HEADING
+        ================================================== -->
+
+        <div class="pt-table-heading">
+
+            <div class="pt-table-heading-left">
+
+                <h2 class="pt-table-title">
+                    Timeline Records
+                </h2>
+
+                <p class="pt-table-subtitle">
+                    Showing your personal timeline events
+                    and relationship history.
+                </p>
+
+            </div>
+
+            <div class="pt-table-heading-right">
+
+                <span class="pt-result-badge">
+                    {{ total_count or 0 }}
+                </span>
+
+                <span
+                    style="
+                        color:#7d8799;
+                        font-size:10px;
+                    "
+                >
+                    records
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             MAIN TABLE
+        ================================================== -->
+
+        {% if has_timelines %}
+
+            <div class="pt-table-wrapper">
+
+                <table class="pt-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Event
+                            </th>
+
+                            <th>
+                                Reaction
+                            </th>
+
+                            <th>
+                                Category
+                            </th>
+
+                            <th>
+                                Event Type
+                            </th>
+
+                            <th>
+                                Start Date
+                            </th>
+
+                            <th>
+                                End Date
+                            </th>
+
+                            <th>
+                                Duration
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in timelines %}
+
+                            <tr>
+
+                                <!-- NUMBER -->
+
+                                <td class="pt-row-number">
+
+                                    {{
+                                        ((page - 1) * per_page)
+                                        + loop.index
+                                    }}
+
+                                </td>
+
+
+                                <!-- EVENT -->
+
+                                <td class="pt-event-cell">
+
+                                    <div class="pt-event">
+
+                                        <div class="pt-event-icon">
+
+                                            <i class="fa fa-calendar-check-o"></i>
+
+                                        </div>
+
+                                        <div class="pt-event-info">
+
+                                            <span
+                                                class="pt-event-title"
+                                                title="{{ item.title or 'Untitled Event' }}"
+                                            >
+                                                {{ item.title or 'Untitled Event' }}
+                                            </span>
+
+
+                                            {% if item._duplicate_count and item._duplicate_count > 1 %}
+
+                                                <span class="pt-event-count">
+
+                                                    {{ item._duplicate_count }}
+                                                    records for this person
+
+                                                </span>
+
+                                            {% endif %}
+
+
+                                            {% if item.description %}
+
+                                                <span
+                                                    class="pt-event-description"
+                                                    title="{{ item.description }}"
+                                                >
+                                                    {{ item.description }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- REACTION -->
+
+                                <td>
+
+                                    <span
+                                        class="pt-reaction"
+                                        title="{{ item.reaction or '' }}"
+                                    >
+                                        {{ item.reaction or '—' }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- CATEGORY -->
+
+                                <td>
+
+                                    <span class="pt-category">
+
+                                        {{
+                                            (item.category or 'personal')
+                                            |replace('_', ' ')
+                                            |title
+                                        }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- EVENT TYPE -->
+
+                                <td>
+
+                                    <span class="pt-event-type">
+
+                                        {% if item.event_type == 'other' %}
+
+                                            {{ item.event_type_other or 'Other' }}
+
+                                        {% else %}
+
+                                            {{
+                                                (item.event_type or 'Other')
+                                                |replace('_', ' ')
+                                                |title
+                                            }}
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- START DATE -->
+
+                                <td>
+
+                                    {% if item.start_date %}
+
+                                        <span class="pt-date">
+                                            {{ item.start_date }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="pt-date pt-date-empty">
+                                            —
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- END DATE -->
+
+                                <td>
+
+                                    {% if item.end_date %}
+
+                                        <span class="pt-date">
+                                            {{ item.end_date }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="pt-date pt-ongoing-text">
+                                            Ongoing
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- DURATION -->
+
+                                <td>
+
+                                    <span class="pt-duration">
+
+                                        {{ item.duration_text or '—' }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- STATUS -->
+
+                                <td>
+
+                                    {% if item.is_ongoing %}
+
+                                        <span
+                                            class="
+                                                pt-status
+                                                pt-status-ongoing
+                                            "
+                                        >
+
+                                            <span class="pt-status-dot"></span>
+
+                                            Ongoing
+
+                                        </span>
+
+                                    {% else %}
+
+                                        {% set display_status =
+                                            item.display_status
+                                            or item.status
+                                            or 'ended'
+                                        %}
+
+                                        <span
+                                            class="
+                                                pt-status
+                                                {% if display_status == 'draft' %}
+                                                    pt-status-draft
+                                                {% else %}
+                                                    pt-status-ended
+                                                {% endif %}
+                                        >
+
+                                            <span class="pt-status-dot"></span>
+
+                                            {{
+                                                display_status
+                                                |replace('_', ' ')
+                                                |title
+                                            }}
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <div class="pt-actions">
+
+                                        <!-- VIEW -->
+
+                                        <button
+                                            type="button"
+                                            class="
+                                                pt-action-btn
+                                                pt-view-btn
+                                            "
+                                            onclick="
+                                                openDetailModal(
+                                                    '{{ item._id }}'
+                                                )
+                                            "
+                                            title="View Full Person Report"
+                                        >
+
+                                            <i class="fa fa-eye"></i>
+
+                                        </button>
+
+
+                                        <!-- EDIT -->
+
+                                        <button
+                                            type="button"
+                                            class="
+                                                pt-action-btn
+                                                pt-edit-btn
+                                            "
+                                            onclick="
+                                                openEditModal(
+                                                    '{{ item._id }}'
+                                                )
+                                            "
+                                            title="Edit Timeline"
+                                        >
+
+                                            <i class="fa fa-pencil"></i>
+
+                                        </button>
+
+
+                                        <!-- DELETE -->
+
+                                        <button
+                                            type="button"
+                                            class="
+                                                pt-action-btn
+                                                pt-delete-btn
+                                            "
+                                            onclick="
+                                                openDeleteModal(
+                                                    '{{ item._id }}',
+                                                    {{ (item.title or 'this timeline record')|tojson }}
+                                                )
+                                            "
+                                            title="Delete Timeline"
+                                        >
+
+                                            <i class="fa fa-trash"></i>
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <!-- =================================================
+                 EMPTY
+            ================================================== -->
+
+            <div class="pt-empty-state">
+
+                <div class="pt-empty-icon">
+
+                    <i class="fa fa-calendar-o"></i>
+
+                </div>
+
+                <h3 class="pt-empty-title">
+                    No Timeline Records Found
+                </h3>
+
+                <p class="pt-empty-text">
+
+                    {% if search or category or event_type or status %}
+
+                        No records match your current
+                        filters. Try changing your search
+                        criteria or reset the filters.
+
+                    {% else %}
+
+                        Your personal timeline is currently
+                        empty. Add your first timeline record
+                        to begin tracking your history.
+
+                    {% endif %}
+
+                </p>
+
+
+                {% if search or category or event_type or status %}
+
+                    <a
+                        href="{{ url_for('main.personal_timeline') }}"
+                        class="pt-btn pt-btn-secondary"
+                    >
+
+                        <i class="fa fa-refresh"></i>
+
+                        Reset Filters
+
+                    </a>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="pt-btn pt-btn-green"
+                        onclick="openAddModal()"
+                    >
+
+                        <i class="fa fa-plus"></i>
+
+                        Add First Timeline
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             PAGINATION
+        ================================================== -->
+
+        {% if total_count > 0 %}
+
+            <div class="pt-pagination-wrapper">
+
+                <div class="pt-pagination-info">
+
+                    Showing
+
+                    <strong>
+                        {{ ((page - 1) * per_page) + 1 }}
+                    </strong>
+
+                    –
+
+                    <strong>
+                        {{
+                            [
+                                page * per_page,
+                                total_count
+                            ] | min
+                        }}
+                    </strong>
+
+                    of
+
+                    <strong>
+                        {{ total_count }}
+                    </strong>
+
+                    records
+
+                </div>
+
+
+                <div class="pt-pagination">
+
+                    {% if pagination.has_prev %}
+
+                        <a
+                            href="{{ url_for(
+                                'main.personal_timeline',
+                                page=pagination.prev_num,
+                                per_page=per_page,
+                                search=search,
+                                category=category,
+                                event_type=event_type,
+                                status=status
+                            ) }}"
+                            class="pt-page-link"
+                            title="Previous"
+                        >
+                            <i class="fa fa-angle-left"></i>
+                        </a>
+
+                    {% else %}
+
+                        <span
+                            class="pt-page-link disabled"
+                        >
+                            <i class="fa fa-angle-left"></i>
+                        </span>
+
+                    {% endif %}
+
+
+                    {% for p in pagination.iter_pages() %}
+
+                        {% if p %}
+
+                            {% if p == page %}
+
+                                <span
+                                    class="
+                                        pt-page-link
+                                        active
+                                    "
+                                >
+                                    {{ p }}
+                                </span>
+
+                            {% else %}
+
+                                <a
+                                    href="{{ url_for(
+                                        'main.personal_timeline',
+                                        page=p,
+                                        per_page=per_page,
+                                        search=search,
+                                        category=category,
+                                        event_type=event_type,
+                                        status=status
+                                    ) }}"
+                                    class="pt-page-link"
+                                >
+                                    {{ p }}
+                                </a>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="pt-page-dots">
+                                ...
+                            </span>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    {% if pagination.has_next %}
+
+                        <a
+                            href="{{ url_for(
+                                'main.personal_timeline',
+                                page=pagination.next_num,
+                                per_page=per_page,
+                                search=search,
+                                category=category,
+                                event_type=event_type,
+                                status=status
+                            ) }}"
+                            class="pt-page-link"
+                            title="Next"
+                        >
+                            <i class="fa fa-angle-right"></i>
+                        </a>
+
+                    {% else %}
+
+                        <span
+                            class="pt-page-link disabled"
+                        >
+                            <i class="fa fa-angle-right"></i>
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ADD / EDIT MODAL
+========================================================= -->
+
+<div
+    class="pt-modal"
+    id="timelineFormModal"
+    aria-hidden="true"
+>
+
+    <div
+        class="pt-modal-backdrop"
+        onclick="closeModal('timelineFormModal')"
+    ></div>
+
+
+    <div class="pt-modal-dialog">
+
+        <div class="pt-modal-header">
+
+            <div>
+
+                <span class="pt-modal-eyebrow">
+                    PERSONAL TIMELINE
+                </span>
+
+                <h3 id="timelineModalTitle">
+                    Add Timeline
+                </h3>
+
+                <p id="timelineModalSubtitle">
+                    Create a new personal timeline record.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="pt-modal-close"
+                onclick="closeModal('timelineFormModal')"
+                aria-label="Close"
+            >
+
+                <i class="fa fa-times"></i>
+
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('main.personal_timeline_add_post') }}"
+            id="timelineForm"
+            autocomplete="off"
+        >
+
+            {# Include Flask-WTF CSRF token when CSRF protection is enabled. #}
+            {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="pt-modal-body">
+
+                <div class="pt-form-grid">
+
+                    <!-- TITLE -->
+
+                    <div class="pt-form-group pt-form-group-full">
+
+                        <label class="pt-field-label">
+
+                            Person / Event Name
+
+                            <span class="pt-required">
+                                *
+                            </span>
+
+                        </label>
+
+                        <input
+                            type="text"
+                            name="title"
+                            id="timeline_title"
+                            class="pt-input"
+                            placeholder="e.g. Samiro"
+                            maxlength="200"
+                            required
+                        >
+
+                        <div class="pt-help-text">
+
+                            Use the same person name for related
+                            records. The View button will group
+                            all records with the same name.
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+                            Category
+                        </label>
+
+                        <select
+                            name="category"
+                            id="timeline_category"
+                            class="pt-select"
+                        >
+
+                            <option value="personal">
+                                Personal
+                            </option>
+
+                            <option value="relationship">
+                                Relationship
+                            </option>
+
+                            <option value="family">
+                                Family
+                            </option>
+
+                            <option value="friendship">
+                                Friendship
+                            </option>
+
+                            <option value="work">
+                                Work
+                            </option>
+
+                            <option value="education">
+                                Education
+                            </option>
+
+                            <option value="financial">
+                                Financial
+                            </option>
+
+                            <option value="health">
+                                Health
+                            </option>
+
+                            <option value="travel">
+                                Travel
+                            </option>
+
+                            <option value="other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- EVENT TYPE -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+                            Event Type
+                        </label>
+
+                        <select
+                            name="event_type"
+                            id="timeline_event_type"
+                            class="pt-select"
+                        >
+
+                            <option value="meeting">
+                                Meeting
+                            </option>
+
+                            <option value="relationship">
+                                Relationship
+                            </option>
+
+                            <option value="friendship">
+                                Friendship
+                            </option>
+
+                            <option value="payment">
+                                Payment
+                            </option>
+
+                            <option value="conversation">
+                                Conversation
+                            </option>
+
+                            <option value="travel">
+                                Travel
+                            </option>
+
+                            <option value="work">
+                                Work
+                            </option>
+
+                            <option value="education">
+                                Education
+                            </option>
+
+                            <option value="important">
+                                Important Event
+                            </option>
+
+                            <option value="other">
+                                Other
+                            </option>
+
+                        </select>
+
+
+                        <div
+                            class="pt-custom-event"
+                            id="timelineCustomEvent"
+                        >
+
+                            <input
+                                type="text"
+                                name="event_type_other"
+                                id="timeline_event_type_other"
+                                class="pt-input"
+                                placeholder="Enter custom event type"
+                                maxlength="100"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REACTION -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+                            Reaction
+                        </label>
+
+                        <div class="pt-reaction-picker">
+
+                            <div
+                                id="timelineReactionDisplay"
+                                class="pt-reaction-display"
+                            >
+                                😊
+                            </div>
+
+                            <input
+                                type="hidden"
+                                name="reaction"
+                                id="timeline_reaction"
+                                value="😊"
+                            >
+
+                            <button
+                                type="button"
+                                class="pt-reaction-cycle"
+                                onclick="cycleReaction()"
+                            >
+                                Change
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+                            Status
+                        </label>
+
+                        <select
+                            name="status"
+                            id="timeline_status"
+                            class="pt-select"
+                        >
+
+                            <option value="ongoing">
+                                Ongoing
+                            </option>
+
+                            <option value="active">
+                                Active
+                            </option>
+
+                            <option value="draft">
+                                Draft
+                            </option>
+
+                            <option value="completed">
+                                Completed
+                            </option>
+
+                            <option value="cancelled">
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- START DATE -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+
+                            Start Date
+
+                            <span class="pt-required">
+                                *
+                            </span>
+
+                        </label>
+
+                        <input
+                            type="date"
+                            name="start_date"
+                            id="timeline_start_date"
+                            class="pt-input"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- END DATE -->
+
+                    <div class="pt-form-group">
+
+                        <label class="pt-field-label">
+                            End Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            id="timeline_end_date"
+                            class="pt-input"
+                        >
+
+                        <div class="pt-help-text">
+                            Leave empty if this event is ongoing.
+                        </div>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="pt-form-group pt-form-group-full">
+
+                        <label class="pt-field-label">
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            id="timeline_description"
+                            class="pt-textarea"
+                            maxlength="2000"
+                            placeholder="Describe what happened..."
+                        ></textarea>
+
+                        <div class="pt-char-counter">
+
+                            <span id="timelineDescriptionCount">
+                                0
+                            </span>
+
+                            / 2000
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- NOTES -->
+
+                    <div class="pt-form-group pt-form-group-full">
+
+                        <label class="pt-field-label">
+                            Notes
+                        </label>
+
+                        <textarea
+                            name="notes"
+                            id="timeline_notes"
+                            class="pt-textarea"
+                            maxlength="3000"
+                            placeholder="Additional notes..."
+                        ></textarea>
+
+                        <div class="pt-char-counter">
+
+                            <span id="timelineNotesCount">
+                                0
+                            </span>
+
+                            / 3000
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="pt-modal-footer">
+
+                <button
+                    type="button"
+                    class="pt-btn pt-btn-secondary"
+                    onclick="closeModal('timelineFormModal')"
+                >
+                    Cancel
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="pt-btn pt-btn-green"
+                    id="timelineSubmitBtn"
+                >
+
+                    <i
+                        class="fa fa-save"
+                        id="timelineSubmitIcon"
+                    ></i>
+
+                    <span id="timelineSubmitText">
+                        Save Timeline
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     FULL PERSON DETAIL MODAL
+========================================================= -->
+
+<div
+    class="pt-modal"
+    id="timelineDetailModal"
+    aria-hidden="true"
+>
+
+    <div
+        class="pt-modal-backdrop"
+        onclick="closeModal('timelineDetailModal')"
+    ></div>
+
+
+    <div class="pt-modal-dialog pt-detail-dialog">
+
+        <div class="pt-modal-header">
+
+            <div>
+
+                <span class="pt-modal-eyebrow">
+                    PERSONAL TIMELINE
+                </span>
+
+                <h3>
+                    Person Timeline Report
+                </h3>
+
+                <p>
+                    Complete history for this person.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="pt-modal-close"
+                onclick="closeModal('timelineDetailModal')"
+                aria-label="Close"
+            >
+
+                <i class="fa fa-times"></i>
+
+            </button>
+
+        </div>
+
+
+        <div class="pt-modal-body">
+
+            <!-- =================================================
+                 PRIMARY RECORD
+            ================================================== -->
+
+            <div class="pt-detail-summary">
+
+                <div class="pt-detail-main">
+
+                    <div class="pt-detail-avatar">
+
+                        <i class="fa fa-user"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Person
+                        </span>
+
+                        <h2 id="detail_title">
+                            —
+                        </h2>
+
+                        <div class="pt-detail-reaction">
+
+                            <span>
+                                Reaction:
+                            </span>
+
+                            <strong id="detail_reaction">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pt-detail-meta-grid">
+
+                    <div>
+
+                        <span>
+                            Category
+                        </span>
+
+                        <strong id="detail_category">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Event Type
+                        </span>
+
+                        <strong id="detail_event_type">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Status
+                        </span>
+
+                        <strong id="detail_status">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Start Date
+                        </span>
+
+                        <strong id="detail_start_date">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            End Date
+                        </span>
+
+                        <strong id="detail_end_date">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Duration
+                        </span>
+
+                        <strong id="duration_text">
+                            —
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Total Days
+                        </span>
+
+                        <strong id="detail_days">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 DESCRIPTION / NOTES
+            ================================================== -->
+
+            <div class="pt-detail-text-grid">
+
+                <div class="pt-detail-text-box">
+
+                    <div class="pt-detail-text-heading">
+
+                        <i class="fa fa-align-left"></i>
+
+                        Description
+
+                    </div>
+
+                    <div id="detail_description">
+                        —
+                    </div>
+
+                </div>
+
+
+                <div class="pt-detail-text-box">
+
+                    <div class="pt-detail-text-heading">
+
+                        <i class="fa fa-sticky-note-o"></i>
+
+                        Notes
+
+                    </div>
+
+                    <div id="detail_notes">
+                        —
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ALL PERSON RECORDS
+            ================================================== -->
+
+            <div class="pt-full-report-section">
+
+                <div id="ptFullPersonReport">
+
+                    <div class="pt-report-loading">
+
+                        <div class="pt-spinner"></div>
+
+                        <div>
+                            Loading complete person report...
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="pt-modal-footer">
+
+            <button
+                type="button"
+                class="pt-btn pt-btn-secondary"
+                onclick="closeModal('timelineDetailModal')"
+            >
+
+                <i class="fa fa-times"></i>
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     DELETE MODAL
+========================================================= -->
+
+<div
+    class="pt-modal"
+    id="timelineDeleteModal"
+    aria-hidden="true"
+>
+
+    <div
+        class="pt-modal-backdrop"
+        onclick="closeModal('timelineDeleteModal')"
+    ></div>
+
+
+    <div class="pt-modal-dialog pt-delete-dialog">
+
+        <div class="pt-modal-header">
+
+            <div>
+
+                <span class="pt-modal-eyebrow">
+                    DELETE RECORD
+                </span>
+
+                <h3>
+                    Delete Timeline
+                </h3>
+
+                <p>
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="pt-modal-close"
+                onclick="closeModal('timelineDeleteModal')"
+            >
+
+                <i class="fa fa-times"></i>
+
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            id="deleteTimelineForm"
+        >
+            {% if csrf_token is defined %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="pt-modal-body">
+
+                <div class="pt-delete-content">
+
+                    <div class="pt-delete-icon">
+
+                        <i class="fa fa-trash"></i>
+
+                    </div>
+
+                    <h4>
+                        Delete this timeline record?
+                    </h4>
+
+                    <p>
+                        You are about to permanently delete
+                        the following timeline record:
+                    </p>
+
+                    <span
+                        class="pt-delete-name"
+                        id="deleteTimelineName"
+                    >
+                        —
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="pt-modal-footer">
+
+                <button
+                    type="button"
+                    class="pt-btn pt-btn-secondary"
+                    onclick="closeModal('timelineDeleteModal')"
+                >
+                    Cancel
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="pt-btn pt-btn-danger"
+                    id="deleteTimelineSubmit"
+                >
+
+                    <i class="fa fa-trash"></i>
+
+                    Delete Record
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     LOADING
+========================================================= -->
+
+<div
+    class="pt-loading"
+    id="ptLoading"
+>
+
+    <div class="pt-loading-box">
+
+        <div class="pt-spinner"></div>
+
+        <div
+            class="pt-loading-text"
+            id="ptLoadingText"
+        >
+            Loading...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOAST
+========================================================= -->
+
+<div
+    class="pt-toast-container"
+    id="ptToastContainer"
+></div>
+
+
+<script>
+
+/* =========================================================
+   PERSONAL TIMELINE JAVASCRIPT
+========================================================= */
+
+(function () {
+
+    "use strict";
+
+
+    /* =====================================================
+       CONFIG
+    ====================================================== */
+
+    const PT = {
+
+        apiBase:
+            "{{ url_for(
+                'main.personal_timeline',
+                _external=False
+            ) }}",
+
+        addUrl:
+            "{{ url_for(
+                'main.personal_timeline_add_post'
+            ) }}",
+
+        deleteBase:
+            "{{ url_for(
+                'main.personal_timeline_delete',
+                timeline_id='__ID__'
+            ) }}",
+
+        editBase:
+            "{{ url_for(
+                'main.personal_timeline_edit',
+                timeline_id='__ID__'
+            ) }}"
+
+    };
+
+
+    window.PT = PT;
+
+    window.ptCurrentPersonId = null;
+
+
+    /* =====================================================
+       HTML ESCAPE
+    ====================================================== */
+
+    window.escapeHtml = function (value) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "";
+        }
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
+
+
+    /* =====================================================
+       SAFE TEXT
+    ====================================================== */
+
+    window.safeText = function (
+        value,
+        fallback = "—"
+    ) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return fallback;
+        }
+
+        const text =
+            String(value).trim();
+
+        return text
+            ? text
+            : fallback;
+    };
+
+
+    /* =====================================================
+       SET TEXT
+    ====================================================== */
+
+    window.setText = function (
+        id,
+        value
+    ) {
+
+        const element =
+            document.getElementById(id);
+
+        if (!element) {
+            return;
+        }
+
+        element.textContent =
+            value === null ||
+            value === undefined
+                ? "—"
+                : String(value);
+    };
+
+
+    /* =====================================================
+       CLEAN ID
+    ====================================================== */
+
+    window.cleanId = function (id) {
+
+        if (
+            id === null ||
+            id === undefined
+        ) {
+            return "";
+        }
+
+        let value =
+            String(id).trim();
+
+        value = value
+            .replace(
+                /^ObjectId\(['"]?/i,
+                ""
+            )
+            .replace(
+                /['"]?\)$/i,
+                ""
+            )
+            .trim();
+
+        return value;
+    };
+
+
+    /* =====================================================
+       FORMAT DATE
+    ====================================================== */
+
+    window.formatDate = function (
+        value
+    ) {
+
+        if (!value) {
+            return "—";
+        }
+
+        try {
+
+            const date =
+                new Date(value);
+
+            if (
+                Number.isNaN(
+                    date.getTime()
+                )
+            ) {
+                return String(value);
+            }
+
+            const options = {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            };
+
+            return new Intl.DateTimeFormat(
+                "en-US",
+                options
+            ).format(date);
+
+        } catch (error) {
+
+            return String(value);
+
+        }
+
+    };
+
+
+    /* =====================================================
+       EVENT TYPE
+    ====================================================== */
+
+    window.getEventType = function (
+        item
+    ) {
+
+        if (!item) {
+            return "Other";
+        }
+
+        const type =
+            String(
+                item.event_type ||
+                ""
+            ).trim();
+
+        if (
+            type.toLowerCase() ===
+            "other"
+        ) {
+
+            return safeText(
+                item.event_type_other,
+                "Other"
+            );
+        }
+
+        if (!type) {
+            return "Other";
+        }
+
+        return type
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, function (char) {
+                return char.toUpperCase();
+            });
+
+    };
+
+
+    /* =====================================================
+       PERSON / EVENT NAME
+    ====================================================== */
+
+    window.getItemName = function (
+        item
+    ) {
+
+        if (!item) {
+            return "Untitled Event";
+        }
+
+        return safeText(
+            item.display_name ||
+            item.title ||
+            item.parent_title ||
+            item.extracted_person_name,
+            "Untitled Event"
+        );
+
+    };
+
+
+    /* =====================================================
+       STATUS
+    ====================================================== */
+
+    window.normalizeStatus = function (
+        item
+    ) {
+
+        if (!item) {
+            return "ended";
+        }
+
+        if (
+            item.is_ongoing === true
+        ) {
+            return "ongoing";
+        }
+
+        const status =
+            String(
+                item.display_status ||
+                item.status ||
+                ""
+            )
+            .trim()
+            .toLowerCase();
+
+        if (
+            status === "ongoing"
+        ) {
+            return "ongoing";
+        }
+
+        return status || "ended";
+
+    };
+
+
+    window.statusLabel = function (
+        item
+    ) {
+
+        const status =
+            normalizeStatus(item);
+
+        return status
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, function (char) {
+                return char.toUpperCase();
+            });
+
+    };
+
+
+    window.statusClass = function (
+        item
+    ) {
+
+        const status =
+            normalizeStatus(item);
+
+        if (
+            status === "ongoing"
+        ) {
+            return "status-ongoing";
+        }
+
+        if (
+            status === "ended"
+        ) {
+            return "status-ended";
+        }
+
+        return "status-ended";
+
+    };
+
+
+    /* =====================================================
+       DURATION
+    ====================================================== */
+
+    window.durationText = function (
+        item
+    ) {
+
+        if (!item) {
+            return "—";
+        }
+
+        if (
+            item.duration_text &&
+            String(
+                item.duration_text
+            ).trim()
+        ) {
+
+            return String(
+                item.duration_text
+            ).trim();
+
+        }
+
+        const years =
+            Number(
+                item.duration_years ||
+                0
+            );
+
+        const months =
+            Number(
+                item.duration_months ||
+                0
+            );
+
+        const days =
+            Number(
+                item.duration_days ||
+                0
+            );
+
+        const parts = [];
+
+
+        if (years > 0) {
+
+            parts.push(
+                years +
+                (
+                    years === 1
+                        ? " Year"
+                        : " Years"
+                )
+            );
+
+        }
+
+
+        if (months > 0) {
+
+            parts.push(
+                months +
+                (
+                    months === 1
+                        ? " Month"
+                        : " Months"
+                )
+            );
+
+        }
+
+
+        if (
+            days > 0 ||
+            parts.length === 0
+        ) {
+
+            parts.push(
+                days +
+                (
+                    days === 1
+                        ? " Day"
+                        : " Days"
+                )
+            );
+
+        }
+
+        return parts.join(" ");
+
+    };
+
+
+    /* =====================================================
+       MODAL
+    ====================================================== */
+
+    window.openModal = function (
+        id
+    ) {
+
+        const modal =
+            document.getElementById(id);
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.add(
+            "is-open"
+        );
+
+        modal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.style.overflow =
+            "hidden";
+
+    };
+
+
+    window.closeModal = function (
+        id
+    ) {
+
+        const modal =
+            document.getElementById(id);
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.remove(
+            "is-open"
+        );
+
+        modal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        const anyOpen =
+            document.querySelector(
+                ".pt-modal.is-open"
+            );
+
+        if (!anyOpen) {
+
+            document.body.style.overflow =
+                "";
+
+        }
+
+    };
+
+
+    /* =====================================================
+       LOADING
+    ====================================================== */
+
+    window.showLoading = function (
+        text = "Loading..."
+    ) {
+
+        const overlay =
+            document.getElementById(
+                "ptLoading"
+            );
+
+        const textElement =
+            document.getElementById(
+                "ptLoadingText"
+            );
+
+        if (textElement) {
+
+            textElement.textContent =
+                text;
+
+        }
+
+        if (overlay) {
+
+            overlay.classList.add(
+                "show"
+            );
+
+        }
+
+    };
+
+
+    window.hideLoading = function () {
+
+        const overlay =
+            document.getElementById(
+                "ptLoading"
+            );
+
+        if (overlay) {
+
+            overlay.classList.remove(
+                "show"
+            );
+
+        }
+
+    };
+
+
+    /* =====================================================
+       TOAST
+    ====================================================== */
+
+    window.showPtToast = function (
+        message,
+        type = "success"
+    ) {
+
+        const container =
+            document.getElementById(
+                "ptToastContainer"
+            );
+
+        if (!container) {
+            return;
+        }
+
+        const allowedTypes = [
+            "success",
+            "danger",
+            "warning",
+            "info"
+        ];
+
+        if (
+            !allowedTypes.includes(type)
+        ) {
+            type = "info";
+        }
+
+        let icon =
+            "fa-info-circle";
+
+        let title =
+            "Information";
+
+        if (type === "success") {
+
+            icon =
+                "fa-check-circle";
+
+            title =
+                "Success";
+
+        } else if (
+            type === "danger"
+        ) {
+
+            icon =
+                "fa-exclamation-circle";
+
+            title =
+                "Error";
+
+        } else if (
+            type === "warning"
+        ) {
+
+            icon =
+                "fa-exclamation-triangle";
+
+            title =
+                "Warning";
+
+        }
+
+        const toast =
+            document.createElement(
+                "div"
+            );
+
+        toast.className =
+            "pt-toast pt-toast-" +
+            type;
+
+        toast.innerHTML = `
+
+            <div class="pt-toast-icon">
+
+                <i class="fa ${icon}"></i>
+
+            </div>
+
+            <div class="pt-toast-content">
+
+                <div class="pt-toast-title">
+                    ${escapeHtml(title)}
+                </div>
+
+                <div class="pt-toast-message">
+                    ${escapeHtml(message)}
+                </div>
+
+            </div>
+
+        `;
+
+        container.appendChild(
+            toast
+        );
+
+        setTimeout(
+            function () {
+
+                toast.style.opacity =
+                    "0";
+
+                toast.style.transform =
+                    "translateY(10px)";
+
+                setTimeout(
+                    function () {
+
+                        toast.remove();
+
+                    },
+                    250
+                );
+
+            },
+            4000
+        );
+
+    };
+
+
+    /* =====================================================
+       NORMALIZE API RESPONSE
+    ====================================================== */
+
+    window.normalizeApiResponse = function (
+        payload
+    ) {
+
+        let root =
+            payload;
+
+        if (
+            payload &&
+            payload.data &&
+            typeof payload.data === "object" &&
+            !Array.isArray(
+                payload.data
+            )
+        ) {
+
+            root =
+                payload.data;
+
+        }
+
+        let primary =
+            root?.record ||
+            root?.timeline ||
+            root?.item ||
+            null;
+
+        let records =
+            root?.records ||
+            root?.timelines ||
+            root?.related_records ||
+            root?.related_timelines ||
+            [];
+
+        if (
+            !Array.isArray(records) &&
+            Array.isArray(
+                root?.data
+            )
+        ) {
+
+            records =
+                root.data;
+
+        }
+
+        if (
+            !Array.isArray(records)
+        ) {
+
+            records = [];
+
+        }
+
+        if (
+            !primary &&
+            root &&
+            typeof root === "object" &&
+            (
+                root._id ||
+                root.id ||
+                root.title
+            )
+        ) {
+
+            primary =
+                root;
+
+        }
+
+        if (
+            Array.isArray(payload)
+        ) {
+
+            records =
+                payload;
+
+            primary =
+                payload.length
+                    ? payload[0]
+                    : null;
+
+        }
+
+        if (primary) {
+
+            const primaryId =
+                cleanId(
+                    primary._id ||
+                    primary.id
+                );
+
+            const exists =
+                records.some(
+                    function (item) {
+
+                        const itemId =
+                            cleanId(
+                                item?._id ||
+                                item?.id
+                            );
+
+                        return (
+                            itemId &&
+                            itemId ===
+                            primaryId
+                        );
+
+                    }
+                );
+
+            if (!exists) {
+
+                records = [
+                    primary,
+                    ...records
+                ];
+
+            }
+
+        }
+
+        return {
+
+            primary,
+
+            records,
+
+            stats:
+                root?.stats ||
+                payload?.stats ||
+                {},
+
+            person:
+                root?.person ||
+                payload?.person ||
+                {}
+
+        };
+
+    };
+
+
+    /* =====================================================
+       OPEN DETAIL / FULL PERSON REPORT
+    ====================================================== */
+
+    window.openDetailModal = async function (
+        id
+    ) {
+
+        const timelineId =
+            cleanId(id);
+
+        if (!timelineId) {
+
+            showPtToast(
+                "Timeline ID is missing.",
+                "danger"
+            );
+
+            return;
+
+        }
+
+        window.ptCurrentPersonId =
+            timelineId;
+
+        openModal(
+            "timelineDetailModal"
+        );
+
+
+        const report =
+            document.getElementById(
+                "ptFullPersonReport"
+            );
+
+        if (report) {
+
+            report.innerHTML = `
+
+                <div class="pt-report-loading">
+
+                    <div class="pt-spinner"></div>
+
+                    <div>
+                        Loading complete person report...
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/personal-timeline/" +
+                    encodeURIComponent(
+                        timelineId
+                    ),
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "Accept":
+                                "application/json",
+
+                            "X-Requested-With":
+                                "XMLHttpRequest"
+                        },
+
+                        credentials:
+                            "same-origin"
+                    }
+                );
+
+
+            const payload =
+                await response.json();
+
+
+            if (
+                !response.ok ||
+                !payload.success
+            ) {
+
+                throw new Error(
+                    payload.message ||
+                    "Unable to load person report."
+                );
+
+            }
+
+
+            const normalized =
+                normalizeApiResponse(
+                    payload
+                );
+
+
+            const primary =
+                normalized.primary ||
+                {};
+
+
+            const records =
+                normalized.records ||
+                [];
+
+
+            const stats =
+                normalized.stats ||
+                {};
+
+
+            /* ==========================================
+               PRIMARY RECORD
+            =========================================== */
+
+            setText(
+                "detail_title",
+                getItemName(primary)
+            );
+
+            setText(
+                "detail_reaction",
+                safeText(
+                    primary.reaction
+                )
+            );
+
+            setText(
+                "detail_category",
+                safeText(
+                    primary.category
+                )
+            );
+
+            setText(
+                "detail_event_type",
+                getEventType(primary)
+            );
+
+            setText(
+                "detail_status",
+                statusLabel(primary)
+            );
+
+            setText(
+                "detail_start_date",
+                formatDate(
+                    primary.start_date
+                )
+            );
+
+            setText(
+                "detail_end_date",
+                primary.end_date
+                    ? formatDate(
+                        primary.end_date
+                    )
+                    : "Ongoing"
+            );
+
+            setText(
+                "duration_text",
+                durationText(primary)
+            );
+
+            setText(
+                "detail_days",
+                String(
+                    primary.duration_total_days ||
+                    0
+                )
+            );
+
+            setText(
+                "detail_description",
+                safeText(
+                    primary.description
+                )
+            );
+
+            setText(
+                "detail_notes",
+                safeText(
+                    primary.notes
+                )
+            );
+
+
+            /* ==========================================
+               ALL PERSON RECORDS
+            =========================================== */
+
+            buildPersonReport(
+                records,
+                primary,
+                stats
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Personal timeline detail error:",
+                error
+            );
+
+
+            if (report) {
+
+                report.innerHTML = `
+
+                    <div class="pt-report-error">
+
+                        <div class="pt-error-icon">
+
+                            <i class="fa fa-exclamation-triangle"></i>
+
+                        </div>
+
+                        <h4>
+                            Unable to Load Report
+                        </h4>
+
+                        <p>
+                            ${escapeHtml(
+                                error.message ||
+                                "Something went wrong."
+                            )}
+                        </p>
+
+                        <button
+                            type="button"
+                            class="pt-btn pt-btn-primary"
+                            onclick="
+                                openDetailModal(
+                                    '${escapeHtml(
+                                        timelineId
+                                    )}'
+                                )
+                            "
+                        >
+
+                            <i class="fa fa-refresh"></i>
+
+                            Try Again
+
+                        </button>
+
+                    </div>
+
+                `;
+
+            }
+
+
+            showPtToast(
+                error.message ||
+                "Unable to load person report.",
+                "danger"
+            );
+
+        }
+
+    };
+
+
+    /* =====================================================
+       BUILD PERSON REPORT
+    ====================================================== */
+
+    window.buildPersonReport = function (
+        records,
+        primary,
+        stats
+    ) {
+
+        const container =
+            document.getElementById(
+                "ptFullPersonReport"
+            );
+
+        if (!container) {
+            return;
+        }
+
+
+        records =
+            Array.isArray(records)
+                ? [...records]
+                : [];
+
+
+        /* ==========================================
+           SORT NEWEST FIRST
+        =========================================== */
+
+        records.sort(
+            function (a, b) {
+
+                const dateA =
+                    new Date(
+                        a.start_date ||
+                        a.created_at ||
+                        0
+                    ).getTime();
+
+                const dateB =
+                    new Date(
+                        b.start_date ||
+                        b.created_at ||
+                        0
+                    ).getTime();
+
+                return dateB - dateA;
+
+            }
+        );
+
+
+        /* ==========================================
+           STATS
+        =========================================== */
+
+        const totalRecords =
+            Number(
+                stats.total_records ??
+                records.length
+            );
+
+
+        const ongoing =
+            Number(
+                stats.ongoing ??
+                records.filter(
+                    function (item) {
+
+                        return (
+                            normalizeStatus(
+                                item
+                            ) ===
+                            "ongoing"
+                        );
+
+                    }
+                ).length
+            );
+
+
+        const ended =
+            Number(
+                stats.ended ??
+                records.filter(
+                    function (item) {
+
+                        return (
+                            normalizeStatus(
+                                item
+                            ) !==
+                            "ongoing"
+                        );
+
+                    }
+                ).length
+            );
+
+
+        const totalDays =
+            Number(
+                stats.total_days ??
+                records.reduce(
+                    function (
+                        total,
+                        item
+                    ) {
+
+                        return (
+                            total +
+                            Number(
+                                item.duration_total_days ||
+                                0
+                            )
+                        );
+
+                    },
+                    0
+                )
+            );
+
+
+        const personName =
+            getItemName(
+                primary
+            );
+
+
+        /* ==========================================
+           ROWS
+        =========================================== */
+
+        let rows = "";
+
+
+        records.forEach(
+            function (
+                item,
+                index
+            ) {
+
+                const id =
+                    cleanId(
+                        item._id ||
+                        item.id
+                    );
+
+
+                const title =
+                    getItemName(
+                        item
+                    );
+
+
+                const reaction =
+                    safeText(
+                        item.reaction
+                    );
+
+
+                const category =
+                    safeText(
+                        item.category
+                    );
+
+
+                const eventType =
+                    getEventType(
+                        item
+                    );
+
+
+                const startDate =
+                    formatDate(
+                        item.start_date
+                    );
+
+
+                const endDate =
+                    item.end_date
+                        ? formatDate(
+                            item.end_date
+                        )
+                        : "Ongoing";
+
+
+                const duration =
+                    durationText(
+                        item
+                    );
+
+
+                const status =
+                    normalizeStatus(
+                        item
+                    );
+
+
+                const statusText =
+                    statusLabel(
+                        item
+                    );
+
+
+                const description =
+                    safeText(
+                        item.description,
+                        ""
+                    );
+
+
+                rows += `
+
+                    <tr
+                        data-report-row="true"
+                        data-person-record-id="${escapeHtml(id)}"
+                        data-person-record-name="${escapeHtml(title)}"
+                    >
+
+                        <!-- NUMBER -->
+
+                        <td class="pt-report-number">
+                            ${index + 1}
+                        </td>
+
+
+                        <!-- EVENT -->
+
+                        <td class="pt-report-event-cell">
+
+                            <div class="pt-report-event">
+
+                                <div class="pt-report-event-icon">
+
+                                    <i class="fa fa-calendar-check-o"></i>
+
+                                </div>
+
+
+                                <div class="pt-report-event-info">
+
+                                    <strong>
+                                        ${escapeHtml(title)}
+                                    </strong>
+
+                                    ${
+                                        description
+                                            ? `
+                                                <span>
+                                                    ${escapeHtml(
+                                                        description.length > 80
+                                                            ? description.substring(
+                                                                0,
+                                                                80
+                                                            ) + "..."
+                                                            : description
+                                                    )}
+                                                </span>
+                                            `
+                                            : ""
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- REACTION -->
+
+                        <td>
+
+                            <span
+                                class="pt-reaction-cell"
+                                title="${escapeHtml(reaction)}"
+                            >
+                                ${escapeHtml(reaction)}
+                            </span>
+
+                        </td>
+
+
+                        <!-- CATEGORY -->
+
+                        <td>
+
+                            <span class="pt-category-badge">
+
+                                ${escapeHtml(
+                                    category
+                                )}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- EVENT TYPE -->
+
+                        <td>
+
+                            <span class="pt-event-type">
+
+                                ${escapeHtml(
+                                    eventType
+                                )}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- START DATE -->
+
+                        <td class="pt-date-cell">
+
+                            ${
+                                startDate !== "—"
+                                    ? escapeHtml(
+                                        startDate
+                                    )
+                                    : "—"
+                            }
+
+                        </td>
+
+
+                        <!-- END DATE -->
+
+                        <td class="pt-date-cell">
+
+                            ${
+                                item.end_date
+                                    ? escapeHtml(
+                                        endDate
+                                    )
+                                    : `
+                                        <span class="pt-ongoing-date">
+                                            Ongoing
+                                        </span>
+                                    `
+                            }
+
+                        </td>
+
+
+                        <!-- DURATION -->
+
+                        <td>
+
+                            <span class="pt-duration-cell">
+
+                                ${escapeHtml(
+                                    duration
+                                )}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            <span
+                                class="
+                                    pt-report-status
+                                    ${statusClass(item)}
+                                "
+                            >
+
+                                <span class="pt-status-dot"></span>
+
+                                ${escapeHtml(
+                                    statusText
+                                )}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="pt-report-actions">
+
+                                <button
+                                    type="button"
+                                    class="
+                                        pt-report-action
+                                        pt-report-edit
+                                    "
+                                    data-report-edit="true"
+                                    data-timeline-id="${escapeHtml(id)}"
+                                    title="Edit this record"
+                                >
+
+                                    <i class="fa fa-pencil"></i>
+
+                                </button>
+
+
+                                <button
+                                    type="button"
+                                    class="
+                                        pt-report-action
+                                        pt-report-delete
+                                    "
+                                    data-report-delete="true"
+                                    data-timeline-id="${escapeHtml(id)}"
+                                    data-timeline-name="${escapeHtml(title)}"
+                                    title="Delete this record"
+                                >
+
+                                    <i class="fa fa-trash"></i>
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        );
+
+
+        /* ==========================================
+           EMPTY
+        =========================================== */
+
+        if (!rows) {
+
+            rows = `
+
+                <tr>
+
+                    <td
+                        colspan="10"
+                        class="pt-report-empty-cell"
+                    >
+
+                        <div class="pt-report-empty">
+
+                            <div class="pt-empty-icon">
+
+                                <i class="fa fa-folder-open-o"></i>
+
+                            </div>
+
+                            <h4>
+                                No Timeline Records
+                            </h4>
+
+                            <p>
+                                No records were found
+                                for this person.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+
+        /* ==========================================
+           REPORT HTML
+        =========================================== */
+
+        container.innerHTML = `
+
+            <div
+                class="pt-person-report"
+                data-person-report="true"
+            >
+
+                <!-- =================================
+                     PERSON HEADER
+                ================================== -->
+
+                <div class="pt-person-report-header">
+
+                    <div class="pt-person-report-identity">
+
+                        <div class="pt-person-avatar">
+
+                            ${escapeHtml(
+                                (
+                                    personName ||
+                                    "?"
+                                )
+                                .charAt(0)
+                                .toUpperCase()
+                            )}
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="pt-report-label">
+                                FULL PERSON REPORT
+                            </span>
+
+                            <h3>
+                                ${escapeHtml(
+                                    personName
+                                )}
+                            </h3>
+
+                            <p>
+                                Complete personal timeline
+                                history.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        <button
+                            type="button"
+                            class="pt-report-refresh-btn"
+                            onclick="
+                                openDetailModal(
+                                    '${escapeHtml(
+                                        window.ptCurrentPersonId ||
+                                        ""
+                                    )}'
+                                )
+                            "
+                        >
+
+                            <i class="fa fa-refresh"></i>
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     STATS
+                ================================== -->
+
+                <div class="pt-person-stat-grid">
+
+                    <div class="pt-person-stat">
+
+                        <div class="pt-person-stat-icon">
+
+                            <i class="fa fa-list-alt"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Total Records
+                            </span>
+
+                            <strong>
+                                ${totalRecords}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pt-person-stat">
+
+                        <div class="pt-person-stat-icon">
+
+                            <i class="fa fa-spinner"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Ongoing
+                            </span>
+
+                            <strong>
+                                ${ongoing}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pt-person-stat">
+
+                        <div class="pt-person-stat-icon">
+
+                            <i class="fa fa-check-circle"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Ended
+                            </span>
+
+                            <strong>
+                                ${ended}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pt-person-stat">
+
+                        <div class="pt-person-stat-icon">
+
+                            <i class="fa fa-clock-o"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Total Days
+                            </span>
+
+                            <strong>
+                                ${totalDays}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     TOOLBAR
+                ================================== -->
+
+                <div class="pt-report-toolbar">
+
+                    <div class="pt-report-toolbar-title">
+
+                        <i class="fa fa-history"></i>
+
+                        <span>
+                            All Timeline Records
+                        </span>
+
+                        <b>
+                            ${totalRecords}
+                        </b>
+
+                    </div>
+
+
+                    <div class="pt-report-filters">
+
+                        <div class="pt-report-search">
+
+                            <i class="fa fa-search"></i>
+
+                            <input
+                                type="text"
+                                id="ptPersonReportSearch"
+                                placeholder="Search records..."
+                                autocomplete="off"
+                            >
+
+                        </div>
+
+
+                        <select
+                            id="ptPersonReportStatus"
+                            class="pt-report-status-filter"
+                        >
+
+                            <option value="">
+                                All Status
+                            </option>
+
+                            <option value="ongoing">
+                                Ongoing
+                            </option>
+
+                            <option value="ended">
+                                Ended
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     TABLE
+                ================================== -->
+
+                <div class="pt-report-table-wrapper">
+
+                    <table class="pt-report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    #
+                                </th>
+
+                                <th>
+                                    Event
+                                </th>
+
+                                <th>
+                                    Reaction
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Event Type
+                                </th>
+
+                                <th>
+                                    Start Date
+                                </th>
+
+                                <th>
+                                    End Date
+                                </th>
+
+                                <th>
+                                    Duration
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody
+                            id="ptPersonReportTableBody"
+                        >
+
+                            ${rows}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- FILTER EMPTY -->
+
+                <div
+                    id="ptPersonReportNoFilterResults"
+                    class="pt-report-filter-empty"
+                >
+
+                    <i class="fa fa-search"></i>
+
+                    <strong>
+                        No matching records
+                    </strong>
+
+                    <span>
+                        Try another search or status.
+                    </span>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        /* ==========================================
+           CLIENT FILTER
+        =========================================== */
+
+        const searchInput =
+            document.getElementById(
+                "ptPersonReportSearch"
+            );
+
+
+        const statusFilter =
+            document.getElementById(
+                "ptPersonReportStatus"
+            );
+
+
+        function filterPersonTable() {
+
+            const searchValue = (
+                searchInput?.value ||
+                ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+            const statusValue = (
+                statusFilter?.value ||
+                ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+            const tableRows =
+                container.querySelectorAll(
+                    "#ptPersonReportTableBody tr[data-report-row]"
+                );
+
+
+            let visibleCount =
+                0;
+
+
+            tableRows.forEach(
+                function (row) {
+
+                    const rowText =
+                        row.textContent
+                            .toLowerCase();
+
+
+                    const rowId =
+                        (
+                            row.dataset
+                                .personRecordId ||
+                            ""
+                        )
+                        .toLowerCase();
+
+
+                    const matchesSearch =
+                        !searchValue ||
+                        rowText.includes(
+                            searchValue
+                        ) ||
+                        rowId.includes(
+                            searchValue
+                        );
+
+
+                    let matchesStatus =
+                        true;
+
+
+                    if (statusValue) {
+
+                        const statusElement =
+                            row.querySelector(
+                                ".pt-report-status"
+                            );
+
+
+                        const rowStatus =
+                            (
+                                statusElement
+                                    ?.textContent ||
+                                ""
+                            )
+                            .trim()
+                            .toLowerCase();
+
+
+                        matchesStatus =
+                            rowStatus ===
+                            statusValue;
+
+                    }
+
+
+                    const visible =
+                        matchesSearch &&
+                        matchesStatus;
+
+
+                    row.style.display =
+                        visible
+                            ? ""
+                            : "none";
+
+
+                    if (visible) {
+
+                        visibleCount++;
+
+                    }
+
+                }
+            );
+
+
+            const empty =
+                document.getElementById(
+                    "ptPersonReportNoFilterResults"
+                );
+
+
+            if (empty) {
+
+                empty.style.display =
+                    visibleCount === 0 &&
+                    tableRows.length > 0
+                        ? "flex"
+                        : "none";
+
+            }
+
+        }
+
+
+        if (searchInput) {
+
+            searchInput.addEventListener(
+                "input",
+                filterPersonTable
+            );
+
+        }
+
+
+        if (statusFilter) {
+
+            statusFilter.addEventListener(
+                "change",
+                filterPersonTable
+            );
+
+        }
+
+    };
+
+
+    /* =====================================================
+       ADD MODAL
+    ====================================================== */
+
+    window.openAddModal = function () {
+
+        const form =
+            document.getElementById(
+                "timelineForm"
+            );
+
+        if (!form) {
+            return;
+        }
+
+
+        form.reset();
+
+
+        form.action =
+            PT.addUrl;
+
+
+        document.getElementById(
+            "timelineModalTitle"
+        ).textContent =
+            "Add Timeline";
+
+
+        document.getElementById(
+            "timelineModalSubtitle"
+        ).textContent =
+            "Create a new personal timeline record.";
+
+
+        document.getElementById(
+            "timelineSubmitText"
+        ).textContent =
+            "Save Timeline";
+
+
+        const icon =
+            document.getElementById(
+                "timelineSubmitIcon"
+            );
+
+        if (icon) {
+
+            icon.className =
+                "fa fa-save";
+
+        }
+
+
+        setValue(
+            "timeline_reaction",
+            "😊"
+        );
+
+
+        setValue(
+            "timelineReactionDisplay",
+            "😊"
+        );
+
+
+        updateOtherEventType();
+
+
+        updateCounters();
+
+
+        openModal(
+            "timelineFormModal"
+        );
+
+    };
+
+
+    /* =====================================================
+       SET VALUE
+    ====================================================== */
+
+    window.setValue = function (
+        id,
+        value
+    ) {
+
+        const element =
+            document.getElementById(id);
+
+        if (!element) {
+            return;
+        }
+
+        element.value =
+            value === null ||
+            value === undefined
+                ? ""
+                : value;
+
+    };
+
+
+    /* =====================================================
+       NORMALIZE DATE INPUT
+    ====================================================== */
+
+    window.normalizeDateInput = function (
+        value
+    ) {
+
+        if (!value) {
+            return "";
+        }
+
+        const text =
+            String(value);
+
+        if (
+            /^\d{4}-\d{2}-\d{2}$/
+                .test(text)
+        ) {
+            return text;
+        }
+
+        const date =
+            new Date(text);
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+            return "";
+        }
+
+        const year =
+            date.getFullYear();
+
+        const month =
+            String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+        const day =
+            String(
+                date.getDate()
+            ).padStart(2, "0");
+
+        return (
+            year +
+            "-" +
+            month +
+            "-" +
+            day
+        );
+
+    };
+
+
+    /* =====================================================
+       EDIT MODAL
+    ====================================================== */
+
+    window.openEditModal = async function (
+        id
+    ) {
+
+        const timelineId =
+            cleanId(id);
+
+        if (!timelineId) {
+
+            showPtToast(
+                "Timeline ID is missing.",
+                "danger"
+            );
+
+            return;
+
+        }
+
+
+        closeModal(
+            "timelineDetailModal"
+        );
+
+
+        showLoading(
+            "Loading timeline..."
+        );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/personal-timeline/" +
+                    encodeURIComponent(
+                        timelineId
+                    ),
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "Accept":
+                                "application/json",
+
+                            "X-Requested-With":
+                                "XMLHttpRequest"
+                        },
+
+                        credentials:
+                            "same-origin"
+                    }
+                );
+
+
+            const payload =
+                await response.json();
+
+
+            if (
+                !response.ok ||
+                !payload.success
+            ) {
+
+                throw new Error(
+                    payload.message ||
+                    "Unable to load timeline."
+                );
+
+            }
+
+
+            const normalized =
+                normalizeApiResponse(
+                    payload
+                );
+
+
+            const item =
+                normalized.primary ||
+                (
+                    normalized.records &&
+                    normalized.records[0]
+                );
+
+
+            if (!item) {
+
+                throw new Error(
+                    "Timeline record was not found."
+                );
+
+            }
+
+
+            /* ==========================================
+               FORM ACTION
+            =========================================== */
+
+            const form =
+                document.getElementById(
+                    "timelineForm"
+                );
+
+
+            form.action =
+                PT.editBase.replace(
+                    "__ID__",
+                    encodeURIComponent(
+                        timelineId
+                    )
+                );
+
+
+            /* ==========================================
+               TITLE
+            =========================================== */
+
+            setValue(
+                "timeline_title",
+                item.title || ""
+            );
+
+
+            /* ==========================================
+               CATEGORY
+            =========================================== */
+
+            setValue(
+                "timeline_category",
+                item.category ||
+                "personal"
+            );
+
+
+            /* ==========================================
+               EVENT TYPE
+            =========================================== */
+
+            setValue(
+                "timeline_event_type",
+                item.event_type ||
+                "other"
+            );
+
+
+            setValue(
+                "timeline_event_type_other",
+                item.event_type_other ||
+                ""
+            );
+
+
+            updateOtherEventType();
+
+
+            /* ==========================================
+               REACTION
+            =========================================== */
+
+            const reaction =
+                item.reaction ||
+                "😊";
+
+
+            setValue(
+                "timeline_reaction",
+                reaction
+            );
+
+
+            const reactionDisplay =
+                document.getElementById(
+                    "timelineReactionDisplay"
+                );
+
+
+            if (reactionDisplay) {
+
+                reactionDisplay.textContent =
+                    reaction;
+
+            }
+
+
+            /* ==========================================
+               STATUS
+            =========================================== */
+
+            setValue(
+                "timeline_status",
+                item.status ||
+                "ongoing"
+            );
+
+
+            /* ==========================================
+               DATES
+            =========================================== */
+
+            setValue(
+                "timeline_start_date",
+                normalizeDateInput(
+                    item.start_date
+                )
+            );
+
+
+            setValue(
+                "timeline_end_date",
+                normalizeDateInput(
+                    item.end_date
+                )
+            );
+
+
+            /* ==========================================
+               DESCRIPTION
+            =========================================== */
+
+            setValue(
+                "timeline_description",
+                item.description ||
+                ""
+            );
+
+
+            /* ==========================================
+               NOTES
+            =========================================== */
+
+            setValue(
+                "timeline_notes",
+                item.notes ||
+                ""
+            );
+
+
+            /* ==========================================
+               MODAL TITLE
+            =========================================== */
+
+            document.getElementById(
+                "timelineModalTitle"
+            ).textContent =
+                "Edit Timeline";
+
+
+            document.getElementById(
+                "timelineModalSubtitle"
+            ).textContent =
+                "Update this personal timeline record.";
+
+
+            document.getElementById(
+                "timelineSubmitText"
+            ).textContent =
+                "Update Timeline";
+
+
+            const icon =
+                document.getElementById(
+                    "timelineSubmitIcon"
+                );
+
+
+            if (icon) {
+
+                icon.className =
+                    "fa fa-save";
+
+            }
+
+
+            updateCounters();
+
+
+            openModal(
+                "timelineFormModal"
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Edit timeline error:",
+                error
+            );
+
+
+            showPtToast(
+                error.message ||
+                "Unable to load timeline.",
+                "danger"
+            );
+
+        } finally {
+
+            hideLoading();
+
+        }
+
+    };
+
+
+    /* =====================================================
+       DELETE MODAL
+    ====================================================== */
+
+    window.openDeleteModal = function (
+        id,
+        name
+    ) {
+
+        const timelineId =
+            cleanId(id);
+
+
+        if (!timelineId) {
+
+            showPtToast(
+                "Timeline ID is missing.",
+                "danger"
+            );
+
+            return;
+
+        }
+
+
+        const form =
+            document.getElementById(
+                "deleteTimelineForm"
+            );
+
+
+        if (!form) {
+            return;
+        }
+
+
+        form.action =
+            PT.deleteBase.replace(
+                "__ID__",
+                encodeURIComponent(
+                    timelineId
+                )
+            );
+
+
+        const nameElement =
+            document.getElementById(
+                "deleteTimelineName"
+            );
+
+
+        if (nameElement) {
+
+            nameElement.textContent =
+                name ||
+                "This timeline record";
+
+        }
+
+
+        openModal(
+            "timelineDeleteModal"
+        );
+
+    };
+
+
+    /* =====================================================
+       OTHER EVENT TYPE
+    ====================================================== */
+
+    window.updateOtherEventType = function () {
+
+        const select =
+            document.getElementById(
+                "timeline_event_type"
+            );
+
+
+        const custom =
+            document.getElementById(
+                "timelineCustomEvent"
+            );
+
+
+        const input =
+            document.getElementById(
+                "timeline_event_type_other"
+            );
+
+
+        if (
+            !select ||
+            !custom
+        ) {
+            return;
+        }
+
+
+        if (
+            select.value ===
+            "other"
+        ) {
+
+            custom.classList.add(
+                "show"
+            );
+
+
+            if (input) {
+
+                input.required =
+                    true;
+
+            }
+
+        } else {
+
+            custom.classList.remove(
+                "show"
+            );
+
+
+            if (input) {
+
+                input.required =
+                    false;
+
+            }
+
+        }
+
+    };
+
+
+    /* =====================================================
+       REACTIONS
+    ====================================================== */
+
+    const reactions = [
+        "😊",
+        "❤️",
+        "😂",
+        "😍",
+        "😎",
+        "🙂",
+        "😢",
+        "😡",
+        "🤝",
+        "🙏",
+        "🔥",
+        "⭐",
+        "💯",
+        "👍",
+        "👎",
+        "😐"
+    ];
+
+
+    let reactionIndex = 0;
+
+
+    window.cycleReaction = function () {
+
+        const current =
+            document.getElementById(
+                "timeline_reaction"
+            )?.value;
+
+
+        const currentIndex =
+            reactions.indexOf(
+                current
+            );
+
+
+        if (currentIndex >= 0) {
+
+            reactionIndex =
+                (
+                    currentIndex + 1
+                ) %
+                reactions.length;
+
+        } else {
+
+            reactionIndex = 0;
+
+        }
+
+
+        const reaction =
+            reactions[
+                reactionIndex
+            ];
+
+
+        setValue(
+            "timeline_reaction",
+            reaction
+        );
+
+
+        const display =
+            document.getElementById(
+                "timelineReactionDisplay"
+            );
+
+
+        if (display) {
+
+            display.textContent =
+                reaction;
+
+        }
+
+    };
+
+
+    /* =====================================================
+       COUNTERS
+    ====================================================== */
+
+    window.updateCounters = function () {
+
+        const description =
+            document.getElementById(
+                "timeline_description"
+            );
+
+
+        const notes =
+            document.getElementById(
+                "timeline_notes"
+            );
+
+
+        const descriptionCount =
+            document.getElementById(
+                "timelineDescriptionCount"
+            );
+
+
+        const notesCount =
+            document.getElementById(
+                "timelineNotesCount"
+            );
+
+
+        if (
+            description &&
+            descriptionCount
+        ) {
+
+            descriptionCount.textContent =
+                description.value.length;
+
+        }
+
+
+        if (
+            notes &&
+            notesCount
+        ) {
+
+            notesCount.textContent =
+                notes.value.length;
+
+        }
+
+    };
+
+
+    /* =====================================================
+       VALIDATE FORM
+    ====================================================== */
+
+    window.validateTimelineForm = function () {
+
+        const title =
+            document.getElementById(
+                "timeline_title"
+            );
+
+
+        const startDate =
+            document.getElementById(
+                "timeline_start_date"
+            );
+
+
+        const endDate =
+            document.getElementById(
+                "timeline_end_date"
+            );
+
+
+        const eventType =
+            document.getElementById(
+                "timeline_event_type"
+            );
+
+
+        const otherType =
+            document.getElementById(
+                "timeline_event_type_other"
+            );
+
+
+        if (
+            !title ||
+            !title.value.trim()
+        ) {
+
+            showPtToast(
+                "Please enter the person or event name.",
+                "danger"
+            );
+
+            title?.focus();
+
+            return false;
+
+        }
+
+
+        if (
+            !startDate ||
+            !startDate.value
+        ) {
+
+            showPtToast(
+                "Please select the start date.",
+                "danger"
+            );
+
+            startDate?.focus();
+
+            return false;
+
+        }
+
+
+        if (
+            endDate &&
+            endDate.value &&
+            startDate.value &&
+            endDate.value <
+            startDate.value
+        ) {
+
+            showPtToast(
+                "End date cannot be before start date.",
+                "danger"
+            );
+
+            endDate.focus();
+
+            return false;
+
+        }
+
+
+        if (
+            eventType &&
+            eventType.value ===
+            "other"
+        ) {
+
+            if (
+                !otherType ||
+                !otherType.value.trim()
+            ) {
+
+                showPtToast(
+                    "Please enter the custom event type.",
+                    "danger"
+                );
+
+                otherType?.focus();
+
+                return false;
+
+            }
+
+
+            if (
+                otherType.value.trim()
+                    .length < 2
+            ) {
+
+                showPtToast(
+                    "Custom event type must contain at least 2 characters.",
+                    "danger"
+                );
+
+                otherType.focus();
+
+                return false;
+
+            }
+
+        }
+
+
+        return true;
+
+    };
+
+
+    /* =====================================================
+       DELETE ALL CONFIRM
+    ====================================================== */
+
+    window.confirmDeleteAllTimeline =
+        function () {
+
+            return window.confirm(
+                "Are you sure you want to delete ALL personal timeline records? This action cannot be undone."
+            );
+
+        };
+
+
+    /* =====================================================
+       REPORT EDIT / DELETE EVENT DELEGATION
+    ====================================================== */
+
+    document.addEventListener(
+        "click",
+        function (event) {
+
+            /* ==========================================
+               REPORT EDIT
+            =========================================== */
+
+            const reportEdit =
+                event.target.closest(
+                    "[data-report-edit]"
+                );
+
+
+            if (reportEdit) {
+
+                event.preventDefault();
+
+
+                const timelineId =
+                    reportEdit.dataset
+                        .timelineId;
+
+
+                if (!timelineId) {
+                    return;
+                }
+
+
+                closeModal(
+                    "timelineDetailModal"
+                );
+
+
+                openEditModal(
+                    timelineId
+                );
+
+
+                return;
+
+            }
+
+
+            /* ==========================================
+               REPORT DELETE
+            =========================================== */
+
+            const reportDelete =
+                event.target.closest(
+                    "[data-report-delete]"
+                );
+
+
+            if (reportDelete) {
+
+                event.preventDefault();
+
+
+                const timelineId =
+                    reportDelete.dataset
+                        .timelineId;
+
+
+                const timelineName =
+                    reportDelete.dataset
+                        .timelineName ||
+                    "this timeline record";
+
+
+                if (!timelineId) {
+                    return;
+                }
+
+
+                closeModal(
+                    "timelineDetailModal"
+                );
+
+
+                openDeleteModal(
+                    timelineId,
+                    timelineName
+                );
+
+
+                return;
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       FORM SUBMIT
+    ====================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            /* ==========================================
+               EVENT TYPE
+            =========================================== */
+
+            const eventType =
+                document.getElementById(
+                    "timeline_event_type"
+                );
+
+
+            if (eventType) {
+
+                eventType.addEventListener(
+                    "change",
+                    updateOtherEventType
+                );
+
+            }
+
+
+            /* ==========================================
+               DESCRIPTION
+            =========================================== */
+
+            const description =
+                document.getElementById(
+                    "timeline_description"
+                );
+
+
+            if (description) {
+
+                description.addEventListener(
+                    "input",
+                    updateCounters
+                );
+
+            }
+
+
+            /* ==========================================
+               NOTES
+            =========================================== */
+
+            const notes =
+                document.getElementById(
+                    "timeline_notes"
+                );
+
+
+            if (notes) {
+
+                notes.addEventListener(
+                    "input",
+                    updateCounters
+                );
+
+            }
+
+
+            /* ==========================================
+               FORM
+            =========================================== */
+
+            const form =
+                document.getElementById(
+                    "timelineForm"
+                );
+
+
+            if (form) {
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        if (
+                            !validateTimelineForm()
+                        ) {
+
+                            event.preventDefault();
+
+                            return;
+
+                        }
+
+
+                        const button =
+                            document.getElementById(
+                                "timelineSubmitBtn"
+                            );
+
+
+                        const text =
+                            document.getElementById(
+                                "timelineSubmitText"
+                            );
+
+
+                        if (button) {
+
+                            button.disabled =
+                                true;
+
+                        }
+
+
+                        if (text) {
+
+                            text.textContent =
+                                "Saving...";
+
+                        }
+
+
+                        showLoading(
+                            "Saving timeline..."
+                        );
+
+                    }
+                );
+
+            }
+
+
+            /* ==========================================
+               DELETE FORM
+            =========================================== */
+
+            const deleteForm =
+                document.getElementById(
+                    "deleteTimelineForm"
+                );
+
+
+            if (deleteForm) {
+
+                deleteForm.addEventListener(
+                    "submit",
+                    function () {
+
+                        const button =
+                            document.getElementById(
+                                "deleteTimelineSubmit"
+                            );
+
+
+                        if (button) {
+
+                            button.disabled =
+                                true;
+
+                            button.innerHTML = `
+                                <i class="fa fa-spinner fa-spin"></i>
+                                Deleting...
+                            `;
+
+                        }
+
+
+                        showLoading(
+                            "Deleting timeline..."
+                        );
+
+                    }
+                );
+
+            }
+
+
+            /* ==========================================
+               IMPORT FILE
+            =========================================== */
+
+            const importFile =
+                document.getElementById(
+                    "ptImportFile"
+                );
+
+
+            if (importFile) {
+
+                importFile.addEventListener(
+                    "change",
+                    function () {
+
+                        if (
+                            this.files &&
+                            this.files.length
+                        ) {
+
+                            const file =
+                                this.files[0];
+
+
+                            const allowed =
+                                [
+                                    ".xlsx",
+                                    ".xls",
+                                    ".csv"
+                                ];
+
+
+                            const filename =
+                                file.name
+                                    .toLowerCase();
+
+
+                            const valid =
+                                allowed.some(
+                                    function (extension) {
+
+                                        return filename.endsWith(
+                                            extension
+                                        );
+
+                                    }
+                                );
+
+
+                            if (!valid) {
+
+                                showPtToast(
+                                    "Please select an Excel or CSV file.",
+                                    "danger"
+                                );
+
+                                this.value =
+                                    "";
+
+                                return;
+
+                            }
+
+
+                            showLoading(
+                                "Importing timeline..."
+                            );
+
+
+                            document.getElementById(
+                                "ptImportForm"
+                            ).submit();
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /* ==========================================
+               ESC KEY
+            =========================================== */
+
+            document.addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (
+                        event.key ===
+                        "Escape"
+                    ) {
+
+                        const openModalElement =
+                            document.querySelector(
+                                ".pt-modal.is-open"
+                            );
+
+
+                        if (
+                            openModalElement
+                        ) {
+
+                            closeModal(
+                                openModalElement.id
+                            );
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+            /* ==========================================
+               INITIAL COUNTERS
+            =========================================== */
+
+            updateCounters();
+
+
+            /* ==========================================
+               INITIAL OTHER EVENT
+            =========================================== */
+
+            updateOtherEventType();
+
+        }
+    );
+
+
+})();
+
+/* =====================================================
+   OPEN ADD MODAL SAFELY
+   Supports the server-provided modal value and the URL query.
+   The template stays on the timeline page; it does not navigate
+   to a separate GET /personal-timeline/add endpoint.
+===================================================== */
+(function () {
+    function openRequestedModal() {
+        let serverModal = "";
+        try {
+            serverModal = {{ modal|default('')|tojson }} || "";
+        } catch (error) {
+            serverModal = "";
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const queryModal = params.get("modal") || "";
+        const initialModal = serverModal || queryModal;
+
+        if (initialModal === "add" && typeof window.openAddModal === "function") {
+            window.openAddModal();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", openRequestedModal, { once: true });
+    } else {
+        openRequestedModal();
+    }
+})();
+
+</script>
+
+
+{% endblock %}

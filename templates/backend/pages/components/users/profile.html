@@ -1,115 +1,4256 @@
-{% extends 'backend/home/base.html' %}
+{% extends "backend/home/base.html" %}
 
-{% block title %}My Profile{% endblock %}
+{% block title %}
+    Profile
+{% endblock %}
 
 {% block content %}
 
 
-<!-- [ page-header ] start -->
-<div class="page-header">
-    <div class="page-header-left d-flex align-items-center">
-        <div class="page-header-title">
-            <h5 class="m-b-10">Users</h5>
-        </div>
-        <ul class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-            <li class="breadcrumb-item">Profile View</li>
-        </ul>
-    </div>
-    <div class="page-header-right ms-auto">
-        <div class="page-header-right-items">
-            <div class="d-flex d-md-none">
-                <a href="javascript:void(0)" class="page-header-right-close-toggle">
-                    <i class="feather-arrow-left me-2"></i>
-                    <span>Back</span>
-                </a>
+  <!-- [ page-header ] start -->
+            <div class="page-header">
+                <div class="page-header-left d-flex align-items-center">
+                    <div class="page-header-title">
+                        <h5 class="m-b-10">Profile Management</h5>
+                    </div>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Home</a></li>
+                        <li class="breadcrumb-item">Profile View</li>
+                    </ul>
+                </div>
+                <div class="page-header-right ms-auto">
+                    <div class="page-header-right-items">
+                        <div class="d-flex d-md-none">
+                            <a href="javascript:void(0)" class="page-header-right-close-toggle">
+                                <i class="feather-arrow-left me-2"></i>
+                                <span>Back</span>
+                            </a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
+                            <a href="javascript:void(0);" class="btn btn-icon btn-light-brand" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                <i class="feather-bar-chart"></i>
+                            </a>
+                            <div class="dropdown">
+                                <a class="btn btn-icon btn-light-brand" data-bs-toggle="dropdown" data-bs-offset="0, 10" data-bs-auto-close="outside">
+                                    <i class="feather-filter"></i>
+                                </a>
+                            
+                            </div>
+                           
+                            <a href="leads-create.html" class="btn btn-primary">
+                                <i class="feather-plus me-2"></i>
+                                <span>Create Lead</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="d-md-none d-flex align-items-center">
+                        <a href="javascript:void(0)" class="page-header-right-open-toggle">
+                            <i class="feather-align-right fs-20"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
-                <a href="javascript:void(0);" class="btn btn-light-brand successAlertMessage">
-                    <i class="feather-layers me-2"></i>
-                    <span>Save as Draft</span>
-                </a>
-                <a href="javascript:void(0);" class="btn btn-primary successAlertMessage">
-                    <i class="feather-user-plus me-2"></i>
-                    <span>Create Customer</span>
-                </a>
+            
+
+
+<style>
+
+/* ============================================================
+   PROFILE PAGE
+============================================================ */
+
+.profile-page {
+    width: 100%;
+    padding: 24px;
+}
+
+
+/* ============================================================
+   HEADER
+============================================================ */
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.profile-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-header-icon {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(6, 36, 95, 0.10);
+    color: #06245f;
+}
+
+.dark .profile-header-icon,
+[data-theme="dark"] .profile-header-icon {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.profile-header-title {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.profile-header-subtitle {
+    margin: 5px 0 0;
+
+    color: #777;
+    font-size: 13px;
+}
+
+.dark .profile-header-subtitle,
+[data-theme="dark"] .profile-header-subtitle {
+    color: #aaa;
+}
+
+
+/* ============================================================
+   GRID
+============================================================ */
+
+.profile-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(280px, 360px)
+        minmax(0, 1fr);
+
+    gap: 22px;
+
+    align-items: start;
+}
+
+
+/* ============================================================
+   CARD
+============================================================ */
+
+.profile-card {
+    background: #ffffff;
+
+    border: 1px solid #e9e9e9;
+
+    border-radius: 18px;
+
+    overflow: hidden;
+}
+
+.dark .profile-card,
+[data-theme="dark"] .profile-card {
+    background: #151515;
+    border-color: #292929;
+}
+
+.profile-card-header {
+    padding: 18px 20px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+}
+
+.dark .profile-card-header,
+[data-theme="dark"] .profile-card-header {
+    border-bottom-color: #292929;
+}
+
+.profile-card-title {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.profile-card-subtitle {
+    margin: 4px 0 0;
+
+    color: #888;
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   PROFILE INFORMATION
+============================================================ */
+
+.profile-info-card {
+    padding: 24px;
+}
+
+.profile-avatar-wrapper {
+    display: flex;
+    justify-content: center;
+
+    margin-bottom: 18px;
+}
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    border: 4px solid rgba(6, 36, 95, 0.10);
+
+    background: #f5f5f5;
+}
+
+.dark .profile-avatar,
+[data-theme="dark"] .profile-avatar {
+    background: #242424;
+    border-color: rgba(255, 255, 255, 0.10);
+}
+
+.profile-name {
+    text-align: center;
+
+    margin: 0;
+
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.profile-username {
+    text-align: center;
+
+    margin: 5px 0 0;
+
+    color: #777;
+
+    font-size: 13px;
+}
+
+.profile-status {
+    display: flex;
+    justify-content: center;
+
+    margin-top: 12px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 11px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: rgba(50, 183, 58, 0.10);
+    color: #32b73a;
+}
+
+.status-badge.inactive {
+    background: rgba(220, 53, 69, 0.10);
+    color: #dc3545;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+
+/* ============================================================
+   PROFILE DETAILS
+============================================================ */
+
+.profile-details {
+    margin-top: 24px;
+}
+
+.profile-detail {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding: 13px 0;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.profile-detail:last-child {
+    border-bottom: none;
+}
+
+.dark .profile-detail,
+[data-theme="dark"] .profile-detail {
+    border-bottom-color: #292929;
+}
+
+.profile-detail-icon {
+    width: 34px;
+    height: 34px;
+
+    min-width: 34px;
+
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f5f6f8;
+    color: #555;
+}
+
+.dark .profile-detail-icon,
+[data-theme="dark"] .profile-detail-icon {
+    background: #222;
+    color: #bbb;
+}
+
+.profile-detail-content {
+    min-width: 0;
+}
+
+.profile-detail-label {
+    display: block;
+
+    font-size: 11px;
+
+    color: #888;
+
+    margin-bottom: 3px;
+}
+
+.profile-detail-value {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    word-break: break-word;
+}
+
+
+/* ============================================================
+   SESSION CARD
+============================================================ */
+
+.session-card {
+    min-width: 0;
+}
+
+.session-toolbar {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.session-count {
+    min-width: 28px;
+    height: 28px;
+
+    padding: 0 8px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: rgba(6, 36, 95, 0.09);
+    color: #06245f;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dark .session-count,
+[data-theme="dark"] .session-count {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+
+/* ============================================================
+   LOGOUT ALL
+============================================================ */
+
+.logout-all-btn {
+    border: none;
+    outline: none;
+
+    min-height: 38px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 0 14px;
+
+    border-radius: 10px;
+
+    background: #dc3545;
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        opacity .15s ease,
+        transform .15s ease,
+        box-shadow .15s ease;
+}
+
+.logout-all-btn:hover {
+    opacity: .92;
+
+    box-shadow:
+        0 5px 15px rgba(220, 53, 69, .18);
+}
+
+.logout-all-btn:active {
+    transform: scale(.98);
+}
+
+.logout-all-btn:disabled {
+    opacity: .50;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* ============================================================
+   SESSIONS
+============================================================ */
+
+.sessions-container {
+    padding: 8px 20px 20px;
+}
+
+.sessions-list {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+
+/* ============================================================
+   SESSION ITEM
+============================================================ */
+
+.session-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 15px;
+
+    border: 1px solid #eeeeee;
+
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease;
+}
+
+.session-item:hover {
+    border-color: #d8d8d8;
+}
+
+.dark .session-item,
+[data-theme="dark"] .session-item {
+    background: #1a1a1a;
+    border-color: #2b2b2b;
+}
+
+.dark .session-item:hover,
+[data-theme="dark"] .session-item:hover {
+    border-color: #3a3a3a;
+}
+
+
+/* ============================================================
+   CURRENT SESSION
+============================================================ */
+
+.session-item.current-session {
+    border-color: rgba(50, 183, 58, .30);
+
+    background: rgba(50, 183, 58, .035);
+}
+
+.dark .session-item.current-session,
+[data-theme="dark"] .session-item.current-session {
+    background: rgba(50, 183, 58, .05);
+
+    border-color: rgba(50, 183, 58, .25);
+}
+
+
+/* ============================================================
+   DEVICE ICON
+============================================================ */
+
+.session-device-icon {
+    width: 46px;
+    height: 46px;
+
+    min-width: 46px;
+
+    border-radius: 13px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f4f5f7;
+    color: #444;
+}
+
+.dark .session-device-icon,
+[data-theme="dark"] .session-device-icon {
+    background: #242424;
+    color: #bbb;
+}
+
+.current-session .session-device-icon {
+    background: rgba(50, 183, 58, .10);
+
+    color: #32b73a;
+}
+
+
+/* ============================================================
+   SESSION MAIN
+============================================================ */
+
+.session-main {
+    min-width: 0;
+
+    flex: 1;
+}
+
+.session-top {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.session-device-name {
+    font-size: 14px;
+
+    font-weight: 700;
+}
+
+.current-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background: rgba(50, 183, 58, .10);
+
+    color: #32b73a;
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   SESSION META
+============================================================ */
+
+.session-meta {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 7px 13px;
+
+    margin-top: 6px;
+
+    color: #888;
+
+    font-size: 11px;
+}
+
+.session-meta-item {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+.session-meta-item svg {
+    width: 13px;
+    height: 13px;
+
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   SESSION ACTIVITY
+============================================================ */
+
+.session-activity {
+    margin-top: 7px;
+
+    color: #999;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+.session-activity strong {
+    color: #777;
+}
+
+.dark .session-activity strong,
+[data-theme="dark"] .session-activity strong {
+    color: #aaa;
+}
+
+
+/* ============================================================
+   LIVE TIMER
+============================================================ */
+
+.live-activity {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    transition:
+        color .2s ease;
+}
+
+.live-activity-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #32b73a;
+
+    flex-shrink: 0;
+}
+
+.live-activity.just-now {
+    color: #32b73a;
+    font-weight: 600;
+}
+
+.live-activity.recent {
+    color: #666;
+}
+
+.dark .live-activity.recent,
+[data-theme="dark"] .live-activity.recent {
+    color: #bbb;
+}
+
+
+/* ============================================================
+   SESSION ACTION
+============================================================ */
+
+.session-action {
+    flex-shrink: 0;
+}
+
+.logout-session-btn {
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid #e3e3e3;
+
+    border-radius: 10px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+
+    color: #dc3545;
+
+    cursor: pointer;
+
+    transition:
+        background .15s ease,
+        border-color .15s ease,
+        transform .15s ease;
+}
+
+.logout-session-btn:hover {
+    background: rgba(220, 53, 69, .08);
+
+    border-color: rgba(220, 53, 69, .25);
+}
+
+.logout-session-btn:active {
+    transform: scale(.95);
+}
+
+.dark .logout-session-btn,
+[data-theme="dark"] .logout-session-btn {
+    border-color: #333;
+}
+
+
+/* ============================================================
+   EMPTY
+============================================================ */
+
+.sessions-empty {
+    padding: 50px 20px;
+
+    text-align: center;
+
+    color: #888;
+}
+
+.sessions-empty-icon {
+    width: 52px;
+    height: 52px;
+
+    margin: 0 auto 12px;
+
+    border-radius: 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f4f4f4;
+
+    color: #888;
+}
+
+.dark .sessions-empty-icon,
+[data-theme="dark"] .sessions-empty-icon {
+    background: #222;
+}
+
+.sessions-empty-title {
+    margin: 0;
+
+    font-size: 14px;
+
+    font-weight: 700;
+}
+
+.sessions-empty-text {
+    margin: 5px 0 0;
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   LOADING
+============================================================ */
+
+.sessions-loading {
+    padding: 45px 20px;
+
+    text-align: center;
+
+    color: #888;
+}
+
+.session-spinner {
+    width: 26px;
+    height: 26px;
+
+    border: 3px solid #ddd;
+
+    border-top-color: #06245f;
+
+    border-radius: 50%;
+
+    animation:
+        profileSpin .8s linear infinite;
+
+    margin: 0 auto 12px;
+}
+
+@keyframes profileSpin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* ============================================================
+   MODAL
+============================================================ */
+
+.profile-modal-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, .55);
+
+    backdrop-filter: blur(5px);
+}
+
+.profile-modal-overlay.show {
+    display: flex;
+}
+
+.profile-modal {
+    width: 100%;
+
+    max-width: 430px;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, .25);
+
+    overflow: hidden;
+
+    animation:
+        profileModalIn .18s ease;
+}
+
+@keyframes profileModalIn {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(10px)
+            scale(.98);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+}
+
+.dark .profile-modal,
+[data-theme="dark"] .profile-modal {
+    background: #171717;
+}
+
+
+/* ============================================================
+   MODAL HEADER
+============================================================ */
+
+.profile-modal-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 20px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.dark .profile-modal-header,
+[data-theme="dark"] .profile-modal-header {
+    border-bottom-color: #292929;
+}
+
+.profile-modal-title-wrapper {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+}
+
+.profile-modal-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(220, 53, 69, .10);
+
+    color: #dc3545;
+}
+
+.profile-modal-title {
+    margin: 0;
+
+    font-size: 16px;
+
+    font-weight: 700;
+}
+
+.profile-modal-subtitle {
+    margin: 4px 0 0;
+
+    color: #888;
+
+    font-size: 11px;
+}
+
+.profile-modal-close {
+    width: 34px;
+    height: 34px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+
+    color: #888;
+
+    cursor: pointer;
+}
+
+.profile-modal-close:hover {
+    background: #f3f3f3;
+}
+
+.dark .profile-modal-close:hover,
+[data-theme="dark"] .profile-modal-close:hover {
+    background: #242424;
+}
+
+
+/* ============================================================
+   MODAL BODY
+============================================================ */
+
+.profile-modal-body {
+    padding: 20px;
+}
+
+.profile-warning {
+    padding: 13px 14px;
+
+    margin-bottom: 18px;
+
+    border-radius: 11px;
+
+    background: rgba(220, 53, 69, .07);
+
+    border: 1px solid rgba(220, 53, 69, .13);
+
+    color: #b02a37;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+.dark .profile-warning,
+[data-theme="dark"] .profile-warning {
+    color: #ff858f;
+}
+
+.profile-password-label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+.profile-password-wrapper {
+    position: relative;
+}
+
+.profile-password-input {
+    width: 100%;
+
+    height: 44px;
+
+    padding:
+        0
+        45px
+        0
+        13px;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #ffffff;
+
+    color: #222;
+
+    font-size: 13px;
+
+    transition:
+        border-color .15s ease,
+        box-shadow .15s ease;
+}
+
+.profile-password-input:focus {
+    border-color: #06245f;
+
+    box-shadow:
+        0 0 0 3px rgba(6, 36, 95, .08);
+}
+
+.dark .profile-password-input,
+[data-theme="dark"] .profile-password-input {
+    background: #202020;
+
+    color: #ffffff;
+
+    border-color: #363636;
+}
+
+.profile-password-toggle {
+    position: absolute;
+
+    right: 8px;
+
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color: #888;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+}
+
+.profile-password-toggle:hover {
+    background: #f3f3f3;
+}
+
+.dark .profile-password-toggle:hover,
+[data-theme="dark"] .profile-password-toggle:hover {
+    background: #292929;
+}
+
+
+/* ============================================================
+   MODAL FOOTER
+============================================================ */
+
+.profile-modal-footer {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 9px;
+
+    padding: 16px 20px;
+
+    border-top: 1px solid #eeeeee;
+}
+
+.dark .profile-modal-footer,
+[data-theme="dark"] .profile-modal-footer {
+    border-top-color: #292929;
+}
+
+.profile-cancel-btn,
+.profile-confirm-btn {
+    min-height: 38px;
+
+    padding: 0 14px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.profile-cancel-btn {
+    border: 1px solid #dddddd;
+
+    background: transparent;
+
+    color: #666;
+}
+
+.profile-confirm-btn {
+    border: none;
+
+    background: #dc3545;
+
+    color: #ffffff;
+}
+
+.profile-confirm-btn:disabled,
+.profile-cancel-btn:disabled {
+    opacity: .55;
+
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 1000px) {
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .profile-page {
+        padding: 15px;
+    }
+
+    .profile-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .session-card .profile-card-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .session-toolbar {
+        width: 100%;
+
+        justify-content: space-between;
+    }
+
+    .logout-all-btn {
+        flex: 1;
+    }
+
+    .session-item {
+        align-items: flex-start;
+    }
+
+    .session-action {
+        margin-left: auto;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .profile-page {
+        padding: 10px;
+    }
+
+    .profile-card {
+        border-radius: 14px;
+    }
+
+    .profile-info-card {
+        padding: 20px;
+    }
+
+    .profile-card-header {
+        padding: 15px;
+    }
+
+    .sessions-container {
+        padding:
+            8px
+            12px
+            15px;
+    }
+
+    .session-item {
+        padding: 12px;
+
+        gap: 10px;
+    }
+
+    .session-device-icon {
+        width: 40px;
+        height: 40px;
+
+        min-width: 40px;
+    }
+
+    .session-meta {
+        gap: 5px 9px;
+    }
+
+    .session-meta-item {
+        font-size: 10px;
+    }
+
+    .session-device-name {
+        font-size: 13px;
+    }
+
+    .profile-modal {
+        border-radius: 15px;
+    }
+
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .profile-modal,
+    .session-spinner {
+        animation: none !important;
+    }
+
+}
+
+</style>
+
+
+<div class="profile-page">
+
+
+  
+
+
+    <!-- ======================================================
+         MAIN GRID
+    ======================================================= -->
+
+    <div class="profile-grid">
+
+
+
+        <!-- ==================================================
+            PROFILE
+        =================================================== -->
+
+        <div class="profile-card">
+
+            <div class="profile-info-card">
+
+
+                <!-- ==================================================
+                    AVATAR
+                =================================================== -->
+
+                <div class="profile-avatar-wrapper">
+
+                    {% if user.photo %}
+
+                        <img
+                            src="{{ user.photo }}"
+                            alt="{{ user.fullname or user.username or 'User' }}"
+                            class="profile-avatar"
+                            loading="lazy"
+                            referrerpolicy="no-referrer"
+                            onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+
+                        <!-- FALLBACK AVATAR -->
+                        <div
+                            class="profile-avatar profile-avatar-fallback"
+                            style="
+                                display:none;
+                                align-items:center;
+                                justify-content:center;
+                                font-size:32px;
+                                font-weight:700;
+                                color:#06245f;
+                            "
+                        >
+                            {{
+                                (
+                                    user.fullname
+                                    or
+                                    user.username
+                                    or
+                                    "U"
+                                )[0]|upper
+                            }}
+                        </div>
+
+                    {% else %}
+
+                        <div
+                            class="profile-avatar profile-avatar-fallback"
+                            style="
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                font-size:32px;
+                                font-weight:700;
+                                color:#06245f;
+                            "
+                        >
+                            {{
+                                (
+                                    user.fullname
+                                    or
+                                    user.username
+                                    or
+                                    "U"
+                                )[0]|upper
+                            }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- ==================================================
+                    NAME
+                =================================================== -->
+
+                <h2 class="profile-name">
+
+                    {{
+                        user.fullname
+                        or
+                        user.username
+                        or
+                        "User"
+                    }}
+
+                </h2>
+
+
+                <!-- ==================================================
+                    USERNAME
+                =================================================== -->
+
+                {% if user.username %}
+
+                    <p class="profile-username">
+                        @{{ user.username }}
+                    </p>
+
+                {% endif %}
+
+
+                <!-- ==================================================
+                    STATUS
+                =================================================== -->
+
+                <div
+                    class="profile-status"
+                    id="profileStatus"
+                >
+
+                    {% if user.status is sameas true %}
+
+                        <span class="status-badge active">
+
+                            <span class="status-dot"></span>
+
+                            Active
+
+                        </span>
+
+                    {% elif user.status is sameas false %}
+
+                        <span class="status-badge inactive">
+
+                            <span class="status-dot"></span>
+
+                            Inactive
+
+                        </span>
+
+                    {% elif user.status %}
+
+                        <span class="status-badge active">
+
+                            <span class="status-dot"></span>
+
+                            {{ user.status|capitalize }}
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-badge inactive">
+
+                            <span class="status-dot"></span>
+
+                            Inactive
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- ==================================================
+                    DETAILS
+                =================================================== -->
+
+                <div class="profile-details">
+
+
+                    <!-- EMAIL -->
+
+                    {% if user.email %}
+
+                        <div class="profile-detail">
+
+                            <div class="profile-detail-icon">
+
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <rect
+                                        x="3"
+                                        y="5"
+                                        width="18"
+                                        height="14"
+                                        rx="2"
+                                    ></rect>
+
+                                    <path d="m3 7 9 6 9-6"></path>
+
+                                </svg>
+
+                            </div>
+
+
+                            <div class="profile-detail-content">
+
+                                <span class="profile-detail-label">
+                                    Email
+                                </span>
+
+                                <span class="profile-detail-value">
+                                    {{ user.email }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- PHONE -->
+
+                    {% if user.phone %}
+
+                        <div class="profile-detail">
+
+                            <div class="profile-detail-icon">
+
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2
+                                        19.79 19.79 0 0 1-8.63-3.07
+                                        19.5 19.5 0 0 1-6-6
+                                        19.79 19.79 0 0 1-3.07-8.67
+                                        A2 2 0 0 1 4.11 2h3
+                                        a2 2 0 0 1 2 1.72
+                                        12.84 12.84 0 0 0 .7 2.81
+                                        2 2 0 0 1-.45 2.11L8.09 9.91
+                                        a16 16 0 0 0 6 6l1.27-1.27
+                                        a2 2 0 0 1 2.11-.45
+                                        12.84 12.84 0 0 0 2.81.7
+                                        A2 2 0 0 1 22 16.92z"
+                                    ></path>
+
+                                </svg>
+
+                            </div>
+
+
+                            <div class="profile-detail-content">
+
+                                <span class="profile-detail-label">
+                                    Phone
+                                </span>
+
+                                <span class="profile-detail-value">
+                                    {{ user.phone }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- ROLE -->
+
+                    {% if user.role %}
+
+                        <div class="profile-detail">
+
+                            <div class="profile-detail-icon">
+
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <path
+                                        d="M20 21v-2a4 4 0 0 0-4-4H8
+                                        a4 4 0 0 0-4 4v2"
+                                    ></path>
+
+                                    <circle
+                                        cx="12"
+                                        cy="7"
+                                        r="4"
+                                    ></circle>
+
+                                </svg>
+
+                            </div>
+
+
+                            <div class="profile-detail-content">
+
+                                <span class="profile-detail-label">
+                                    Role
+                                </span>
+
+                                <span class="profile-detail-value">
+                                    {{ user.role|replace("_", " ")|title }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- AUTH PROVIDER -->
+
+                    {% if user.auth_provider %}
+
+                        <div class="profile-detail">
+
+                            <div class="profile-detail-icon">
+
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    ></circle>
+
+                                    <path
+                                        d="M8 12h8"
+                                    ></path>
+
+                                    <path
+                                        d="M12 8v8"
+                                    ></path>
+
+                                </svg>
+
+                            </div>
+
+
+                            <div class="profile-detail-content">
+
+                                <span class="profile-detail-label">
+                                    Login Method
+                                </span>
+
+                                <span class="profile-detail-value">
+                                    {{ user.auth_provider|replace("_", " ")|title }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- VERIFIED -->
+
+                    {% if user.is_verified is sameas true %}
+
+                        <div class="profile-detail">
+
+                            <div class="profile-detail-icon">
+
+                                <svg
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <path
+                                        d="M20 6 9 17l-5-5"
+                                    ></path>
+
+                                </svg>
+
+                            </div>
+
+
+                            <div class="profile-detail-content">
+
+                                <span class="profile-detail-label">
+                                    Verification
+                                </span>
+
+                                <span class="profile-detail-value">
+                                    Verified
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                </div>
+
             </div>
+
         </div>
-        <div class="d-md-none d-flex align-items-center">
-            <a href="javascript:void(0)" class="page-header-right-open-toggle">
-                <i class="feather-align-right fs-20"></i>
-            </a>
+
+
+        
+
+        <!-- ==================================================
+             ACTIVE SESSIONS
+        =================================================== -->
+
+        <div class="profile-card session-card">
+
+
+            <!-- HEADER -->
+
+            <div class="profile-card-header">
+
+                <div>
+
+                    <h2 class="profile-card-title">
+                        Active Sessions
+                    </h2>
+
+                    <p class="profile-card-subtitle">
+                        Devices currently signed in to your account
+                    </p>
+
+                </div>
+
+
+                <div class="session-toolbar">
+
+                    <span
+                        class="session-count"
+                        id="sessionCount"
+                    >
+                        0
+                    </span>
+
+
+                    <button
+                        type="button"
+                        class="logout-all-btn"
+                        id="logoutAllOtherDevicesBtn"
+                        onclick="openLogoutAllModal()"
+                    >
+
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+
+                            <path
+                                d="M10 17l5-5-5-5"
+                            ></path>
+
+                            <path
+                                d="M15 12H3"
+                            ></path>
+
+                            <path
+                                d="M21 3v18"
+                            ></path>
+
+                        </svg>
+
+                        Log Out All Other Devices
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SESSIONS -->
+
+            <div class="sessions-container">
+
+                <div
+                    id="sessionsList"
+                    class="sessions-list"
+                >
+
+                    <div class="sessions-loading">
+
+                        <div class="session-spinner"></div>
+
+                        <div>
+                            Loading active sessions...
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
+
     </div>
+
 </div>
-<!-- [ page-header ] end -->
 
-<br>
 
-<div class="container-fluid">
+<!-- ============================================================
+     PASSWORD MODAL
+============================================================= -->
 
-    <div class="card">
-        <div class="card-body text-center">
+<div
+    id="logoutPasswordModal"
+    class="profile-modal-overlay"
+    aria-hidden="true"
+>
 
-            {% if user.photo %}
-                <img src="{{ user.photo }}"
-                     class="rounded-circle mb-3 shadow"
-                     width="130"
-                     height="130"
-                     style="object-fit: cover;">
-            {% else %}
-                <img src="{{ url_for('static', filename='backend/uploads/images/no_image.jpg') }}"
-                     class="rounded-circle mb-3"
-                     width="120">
-            {% endif %}
+    <div
+        class="profile-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logoutModalTitle"
+    >
 
-            <h3>{{ user.fullname }}</h3>
-            <p class="text-muted">{{ user.email }}</p>
 
-            <hr>
+        <!-- HEADER -->
 
-            <div class="row text-start">
+        <div class="profile-modal-header">
 
-                <div class="col-md-6 mb-3">
-                    <strong>Username:</strong>
-                    {{ user.username }}
+            <div class="profile-modal-title-wrapper">
+
+                <div class="profile-modal-icon">
+
+                    <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <rect
+                            x="3"
+                            y="11"
+                            width="18"
+                            height="10"
+                            rx="2"
+                        ></rect>
+
+                        <path
+                            d="M7 11V7a5 5 0 0 1 10 0v4"
+                        ></path>
+
+                    </svg>
+
                 </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Role:</strong>
-                    {{ user.role }}
-                </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Phone:</strong>
-                    {{ user.phone or 'N/A' }}
-                </div>
+                <div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Country:</strong>
-                    {{ user.country or 'N/A' }}
-                </div>
+                    <h3
+                        id="logoutModalTitle"
+                        class="profile-modal-title"
+                    >
+                        Confirm Logout
+                    </h3>
 
-                <div class="col-md-6 mb-3">
-                    <strong>State:</strong>
-                    {{ user.state or 'N/A' }}
-                </div>
+                    <p
+                        id="logoutModalSubtitle"
+                        class="profile-modal-subtitle"
+                    >
+                        Enter your password to continue
+                    </p>
 
-                <div class="col-md-6 mb-3">
-                    <strong>City:</strong>
-                    {{ user.city or 'N/A' }}
-                </div>
-
-                <div class="col-md-12 mb-3">
-                    <strong>Address:</strong>
-                    {{ user.address or 'N/A' }}
                 </div>
 
             </div>
 
+
+            <button
+                type="button"
+                class="profile-modal-close"
+                onclick="closeLogoutModal()"
+                aria-label="Close"
+            >
+
+                <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+
+                    <path d="M18 6 6 18"></path>
+
+                    <path d="m6 6 12 12"></path>
+
+                </svg>
+
+            </button>
+
         </div>
+
+
+        <!-- BODY -->
+
+        <div class="profile-modal-body">
+
+            <div
+                class="profile-warning"
+                id="logoutModalWarning"
+            >
+                All other active devices will be logged out.
+                Your current device will remain signed in.
+            </div>
+
+
+            <label
+                for="logoutPassword"
+                class="profile-password-label"
+            >
+                Password
+            </label>
+
+
+            <div class="profile-password-wrapper">
+
+                <input
+                    type="password"
+                    id="logoutPassword"
+                    class="profile-password-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                >
+
+
+                <button
+                    type="button"
+                    class="profile-password-toggle"
+                    onclick="toggleLogoutPassword()"
+                    aria-label="Show password"
+                >
+
+                    <svg
+                        id="passwordEyeIcon"
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <path
+                            d="M2 12s3.5-7 10-7
+                            10 7 10 7-3.5 7-10 7S2 12 2 12z"
+                        ></path>
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                        ></circle>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="profile-modal-footer">
+
+            <button
+                type="button"
+                class="profile-cancel-btn"
+                onclick="closeLogoutModal()"
+                id="logoutCancelBtn"
+            >
+                Cancel
+            </button>
+
+
+            <button
+                type="button"
+                class="profile-confirm-btn"
+                id="logoutConfirmBtn"
+                onclick="confirmLogoutAction()"
+            >
+
+                <span id="logoutConfirmText">
+                    Confirm Logout
+                </span>
+
+            </button>
+
+        </div>
+
     </div>
 
 </div>
+
+
+<script>
+
+(function () {
+
+    "use strict";
+
+
+    /* ========================================================
+       STATE
+    ======================================================== */
+
+    let logoutMode = null;
+
+    let logoutTargetToken = null;
+
+    let sessionsLoading = false;
+
+    let sessionsRefreshTimer = null;
+
+    let relativeTimer = null;
+
+    let isPageLeaving = false;
+
+    let sessionData = [];
+
+
+    /* ========================================================
+       ELEMENTS
+    ======================================================== */
+
+    const sessionsList =
+        document.getElementById(
+            "sessionsList"
+        );
+
+    const sessionCount =
+        document.getElementById(
+            "sessionCount"
+        );
+
+    const logoutAllButton =
+        document.getElementById(
+            "logoutAllOtherDevicesBtn"
+        );
+
+    const modal =
+        document.getElementById(
+            "logoutPasswordModal"
+        );
+
+    const passwordInput =
+        document.getElementById(
+            "logoutPassword"
+        );
+
+    const confirmButton =
+        document.getElementById(
+            "logoutConfirmBtn"
+        );
+
+    const cancelButton =
+        document.getElementById(
+            "logoutCancelBtn"
+        );
+
+    const confirmText =
+        document.getElementById(
+            "logoutConfirmText"
+        );
+
+
+    /* ========================================================
+       ESCAPE HTML
+    ======================================================== */
+
+    function escapeHtml(value) {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+        div.textContent =
+            value == null
+                ? ""
+                : String(value);
+
+        return div.innerHTML;
+
+    }
+
+
+    /* ========================================================
+       PARSE DATE
+    ======================================================== */
+
+    function parseDate(value) {
+
+        if (!value) {
+            return null;
+        }
+
+        const date =
+            new Date(value);
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+            return null;
+        }
+
+        return date;
+
+    }
+
+
+    /* ========================================================
+       FORMAT CREATED DATE
+    ======================================================== */
+
+    function formatCreatedDate(value) {
+
+        const date =
+            parseDate(value);
+
+        if (!date) {
+            return "Unknown";
+        }
+
+        try {
+
+            return new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit"
+                }
+            ).format(date);
+
+        } catch (error) {
+
+            return date.toLocaleString();
+
+        }
+
+    }
+
+
+    /* ========================================================
+       RELATIVE TIME
+       LIVE
+    ======================================================== */
+
+    function getRelativeTime(value) {
+
+        const date =
+            parseDate(value);
+
+        if (!date) {
+            return "Unknown";
+        }
+
+
+        const now =
+            Date.now();
+
+        const timestamp =
+            date.getTime();
+
+        let difference =
+            Math.floor(
+                (now - timestamp) / 1000
+            );
+
+
+        /*
+         * Future clock difference.
+         */
+
+        if (difference < 0) {
+
+            difference = 0;
+
+        }
+
+
+        /* ----------------------------------------------------
+           SECONDS
+        ---------------------------------------------------- */
+
+        if (
+            difference < 5
+        ) {
+
+            return "Just now";
+
+        }
+
+
+        if (
+            difference < 60
+        ) {
+
+            return (
+                difference
+                +
+                (
+                    difference === 1
+                        ? " second ago"
+                        : " seconds ago"
+                )
+            );
+
+        }
+
+
+        /* ----------------------------------------------------
+           MINUTES
+        ---------------------------------------------------- */
+
+        const minutes =
+            Math.floor(
+                difference / 60
+            );
+
+
+        if (
+            minutes < 60
+        ) {
+
+            return (
+                minutes
+                +
+                (
+                    minutes === 1
+                        ? " minute ago"
+                        : " minutes ago"
+                )
+            );
+
+        }
+
+
+        /* ----------------------------------------------------
+           HOURS
+        ---------------------------------------------------- */
+
+        const hours =
+            Math.floor(
+                minutes / 60
+            );
+
+
+        if (
+            hours < 24
+        ) {
+
+            return (
+                hours
+                +
+                (
+                    hours === 1
+                        ? " hour ago"
+                        : " hours ago"
+                )
+            );
+
+        }
+
+
+        /* ----------------------------------------------------
+           DAYS
+        ---------------------------------------------------- */
+
+        const days =
+            Math.floor(
+                hours / 24
+            );
+
+
+        /*
+         * Yesterday
+         */
+
+        if (
+            days === 1
+        ) {
+
+            return "Yesterday";
+
+        }
+
+
+        /*
+         * Last 6 days
+         */
+
+        if (
+            days >= 2
+            &&
+            days <= 6
+        ) {
+
+            try {
+
+                return new Intl.DateTimeFormat(
+                    "en-US",
+                    {
+                        weekday: "long"
+                    }
+                ).format(date);
+
+            } catch (error) {
+
+                return (
+                    days
+                    +
+                    " days ago"
+                );
+
+            }
+
+        }
+
+
+        /*
+         * 7+ days
+         */
+
+        try {
+
+            return new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric"
+                }
+            ).format(date);
+
+        } catch (error) {
+
+            return (
+                days
+                +
+                " days ago"
+            );
+
+        }
+
+    }
+
+
+    /* ========================================================
+       UPDATE ALL LIVE TIMERS
+    ======================================================== */
+
+    function updateLiveTimers() {
+
+        const elements =
+            document.querySelectorAll(
+                "[data-last-activity]"
+            );
+
+
+        elements.forEach(
+            function (element) {
+
+                const value =
+                    element.getAttribute(
+                        "data-last-activity"
+                    );
+
+
+                const relative =
+                    getRelativeTime(
+                        value
+                    );
+
+
+                element.textContent =
+                    relative;
+
+
+                /*
+                 * Current/recent visual state
+                 */
+
+                const date =
+                    parseDate(
+                        value
+                    );
+
+
+                if (!date) {
+                    return;
+                }
+
+
+                const seconds =
+                    Math.max(
+                        0,
+                        Math.floor(
+                            (
+                                Date.now()
+                                -
+                                date.getTime()
+                            ) / 1000
+                        )
+                    );
+
+
+                element.classList.remove(
+                    "just-now",
+                    "recent"
+                );
+
+
+                if (
+                    seconds < 60
+                ) {
+
+                    element.classList.add(
+                        "just-now"
+                    );
+
+                } else {
+
+                    element.classList.add(
+                        "recent"
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* ========================================================
+       START LIVE TIMER
+    ======================================================== */
+
+    function startRelativeTimer() {
+
+        if (
+            relativeTimer
+        ) {
+
+            clearInterval(
+                relativeTimer
+            );
+
+        }
+
+
+        /*
+         * Update immediately.
+         */
+
+        updateLiveTimers();
+
+
+        /*
+         * Then every second.
+         */
+
+        relativeTimer =
+            setInterval(
+                function () {
+
+                    if (
+                        !isPageLeaving
+                    ) {
+
+                        updateLiveTimers();
+
+                    }
+
+                },
+                1000
+            );
+
+    }
+
+
+    /* ========================================================
+       DEVICE ICON
+    ======================================================== */
+
+    function getDeviceIcon(
+        item
+    ) {
+
+        const text =
+            (
+                String(
+                    item.device_name || ""
+                )
+                +
+                " "
+                +
+                String(
+                    item.device || ""
+                )
+                +
+                " "
+                +
+                String(
+                    item.platform || ""
+                )
+            ).toLowerCase();
+
+
+        /* MOBILE */
+
+        if (
+            text.includes("android")
+            ||
+            text.includes("iphone")
+            ||
+            text.includes("ipad")
+            ||
+            text.includes("mobile")
+            ||
+            text.includes("phone")
+            ||
+            text.includes("tablet")
+        ) {
+
+            return `
+
+                <svg
+                    width="21"
+                    height="21"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+
+                    <rect
+                        x="6"
+                        y="2"
+                        width="12"
+                        height="20"
+                        rx="2"
+                    ></rect>
+
+                    <path
+                        d="M10 18h4"
+                    ></path>
+
+                </svg>
+
+            `;
+
+        }
+
+
+        /* MAC */
+
+        if (
+            text.includes("mac")
+            ||
+            text.includes("apple")
+        ) {
+
+            return `
+
+                <svg
+                    width="21"
+                    height="21"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+
+                    <rect
+                        x="3"
+                        y="4"
+                        width="18"
+                        height="14"
+                        rx="2"
+                    ></rect>
+
+                    <path
+                        d="M8 22h8"
+                    ></path>
+
+                    <path
+                        d="M12 18v4"
+                    ></path>
+
+                </svg>
+
+            `;
+
+        }
+
+
+        /* DESKTOP */
+
+        return `
+
+            <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+
+                <rect
+                    x="3"
+                    y="4"
+                    width="18"
+                    height="14"
+                    rx="2"
+                ></rect>
+
+                <path
+                    d="M8 22h8"
+                ></path>
+
+                <path
+                    d="M12 18v4"
+                ></path>
+
+            </svg>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       RENDER LOADING
+    ======================================================== */
+
+    function renderLoading() {
+
+        sessionsList.innerHTML = `
+
+            <div class="sessions-loading">
+
+                <div class="session-spinner"></div>
+
+                <div>
+                    Loading active sessions...
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       RENDER EMPTY
+    ======================================================== */
+
+    function renderEmpty() {
+
+        sessionsList.innerHTML = `
+
+            <div class="sessions-empty">
+
+                <div class="sessions-empty-icon">
+
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="9"
+                        ></circle>
+
+                        <path
+                            d="M8 12h8"
+                        ></path>
+
+                    </svg>
+
+                </div>
+
+
+                <h3 class="sessions-empty-title">
+                    No active sessions
+                </h3>
+
+
+                <p class="sessions-empty-text">
+                    There are currently no active devices.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* ========================================================
+       RENDER SESSIONS
+    ======================================================== */
+
+    function renderSessions(
+        sessions
+    ) {
+
+        if (
+            !Array.isArray(
+                sessions
+            )
+            ||
+            sessions.length === 0
+        ) {
+
+            renderEmpty();
+
+            return;
+
+        }
+
+
+        sessionsList.innerHTML =
+            sessions
+                .map(
+                    function (
+                        item
+                    ) {
+
+                        const isCurrent =
+                            item.is_current === true;
+
+
+                        const deviceName =
+                            escapeHtml(
+                                item.device_name
+                                ||
+                                item.device
+                                ||
+                                "Unknown Device"
+                            );
+
+
+                        const browser =
+                            escapeHtml(
+                                item.browser
+                                ||
+                                "Unknown Browser"
+                            );
+
+
+                        const platform =
+                            escapeHtml(
+                                item.platform
+                                ||
+                                "Unknown Platform"
+                            );
+
+
+                        const ip =
+                            escapeHtml(
+                                item.ip_address
+                                ||
+                                "Unknown"
+                            );
+
+
+                        const lastActivity =
+                            escapeHtml(
+                                item.last_activity
+                                ||
+                                ""
+                            );
+
+
+                        const createdAt =
+                            formatCreatedDate(
+                                item.created_at
+                            );
+
+
+                        const token =
+                            escapeHtml(
+                                item.session_token
+                                ||
+                                ""
+                            );
+
+
+                        return `
+
+                            <div
+                                class="
+                                    session-item
+                                    ${
+                                        isCurrent
+                                            ? "current-session"
+                                            : ""
+                                    }
+                                "
+                            >
+
+
+                                <!-- DEVICE ICON -->
+
+                                <div
+                                    class="session-device-icon"
+                                >
+
+                                    ${getDeviceIcon(item)}
+
+                                </div>
+
+
+                                <!-- SESSION MAIN -->
+
+                                <div
+                                    class="session-main"
+                                >
+
+
+                                    <div
+                                        class="session-top"
+                                    >
+
+                                        <span
+                                            class="session-device-name"
+                                        >
+                                            ${deviceName}
+                                        </span>
+
+
+                                        ${
+                                            isCurrent
+                                                ?
+                                                `
+                                                    <span
+                                                        class="current-badge"
+                                                    >
+
+                                                        <span
+                                                            class="status-dot"
+                                                        ></span>
+
+                                                        This Device
+
+                                                    </span>
+                                                `
+                                                :
+                                                ""
+                                        }
+
+                                    </div>
+
+
+                                    <!-- META -->
+
+                                    <div
+                                        class="session-meta"
+                                    >
+
+
+                                        <!-- BROWSER -->
+
+                                        <span
+                                            class="session-meta-item"
+                                        >
+
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+
+                                                <circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="9"
+                                                ></circle>
+
+                                                <path
+                                                    d="M3 12h18"
+                                                ></path>
+
+                                                <path
+                                                    d="M12 3a14 14 0 0 1 0 18"
+                                                ></path>
+
+                                                <path
+                                                    d="M12 3a14 14 0 0 0 0 18"
+                                                ></path>
+
+                                            </svg>
+
+                                            ${browser}
+
+                                        </span>
+
+
+                                        <!-- PLATFORM -->
+
+                                        <span
+                                            class="session-meta-item"
+                                        >
+
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+
+                                                <rect
+                                                    x="3"
+                                                    y="4"
+                                                    width="18"
+                                                    height="16"
+                                                    rx="2"
+                                                ></rect>
+
+                                                <path
+                                                    d="M7 8h10"
+                                                ></path>
+
+                                                <path
+                                                    d="M7 12h6"
+                                                ></path>
+
+                                            </svg>
+
+                                            ${platform}
+
+                                        </span>
+
+
+                                        <!-- IP -->
+
+                                        <span
+                                            class="session-meta-item"
+                                        >
+
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+
+                                                <path
+                                                    d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"
+                                                ></path>
+
+                                                <circle
+                                                    cx="12"
+                                                    cy="10"
+                                                    r="2.5"
+                                                ></circle>
+
+                                            </svg>
+
+                                            ${ip}
+
+                                        </span>
+
+                                    </div>
+
+
+                                    <!-- LIVE ACTIVITY -->
+
+                                    <div
+                                        class="session-activity"
+                                    >
+
+                                        <strong>
+                                            Last activity:
+                                        </strong>
+
+                                        <span
+                                            class="
+                                                live-activity
+                                                ${
+                                                    getRelativeTime(
+                                                        lastActivity
+                                                    ) === "Just now"
+                                                        ? "just-now"
+                                                        : "recent"
+                                                }
+                                            "
+                                            data-last-activity="${lastActivity}"
+                                        >
+
+                                            ${
+                                                getRelativeTime(
+                                                    lastActivity
+                                                )
+                                            }
+
+                                        </span>
+
+
+                                        &nbsp; • &nbsp;
+
+
+                                        <strong>
+                                            Created:
+                                        </strong>
+
+                                        ${escapeHtml(createdAt)}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- LOGOUT BUTTON -->
+
+                                ${
+                                    !isCurrent
+                                        ?
+                                        `
+                                            <div
+                                                class="session-action"
+                                            >
+
+                                                <button
+                                                    type="button"
+                                                    class="logout-session-btn"
+                                                    title="Log out this device"
+                                                    aria-label="Log out this device"
+                                                    data-session-token="${token}"
+                                                >
+
+                                                    <svg
+                                                        width="16"
+                                                        height="16"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.8"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                    >
+
+                                                        <path
+                                                            d="M10 17l5-5-5-5"
+                                                        ></path>
+
+                                                        <path
+                                                            d="M15 12H3"
+                                                        ></path>
+
+                                                        <path
+                                                            d="M21 3v18"
+                                                        ></path>
+
+                                                    </svg>
+
+                                                </button>
+
+                                            </div>
+                                        `
+                                        :
+                                        ""
+                                }
+
+                            </div>
+
+                        `;
+
+                    }
+                )
+                .join("");
+
+
+        /* ====================================================
+           SINGLE LOGOUT BUTTONS
+        ==================================================== */
+
+        sessionsList
+            .querySelectorAll(
+                ".logout-session-btn"
+            )
+            .forEach(
+                function (
+                    button
+                ) {
+
+                    button.addEventListener(
+                        "click",
+                        function () {
+
+                            const token =
+                                button.dataset.sessionToken
+                                ||
+                                "";
+
+                            if (!token) {
+                                return;
+                            }
+
+
+                            openSingleLogoutModal(
+                                token
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+
+        /*
+         * IMPORTANT:
+         *
+         * Start/update timer after rendering.
+         */
+
+        updateLiveTimers();
+
+    }
+
+
+    /* ========================================================
+       LOAD ACTIVE SESSIONS
+    ======================================================== */
+
+    async function loadActiveSessions(
+        showLoading = false
+    ) {
+
+        if (
+            sessionsLoading
+        ) {
+            return;
+        }
+
+
+        sessionsLoading =
+            true;
+
+
+        if (
+            showLoading
+        ) {
+
+            renderLoading();
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{{ url_for('main.profile_active_sessions') }}",
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "Accept":
+                                "application/json",
+
+                            "X-Requested-With":
+                                "XMLHttpRequest"
+                        },
+
+                        credentials:
+                            "same-origin",
+
+                        cache:
+                            "no-store"
+                    }
+                );
+
+
+            /* =================================================
+               SESSION EXPIRED
+            ================================================= */
+
+            if (
+                response.status === 401
+            ) {
+
+                let data = {};
+
+                try {
+
+                    data =
+                        await response.json();
+
+                } catch (error) {}
+
+
+                if (
+                    data.force_logout
+                    ||
+                    response.status === 401
+                ) {
+
+                    isPageLeaving =
+                        true;
+
+
+                    window.location.href =
+                        "{{ url_for('main.login') }}";
+
+
+                    return;
+
+                }
+
+            }
+
+
+            if (
+                !response.ok
+            ) {
+
+                throw new Error(
+                    "Unable to load active sessions."
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (
+                !data.success
+            ) {
+
+                throw new Error(
+                    data.message
+                    ||
+                    "Unable to load active sessions."
+                );
+
+            }
+
+
+            const sessions =
+                Array.isArray(
+                    data.sessions
+                )
+                    ?
+                    data.sessions
+                    :
+                    [];
+
+
+            /*
+             * Save latest server state.
+             */
+
+            sessionData =
+                sessions;
+
+
+            /*
+             * Count.
+             */
+
+            sessionCount.textContent =
+                String(
+                    data.count != null
+                        ?
+                        data.count
+                        :
+                        sessions.length
+                );
+
+
+            /*
+             * Other sessions.
+             */
+
+            const otherSessions =
+                sessions.filter(
+                    function (
+                        item
+                    ) {
+
+                        return (
+                            item.is_current
+                            !==
+                            true
+                        );
+
+                    }
+                );
+
+
+            /*
+             * Disable when no other devices.
+             */
+
+            logoutAllButton.disabled =
+                otherSessions.length === 0;
+
+
+            /*
+             * Render.
+             */
+
+            renderSessions(
+                sessions
+            );
+
+
+            /*
+             * Make timer immediately
+             * current.
+             */
+
+            updateLiveTimers();
+
+        }
+        catch (error) {
+
+            console.error(
+                "ACTIVE SESSIONS ERROR:",
+                error
+            );
+
+
+            /*
+             * Do not replace an already
+             * visible list during a temporary
+             * network failure.
+             */
+
+            if (
+                !sessionsList.querySelector(
+                    ".session-item"
+                )
+            ) {
+
+                sessionsList.innerHTML = `
+
+                    <div
+                        class="sessions-empty"
+                    >
+
+                        <div
+                            class="sessions-empty-icon"
+                        >
+
+                            <svg
+                                width="22"
+                                height="22"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                ></circle>
+
+                                <path
+                                    d="M12 8v4"
+                                ></path>
+
+                                <path
+                                    d="M12 16h.01"
+                                ></path>
+
+                            </svg>
+
+                        </div>
+
+
+                        <h3
+                            class="sessions-empty-title"
+                        >
+                            Unable to load sessions
+                        </h3>
+
+
+                        <p
+                            class="sessions-empty-text"
+                        >
+                            Please try again.
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+        finally {
+
+            sessionsLoading =
+                false;
+
+        }
+
+    }
+
+
+    /* ========================================================
+       OPEN LOGOUT ALL
+    ======================================================== */
+
+    window.openLogoutAllModal =
+        function () {
+
+            if (
+                logoutAllButton.disabled
+            ) {
+
+                return;
+
+            }
+
+
+            logoutMode =
+                "all";
+
+            logoutTargetToken =
+                null;
+
+
+            document.getElementById(
+                "logoutModalTitle"
+            ).textContent =
+                "Log Out All Other Devices";
+
+
+            document.getElementById(
+                "logoutModalSubtitle"
+            ).textContent =
+                "Confirm this action with your password";
+
+
+            document.getElementById(
+                "logoutModalWarning"
+            ).textContent =
+                "All other active devices will be logged out. Your current device will remain signed in.";
+
+
+            confirmText.textContent =
+                "Log Out All Devices";
+
+
+            passwordInput.value =
+                "";
+
+
+            modal.classList.add(
+                "show"
+            );
+
+
+            modal.setAttribute(
+                "aria-hidden",
+                "false"
+            );
+
+
+            setTimeout(
+                function () {
+
+                    passwordInput.focus();
+
+                },
+                80
+            );
+
+        };
+
+
+    /* ========================================================
+       OPEN SINGLE LOGOUT
+    ======================================================== */
+
+    window.openSingleLogoutModal =
+        function (
+            token
+        ) {
+
+            if (!token) {
+                return;
+            }
+
+
+            logoutMode =
+                "single";
+
+            logoutTargetToken =
+                token;
+
+
+            document.getElementById(
+                "logoutModalTitle"
+            ).textContent =
+                "Log Out Device";
+
+
+            document.getElementById(
+                "logoutModalSubtitle"
+            ).textContent =
+                "Confirm this action with your password";
+
+
+            document.getElementById(
+                "logoutModalWarning"
+            ).textContent =
+                "This device will be logged out. Your current device will remain signed in.";
+
+
+            confirmText.textContent =
+                "Log Out Device";
+
+
+            passwordInput.value =
+                "";
+
+
+            modal.classList.add(
+                "show"
+            );
+
+
+            modal.setAttribute(
+                "aria-hidden",
+                "false"
+            );
+
+
+            setTimeout(
+                function () {
+
+                    passwordInput.focus();
+
+                },
+                80
+            );
+
+        };
+
+
+    /* ========================================================
+       CLOSE MODAL
+    ======================================================== */
+
+    window.closeLogoutModal =
+        function () {
+
+            modal.classList.remove(
+                "show"
+            );
+
+
+            modal.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+
+            passwordInput.value =
+                "";
+
+
+            logoutMode =
+                null;
+
+            logoutTargetToken =
+                null;
+
+
+            confirmButton.disabled =
+                false;
+
+            cancelButton.disabled =
+                false;
+
+
+            confirmText.textContent =
+                "Confirm Logout";
+
+        };
+
+
+    /* ========================================================
+       PASSWORD TOGGLE
+    ======================================================== */
+
+    window.toggleLogoutPassword =
+        function () {
+
+            if (
+                passwordInput.type ===
+                "password"
+            ) {
+
+                passwordInput.type =
+                    "text";
+
+            } else {
+
+                passwordInput.type =
+                    "password";
+
+            }
+
+        };
+
+
+    /* ========================================================
+       CONFIRM LOGOUT
+    ======================================================== */
+
+    window.confirmLogoutAction =
+        async function () {
+
+            const password =
+                String(
+                    passwordInput.value
+                    ||
+                    ""
+                ).trim();
+
+
+            if (!password) {
+
+                showProfileMessage(
+                    "Please enter your password.",
+                    "error"
+                );
+
+
+                passwordInput.focus();
+
+                return;
+
+            }
+
+
+            if (
+                logoutMode !== "all"
+                &&
+                logoutMode !== "single"
+            ) {
+
+                return;
+
+            }
+
+
+            confirmButton.disabled =
+                true;
+
+            cancelButton.disabled =
+                true;
+
+
+            confirmText.textContent =
+                "Processing...";
+
+
+            try {
+
+                let url = "";
+
+
+                /* ALL */
+
+                if (
+                    logoutMode === "all"
+                ) {
+
+                    url =
+                        "{{ url_for('main.logout_all_other_devices') }}";
+
+                }
+
+
+                /* SINGLE */
+
+                else {
+
+                    url =
+                        "/profile/logout-session/"
+                        +
+                        encodeURIComponent(
+                            logoutTargetToken
+                        );
+
+                }
+
+
+                const response =
+                    await fetch(
+                        url,
+                        {
+                            method:
+                                "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "Accept":
+                                    "application/json",
+
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+
+                            },
+
+                            credentials:
+                                "same-origin",
+
+                            body:
+                                JSON.stringify(
+                                    {
+                                        password:
+                                            password
+                                    }
+                                )
+
+                        }
+                    );
+
+
+                let data = {};
+
+
+                try {
+
+                    data =
+                        await response.json();
+
+                } catch (error) {
+
+                    data = {};
+
+                }
+
+
+                /* SESSION EXPIRED */
+
+                if (
+                    response.status === 401
+                    &&
+                    data.force_logout
+                ) {
+
+                    isPageLeaving =
+                        true;
+
+
+                    window.location.href =
+                        "{{ url_for('main.login') }}";
+
+
+                    return;
+
+                }
+
+
+                /* ERROR */
+
+                if (
+                    !response.ok
+                    ||
+                    !data.success
+                ) {
+
+                    throw new Error(
+                        data.message
+                        ||
+                        "Unable to logout device."
+                    );
+
+                }
+
+
+                /* SUCCESS */
+
+                closeLogoutModal();
+
+
+                showProfileMessage(
+                    data.message
+                    ||
+                    "Device logged out successfully.",
+                    "success"
+                );
+
+
+                /*
+                 * Immediately update.
+                 */
+
+                await loadActiveSessions(
+                    false
+                );
+
+
+            }
+            catch (error) {
+
+                console.error(
+                    "LOGOUT DEVICE ERROR:",
+                    error
+                );
+
+
+                showProfileMessage(
+                    error.message
+                    ||
+                    "Unable to logout device.",
+                    "error"
+                );
+
+            }
+            finally {
+
+                confirmButton.disabled =
+                    false;
+
+                cancelButton.disabled =
+                    false;
+
+
+                /*
+                 * logoutMode may have been
+                 * reset by closeLogoutModal().
+                 */
+
+                confirmText.textContent =
+                    "Confirm Logout";
+
+            }
+
+        };
+
+
+    /* ========================================================
+       SWEET ALERT / FALLBACK
+    ======================================================== */
+
+    function showProfileMessage(
+        message,
+        type
+    ) {
+
+        if (
+            typeof Swal !==
+            "undefined"
+        ) {
+
+            Swal.fire(
+                {
+                    icon:
+                        type === "success"
+                            ?
+                            "success"
+                            :
+                            "error",
+
+                    title:
+                        type === "success"
+                            ?
+                            "Success"
+                            :
+                            "Unable to continue",
+
+                    text:
+                        message,
+
+                    confirmButtonText:
+                        "OK",
+
+                    confirmButtonColor:
+                        "#06245f"
+                }
+            );
+
+            return;
+
+        }
+
+
+        window.alert(
+            message
+        );
+
+    }
+
+
+    /* ========================================================
+       OUTSIDE MODAL CLICK
+    ======================================================== */
+
+    modal.addEventListener(
+        "click",
+        function (
+            event
+        ) {
+
+            if (
+                event.target ===
+                modal
+            ) {
+
+                closeLogoutModal();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       ESCAPE
+    ======================================================== */
+
+    document.addEventListener(
+        "keydown",
+        function (
+            event
+        ) {
+
+            if (
+                event.key ===
+                "Escape"
+                &&
+                modal.classList.contains(
+                    "show"
+                )
+            ) {
+
+                closeLogoutModal();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       ENTER PASSWORD
+    ======================================================== */
+
+    passwordInput.addEventListener(
+        "keydown",
+        function (
+            event
+        ) {
+
+            if (
+                event.key ===
+                "Enter"
+            ) {
+
+                event.preventDefault();
+
+                confirmLogoutAction();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       INITIAL LOAD
+    ======================================================== */
+
+    loadActiveSessions(
+        true
+    );
+
+
+    /* ========================================================
+       START 1-SECOND LIVE TIMER
+    ======================================================== */
+
+    startRelativeTimer();
+
+
+    /* ========================================================
+       SERVER REFRESH
+       EVERY 5 SECONDS
+    ======================================================== */
+
+    sessionsRefreshTimer =
+        setInterval(
+            function () {
+
+                if (
+                    !document.hidden
+                    &&
+                    !isPageLeaving
+                    &&
+                    !modal.classList.contains(
+                        "show"
+                    )
+                ) {
+
+                    loadActiveSessions(
+                        false
+                    );
+
+                }
+
+            },
+            5000
+        );
+
+
+    /* ========================================================
+       TAB / SCREEN BECOMES VISIBLE
+       IMMEDIATE REFRESH
+    ======================================================== */
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (
+                !document.hidden
+                &&
+                !isPageLeaving
+            ) {
+
+                /*
+                 * Do NOT wait 5 seconds.
+                 *
+                 * Immediately ask server for
+                 * latest sessions.
+                 */
+
+                loadActiveSessions(
+                    false
+                );
+
+
+                /*
+                 * Immediately recalculate
+                 * relative timer.
+                 */
+
+                updateLiveTimers();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       WINDOW FOCUS
+       IMMEDIATE REFRESH
+    ======================================================== */
+
+    window.addEventListener(
+        "focus",
+        function () {
+
+            if (
+                !isPageLeaving
+            ) {
+
+                loadActiveSessions(
+                    false
+                );
+
+                updateLiveTimers();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       CLEANUP
+    ======================================================== */
+
+    window.addEventListener(
+        "beforeunload",
+        function () {
+
+            isPageLeaving =
+                true;
+
+
+            if (
+                sessionsRefreshTimer
+            ) {
+
+                clearInterval(
+                    sessionsRefreshTimer
+                );
+
+            }
+
+
+            if (
+                relativeTimer
+            ) {
+
+                clearInterval(
+                    relativeTimer
+                );
+
+            }
+
+        }
+    );
+
+
+})();
+
+</script>
 
 {% endblock %}

@@ -12,6 +12,10 @@ gunicorn
 pymongo>=4.0.0
 bcrypt
 
+pywebpush
+
+google-genai
+psycopg[binary]>=3.2.0
 requests
 python-dotenv
 
@@ -23,6 +27,8 @@ pytz
 cloudinary
 xhtml2pdf
 dnspython
+apscheduler
+python-dateutil
 
 pyotp
 

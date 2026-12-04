@@ -1,0 +1,3629 @@
+{% extends "backend/home/base.html" %}
+
+{% block title %}AI Conversations{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   AI CONVERSATIONS
+   Pure CSS - No Bootstrap
+   Compact WhatsApp / ChatGPT style
+   ========================================================= */
+
+:root {
+    --ai-primary: #06245f;
+    --ai-primary-2: #0b347f;
+    --ai-green: #32b73a;
+    --ai-purple: #33206f;
+    --ai-bg: #f4f7fb;
+    --ai-card: #ffffff;
+    --ai-border: #e5eaf2;
+    --ai-text: #172033;
+    --ai-muted: #788398;
+    --ai-light: #f8faff;
+    --ai-danger: #dc3545;
+    --ai-shadow: 0 12px 35px rgba(6, 36, 95, .08);
+    --ai-radius: 18px;
+}
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.ai-conversation-page {
+    width: 100%;
+    min-height: calc(100vh - 90px);
+    padding: 20px;
+    background: var(--ai-bg);
+    box-sizing: border-box;
+}
+
+.ai-conversation-shell {
+    width: 100%;
+    max-width: 1800px;
+    height: calc(100vh - 130px);
+    min-height: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr) 290px;
+    background: var(--ai-card);
+    border: 1px solid var(--ai-border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--ai-shadow);
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.ai-sidebar {
+    min-width: 0;
+    background: #fff;
+    border-right: 1px solid var(--ai-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-sidebar-header {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--ai-border);
+}
+
+.ai-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.ai-brand-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ai-primary);
+}
+
+.ai-brand-subtitle {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: var(--ai-muted);
+}
+
+.ai-refresh-btn,
+.ai-icon-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ai-border);
+    background: #fff;
+    color: var(--ai-primary);
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ai-refresh-btn:hover,
+.ai-icon-btn:hover {
+    background: #f2f6ff;
+    border-color: #cbd7ee;
+    transform: translateY(-1px);
+}
+
+.ai-search-wrap {
+    position: relative;
+}
+
+.ai-search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a0b5;
+    pointer-events: none;
+}
+
+.ai-search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 40px 0 39px;
+    border: 1px solid var(--ai-border);
+    border-radius: 12px;
+    background: #f8faff;
+    outline: none;
+    color: var(--ai-text);
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.ai-search-input:focus {
+    border-color: #aebedb;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(6, 36, 95, .06);
+}
+
+.ai-clear-search {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 27px;
+    height: 27px;
+    border: 0;
+    background: transparent;
+    color: #8994a8;
+    cursor: pointer;
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-clear-search:hover {
+    background: #edf1f7;
+    color: var(--ai-primary);
+}
+
+.ai-sidebar-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.ai-mini-stat {
+    background: #f7f9fd;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    padding: 8px 5px;
+    text-align: center;
+}
+
+.ai-mini-stat strong {
+    display: block;
+    color: var(--ai-primary);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.ai-mini-stat span {
+    display: block;
+    margin-top: 2px;
+    color: var(--ai-muted);
+    font-size: 9px;
+}
+
+/* =========================================================
+   USER LIST
+   ========================================================= */
+
+.ai-user-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.ai-user-list::-webkit-scrollbar,
+.ai-chat-body::-webkit-scrollbar,
+.ai-profile-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ai-user-list::-webkit-scrollbar-thumb,
+.ai-chat-body::-webkit-scrollbar-thumb,
+.ai-profile-body::-webkit-scrollbar-thumb {
+    background: #d7deeb;
+    border-radius: 20px;
+}
+
+.ai-user-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 9px;
+    margin-bottom: 3px;
+    border-radius: 13px;
+    text-decoration: none;
+    color: inherit;
+    box-sizing: border-box;
+    transition: .18s ease;
+    border: 1px solid transparent;
+}
+
+.ai-user-item:hover {
+    background: #f5f8fd;
+}
+
+.ai-user-item.active {
+    background: #eef4ff;
+    border-color: #dce7fa;
+}
+
+.ai-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--ai-primary), var(--ai-purple));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ai-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ai-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.ai-user-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.ai-user-name {
+    min-width: 0;
+    color: var(--ai-text);
+    font-size: 13px;
+    font-weight: 750;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-user-time {
+    color: #9aa4b5;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.ai-user-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+}
+
+.ai-user-preview {
+    flex: 1;
+    min-width: 0;
+    color: #8a94a7;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-user-count {
+    flex-shrink: 0;
+    min-width: 20px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #edf2fa;
+    color: var(--ai-primary);
+    font-size: 9px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-user-role {
+    margin-top: 2px;
+    color: var(--ai-green);
+    font-size: 9px;
+    font-weight: 650;
+}
+
+/* =========================================================
+   SIDEBAR PAGINATION
+   ========================================================= */
+
+.ai-pagination-area {
+    padding: 10px 12px;
+    border-top: 1px solid var(--ai-border);
+    background: #fff;
+}
+
+.ai-pagination-info {
+    color: var(--ai-muted);
+    font-size: 10px;
+    text-align: center;
+    margin-bottom: 7px;
+}
+
+.ai-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.ai-page-btn {
+    min-width: 29px;
+    height: 29px;
+    border: 1px solid var(--ai-border);
+    background: #fff;
+    border-radius: 8px;
+    color: var(--ai-primary);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.ai-page-btn:hover {
+    background: #f1f5fb;
+}
+
+.ai-page-btn.active {
+    color: #fff;
+    background: var(--ai-primary);
+    border-color: var(--ai-primary);
+}
+
+.ai-page-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   CHAT PANEL
+   ========================================================= */
+
+.ai-chat-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafd;
+}
+
+.ai-chat-header {
+    min-height: 74px;
+    padding: 13px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--ai-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ai-chat-user {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.ai-chat-user .ai-avatar {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+}
+
+.ai-chat-user-info {
+    min-width: 0;
+}
+
+.ai-chat-user-name {
+    margin: 0;
+    color: var(--ai-text);
+    font-size: 15px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-chat-user-meta {
+    margin-top: 3px;
+    color: var(--ai-muted);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.ai-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ai-green);
+    display: inline-block;
+}
+
+.ai-chat-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ai-mobile-sidebar-btn {
+    display: none;
+}
+
+/* =========================================================
+   CHAT BODY
+   ========================================================= */
+
+.ai-chat-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 24px 25px;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(6, 36, 95, .025), transparent 28%),
+        radial-gradient(circle at 80% 70%, rgba(51, 32, 111, .025), transparent 28%),
+        #f8fafd;
+}
+
+/* =========================================================
+   CONVERSATION GROUP
+   ========================================================= */
+
+.ai-conversation-group {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto 16px;
+}
+
+.ai-conversation-label {
+    display: flex;
+    justify-content: center;
+    margin: 5px 0 10px;
+}
+
+.ai-conversation-label span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #edf2fa;
+    border: 1px solid #e2e8f2;
+    color: #6d7890;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   DATE SEPARATOR
+   ========================================================= */
+
+.ai-date-separator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 13px 0 9px;
+    color: #8792a7;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ai-date-separator::before,
+.ai-date-separator::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e3e8f0;
+}
+
+.ai-date-separator span {
+    white-space: nowrap;
+}
+
+/* =========================================================
+   MESSAGE ROW
+   ========================================================= */
+
+.ai-message-row {
+    display: flex;
+    width: 100%;
+    margin: 5px 0;
+    gap: 7px;
+}
+
+.ai-message-row.user {
+    justify-content: flex-end;
+}
+
+.ai-message-row.assistant {
+    justify-content: flex-start;
+}
+
+.ai-message-avatar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.ai-message-avatar.user-avatar {
+    background: linear-gradient(135deg, var(--ai-primary), #315a9f);
+    color: #fff;
+}
+
+.ai-message-avatar.ai-avatar-small {
+    background: linear-gradient(135deg, #33206f, #6b4be8);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 3px 10px rgba(51, 32, 111, .22);
+    font-size: 10px;
+    letter-spacing: -.4px;
+    font-weight: 900;
+}
+
+.ai-message-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =========================================================
+   BUBBLE
+   ========================================================= */
+
+.ai-message-content {
+    max-width: min(78%, 850px);
+    min-width: 0;
+}
+
+.ai-message-bubble {
+    position: relative;
+    padding: 9px 12px;
+    border-radius: 15px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.ai-message-row.user .ai-message-bubble {
+    color: #fff;
+    background: linear-gradient(135deg, var(--ai-primary), #123b82);
+    border-bottom-right-radius: 5px;
+    box-shadow: 0 5px 14px rgba(6, 36, 95, .11);
+}
+
+.ai-message-row.assistant .ai-message-bubble {
+    color: var(--ai-text);
+    background: #fff;
+    border: 1px solid #e3e8f0;
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 3px 12px rgba(20, 40, 80, .045);
+}
+
+/* =========================================================
+   COMPACT MARKDOWN
+   ========================================================= */
+
+.ai-markdown {
+    font-size: 13px;
+    line-height: 1.42;
+}
+
+/*
+ * IMPORTANT:
+ * All paragraph spacing is intentionally very small.
+ */
+
+.ai-markdown p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.42;
+}
+
+.ai-markdown p + p {
+    margin-top: 3px;
+}
+
+.ai-markdown br {
+    line-height: 1.35;
+}
+
+/* headings */
+
+.ai-markdown h1,
+.ai-markdown h2,
+.ai-markdown h3,
+.ai-markdown h4,
+.ai-markdown h5,
+.ai-markdown h6 {
+    line-height: 1.25;
+    font-weight: 800;
+    margin: 7px 0 3px;
+    padding: 0;
+}
+
+.ai-markdown h1 {
+    font-size: 18px;
+}
+
+.ai-markdown h2 {
+    font-size: 16px;
+}
+
+.ai-markdown h3 {
+    font-size: 15px;
+}
+
+.ai-markdown h4,
+.ai-markdown h5,
+.ai-markdown h6 {
+    font-size: 13px;
+}
+
+/* lists */
+
+.ai-markdown ul,
+.ai-markdown ol {
+    margin: 3px 0 4px;
+    padding-left: 19px;
+}
+
+.ai-markdown li {
+    margin: 1px 0;
+    padding-left: 1px;
+    line-height: 1.42;
+}
+
+.ai-markdown li > p {
+    margin: 0;
+}
+
+/* nested list */
+
+.ai-markdown li ul,
+.ai-markdown li ol {
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+
+/* blockquote */
+
+.ai-markdown blockquote {
+    margin: 5px 0;
+    padding: 5px 9px;
+    border-left: 3px solid var(--ai-purple);
+    background: #f5f3fb;
+    color: #626d80;
+    border-radius: 0 7px 7px 0;
+}
+
+/* horizontal line */
+
+.ai-markdown hr {
+    border: 0;
+    border-top: 1px solid #dfe5ee;
+    margin: 7px 0;
+}
+
+/* links */
+
+.ai-markdown a {
+    color: #245cb2;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ai-message-row.user .ai-markdown a {
+    color: #fff;
+}
+
+/* bold */
+
+.ai-markdown strong {
+    font-weight: 800;
+}
+
+/* italic */
+
+.ai-markdown em {
+    font-style: italic;
+}
+
+/* delete */
+
+.ai-markdown del {
+    text-decoration: line-through;
+}
+
+/* inline code */
+
+.ai-markdown code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #edf1f7;
+    color: #8a2f57;
+    font-size: .88em;
+    font-family: Consolas, Monaco, monospace;
+}
+
+.ai-message-row.user .ai-markdown code {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+}
+
+/* code block */
+
+.ai-markdown pre {
+    margin: 6px 0;
+    padding: 9px 10px;
+    background: #101827;
+    color: #e7edf7;
+    border-radius: 8px;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.4;
+}
+
+.ai-markdown pre code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+}
+
+/* tables */
+
+.ai-markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0;
+    font-size: 11px;
+}
+
+.ai-markdown th,
+.ai-markdown td {
+    padding: 5px 7px;
+    border: 1px solid #dfe5ee;
+    text-align: left;
+    line-height: 1.35;
+}
+
+.ai-markdown th {
+    background: #f1f4f9;
+    font-weight: 800;
+}
+
+/* =========================================================
+   RAW SOURCE
+   ========================================================= */
+
+.ai-raw-message {
+    display: none !important;
+}
+
+/* =========================================================
+   MESSAGE META
+   ========================================================= */
+
+.ai-message-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 3px;
+    color: #9ba5b5;
+    font-size: 8px;
+    line-height: 1;
+}
+
+.ai-message-row.user .ai-message-meta {
+    color: rgba(255,255,255,.72);
+}
+
+.ai-message-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 2px;
+}
+
+.ai-message-action {
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8994a7;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-message-action:hover {
+    background: #edf1f6;
+    color: var(--ai-primary);
+}
+
+.ai-message-action.delete:hover {
+    background: #fff0f1;
+    color: var(--ai-danger);
+}
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+.ai-empty-state {
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.ai-empty-inner {
+    max-width: 420px;
+    padding: 35px;
+}
+
+.ai-empty-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 16px;
+    border-radius: 22px;
+    background: #edf2fa;
+    color: var(--ai-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-empty-inner h3 {
+    margin: 0 0 7px;
+    color: var(--ai-text);
+    font-size: 18px;
+}
+
+.ai-empty-inner p {
+    margin: 0;
+    color: var(--ai-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   RIGHT PROFILE
+   ========================================================= */
+
+.ai-profile-panel {
+    min-width: 0;
+    background: #fff;
+    border-left: 1px solid var(--ai-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-profile-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--ai-border);
+}
+
+.ai-profile-title {
+    margin: 0;
+    color: var(--ai-text);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.ai-profile-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.ai-profile-main {
+    text-align: center;
+    padding-bottom: 19px;
+    border-bottom: 1px solid var(--ai-border);
+}
+
+.ai-profile-avatar {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 11px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--ai-primary), var(--ai-purple));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.ai-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ai-profile-name {
+    margin: 0;
+    color: var(--ai-text);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ai-profile-email {
+    margin: 5px 0 0;
+    color: var(--ai-muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.ai-role-badge {
+    display: inline-flex;
+    margin-top: 9px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #edf8ef;
+    color: #24822b;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.ai-profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.ai-profile-stat {
+    padding: 11px 7px;
+    border: 1px solid var(--ai-border);
+    border-radius: 11px;
+    text-align: center;
+    background: #fafbfd;
+}
+
+.ai-profile-stat strong {
+    display: block;
+    color: var(--ai-primary);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ai-profile-stat span {
+    display: block;
+    margin-top: 2px;
+    color: var(--ai-muted);
+    font-size: 9px;
+}
+
+.ai-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.ai-detail-item {
+    padding: 11px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.ai-detail-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #9aa4b5;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.ai-detail-value {
+    display: block;
+    color: var(--ai-text);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   MOBILE OVERLAY
+   ========================================================= */
+
+.ai-sidebar-overlay {
+    display: none;
+}
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.ai-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-loading-overlay.show {
+    display: flex;
+}
+
+.ai-loader {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #dce4f1;
+    border-top-color: var(--ai-primary);
+    border-radius: 50%;
+    animation: aiSpin .8s linear infinite;
+}
+
+@keyframes aiSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1250px) {
+
+    .ai-conversation-shell {
+        grid-template-columns: 280px minmax(0, 1fr) 250px;
+    }
+
+    .ai-message-content {
+        max-width: 82%;
+    }
+}
+
+@media (max-width: 1080px) {
+
+    .ai-conversation-shell {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .ai-profile-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 820px) {
+
+    .ai-conversation-page {
+        padding: 0;
+    }
+
+    .ai-conversation-shell {
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 70px);
+        min-height: 0;
+        border-radius: 0;
+        border: 0;
+        grid-template-columns: 1fr;
+    }
+
+    .ai-sidebar {
+        position: absolute;
+        z-index: 50;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(320px, 88vw);
+        transform: translateX(-105%);
+        transition: transform .25s ease;
+        box-shadow: 15px 0 35px rgba(0,0,0,.12);
+    }
+
+    .ai-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .ai-sidebar-overlay {
+        position: fixed;
+        z-index: 40;
+        inset: 0;
+        background: rgba(12, 23, 45, .38);
+    }
+
+    .ai-sidebar-overlay.show {
+        display: block;
+    }
+
+    .ai-mobile-sidebar-btn {
+        display: inline-flex;
+    }
+
+    .ai-chat-header {
+        padding: 10px 12px;
+    }
+
+    .ai-chat-body {
+        padding: 10px 8px 18px;
+    }
+
+    .ai-message-content {
+        max-width: 88%;
+    }
+
+    .ai-message-bubble {
+        padding: 8px 10px;
+        border-radius: 14px;
+    }
+
+    .ai-markdown {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .ai-markdown p {
+        line-height: 1.4;
+    }
+
+    .ai-message-avatar {
+        width: 27px;
+        height: 27px;
+        min-width: 27px;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .ai-chat-user .ai-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+    }
+
+    .ai-chat-user-name {
+        font-size: 13px;
+    }
+
+    .ai-chat-actions .ai-icon-btn {
+        width: 33px;
+        height: 33px;
+    }
+
+    .ai-message-content {
+        max-width: 91%;
+    }
+
+    .ai-message-avatar {
+        display: none;
+    }
+
+    .ai-conversation-label span {
+        font-size: 9px;
+    }
+
+    .ai-markdown h1 {
+        font-size: 16px;
+    }
+
+    .ai-markdown h2 {
+        font-size: 15px;
+    }
+
+    .ai-markdown h3 {
+        font-size: 14px;
+    }
+
+    .ai-markdown ul,
+    .ai-markdown ol {
+        padding-left: 17px;
+    }
+}
+
+/* =========================================================
+   FINAL LAYOUT FIXES
+   Keep chat messages compact even when the backend base template
+   contains broad styles for images, divs, or message containers.
+   ========================================================= */
+.ai-conversation-page,
+.ai-conversation-page * {
+    box-sizing: border-box;
+}
+
+.ai-conversation-shell {
+    min-width: 0;
+}
+
+.ai-chat-panel,
+.ai-chat-body,
+.ai-conversation-group {
+    min-width: 0;
+    min-height: 0;
+}
+
+.ai-message-row {
+    align-items: flex-end;
+    height: auto;
+    min-height: 0;
+}
+
+.ai-message-content {
+    flex: 0 1 auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    align-self: flex-end;
+}
+
+.ai-message-bubble {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    flex: 0 1 auto;
+}
+
+.ai-markdown {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.ai-markdown img,
+.ai-markdown video,
+.ai-markdown iframe {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.ai-markdown img {
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.ai-markdown pre,
+.ai-markdown table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ai-message-avatar.ai-avatar-small {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    align-self: flex-end;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #33206f, #6549bc);
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(51, 32, 111, .2);
+}
+
+.ai-avatar-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.3px;
+}
+
+@media (max-width: 520px) {
+    .ai-message-avatar.ai-avatar-small {
+        flex-basis: 27px;
+        width: 27px;
+        height: 27px;
+        min-width: 27px;
+        min-height: 27px;
+    }
+}
+
+
+/* FINAL FIX: prevent user/AI message containers from stretching */
+.ai-message-row,
+.ai-message-row.user,
+.ai-message-row.assistant {
+    display: flex !important;
+    align-items: flex-end !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+}
+.ai-message-row .ai-message-content {
+    display: block !important;
+    flex: 0 1 auto !important;
+    width: fit-content !important;
+    max-width: min(78%, 850px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    align-self: flex-end !important;
+}
+.ai-message-row .ai-message-bubble {
+    display: inline-block !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 9px 12px !important;
+    overflow: visible !important;
+    vertical-align: bottom;
+}
+.ai-message-row .ai-markdown,
+.ai-message-row .ai-raw-message {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    background: transparent;
+}
+.ai-message-row .ai-message-meta {
+    display: flex !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 4px;
+}
+@media (max-width: 820px) {
+    .ai-message-row .ai-message-content { max-width: 88% !important; }
+}
+@media (max-width: 520px) {
+    .ai-message-row .ai-message-content { max-width: 91% !important; }
+}
+
+</style>
+
+<div class="ai-conversation-page">
+
+```
+<div class="ai-conversation-shell">
+
+    <!-- =====================================================
+         LEFT SIDEBAR
+         ===================================================== -->
+
+    <aside class="ai-sidebar" id="aiSidebar">
+
+        <div class="ai-sidebar-header">
+
+            <div class="ai-brand-row">
+
+                <div>
+                    <h2 class="ai-brand-title">
+                        AI Conversations
+                    </h2>
+
+                    <p class="ai-brand-subtitle">
+                        Conversation history
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="ai-refresh-btn"
+                    id="aiRefreshBtn"
+                    title="Refresh"
+                >
+                    <i data-feather="refresh-cw"></i>
+                </button>
+
+            </div>
+
+
+            <div class="ai-search-wrap">
+
+                <span class="ai-search-icon">
+                    <i data-feather="search"></i>
+                </span>
+
+                <input
+                    type="text"
+                    id="aiUserSearch"
+                    class="ai-search-input"
+                    placeholder="Search users..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="aiClearSearch"
+                    class="ai-clear-search"
+                    title="Clear"
+                >
+                    <i data-feather="x"></i>
+                </button>
+
+            </div>
+
+
+            <div class="ai-sidebar-stats">
+
+                <div class="ai-mini-stat">
+                    <strong>{{ total_users or 0 }}</strong>
+                    <span>Users</span>
+                </div>
+
+                <div class="ai-mini-stat">
+                    <strong>{{ total_conversations or 0 }}</strong>
+                    <span>Chats</span>
+                </div>
+
+                <div class="ai-mini-stat">
+                    <strong>{{ total_messages or 0 }}</strong>
+                    <span>Messages</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="ai-user-list"
+            id="aiUserList"
+        >
+
+            {% if users %}
+
+                {% for user in users %}
+
+                    {% set uid = user.id|string %}
+                    {% set uname = user.name or user.fullname or user.username or 'Unknown User' %}
+                    {% set urole = user.role or 'user' %}
+                    {% set preview = user.last_message_preview or user.last_message or '' %}
+                    {% set photo = user.profile_image or user.photo or '' %}
+                    {% set count = user.message_count or 0 %}
+
+                    <a
+                        href="{{ url_for('main.my_ai_conversations', user_id=uid) }}"
+                        class="ai-user-item {% if uid == (selected_user_id|string) %}active{% endif %}"
+                        data-user-id="{{ uid }}"
+                        data-search="
+                            {{ uname }}
+                            {{ user.fullname or '' }}
+                            {{ user.username or '' }}
+                            {{ user.email or '' }}
+                            {{ user.phone or '' }}
+                            {{ urole }}
+                            {{ preview }}
+                        "
+                    >
+
+                        <div class="ai-avatar">
+
+                            {% if photo %}
+
+                                {% if photo.startswith('http://') or photo.startswith('https://') or photo.startswith('/') %}
+
+                                    <img
+                                        src="{{ photo }}"
+                                        alt="{{ uname }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <img
+                                        src="{{ url_for('static', filename=photo) }}"
+                                        alt="{{ uname }}"
+                                        loading="lazy"
+                                    >
+
+                                {% endif %}
+
+                            {% else %}
+
+                                {{ uname[:1]|upper }}
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="ai-user-info">
+
+                            <div class="ai-user-top">
+
+                                <span class="ai-user-name">
+                                    {{ uname }}
+                                </span>
+
+                                {% if user.last_created_at_local or user.last_created_at %}
+
+                                    <span
+                                        class="ai-user-time js-user-time"
+                                        data-time="{{ user.last_created_at_local or user.last_created_at }}"
+                                    >
+                                        {{ user.last_created_at_local or user.last_created_at }}
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="ai-user-preview-row">
+
+                                <span class="ai-user-preview">
+                                    {{ preview|replace('\n', ' ')|replace('\r', ' ') }}
+                                </span>
+
+                                {% if count %}
+
+                                    <span class="ai-user-count">
+                                        {{ count }}
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="ai-user-role">
+                                {{ urole|replace('_', ' ')|title }}
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="ai-empty-inner">
+
+                    <div class="ai-empty-icon">
+                        <i data-feather="message-circle"></i>
+                    </div>
+
+                    <h3>
+                        No conversations
+                    </h3>
+
+                    <p>
+                        There are no AI conversations available.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="ai-pagination-area">
+
+            <div
+                class="ai-pagination-info"
+                id="aiPaginationInfo"
+            >
+                Showing users
+            </div>
+
+            <div
+                class="ai-pagination"
+                id="aiPagination"
+            ></div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MOBILE OVERLAY
+         ===================================================== -->
+
+    <div
+        class="ai-sidebar-overlay"
+        id="aiSidebarOverlay"
+    ></div>
+
+
+    <!-- =====================================================
+         CENTER CHAT
+         ===================================================== -->
+
+    <main class="ai-chat-panel">
+
+        {% if selected_user %}
+
+            {% set selected_name = selected_user.name or selected_user.fullname or selected_user.username or 'Unknown User' %}
+            {% set selected_role = selected_user.role or 'user' %}
+            {% set selected_photo = selected_user.profile_image or selected_user.photo or '' %}
+
+            <header class="ai-chat-header">
+
+                <div class="ai-chat-user">
+
+                    <button
+                        type="button"
+                        class="ai-icon-btn ai-mobile-sidebar-btn"
+                        id="aiOpenSidebar"
+                        title="Users"
+                    >
+                        <i data-feather="menu"></i>
+                    </button>
+
+
+                    <div class="ai-avatar">
+
+                        {% if selected_photo %}
+
+                            {% if selected_photo.startswith('http://') or selected_photo.startswith('https://') or selected_photo.startswith('/') %}
+
+                                <img
+                                    src="{{ selected_photo }}"
+                                    alt="{{ selected_name }}"
+                                >
+
+                            {% else %}
+
+                                <img
+                                    src="{{ url_for('static', filename=selected_photo) }}"
+                                    alt="{{ selected_name }}"
+                                >
+
+                            {% endif %}
+
+                        {% else %}
+
+                            {{ selected_name[:1]|upper }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="ai-chat-user-info">
+
+                        <h1 class="ai-chat-user-name">
+                            {{ selected_name }}
+                        </h1>
+
+                        <div class="ai-chat-user-meta">
+
+                            <span class="ai-online-dot"></span>
+
+                            <span>
+                                {{ selected_role|replace('_', ' ')|title }}
+                            </span>
+
+                            {% if selected_user.message_count is defined %}
+
+                                <span>•</span>
+
+                                <span>
+                                    {{ selected_user.message_count }} messages
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ai-chat-actions">
+
+                    <button
+                        type="button"
+                        class="ai-icon-btn"
+                        id="aiChatRefresh"
+                        title="Refresh conversation"
+                    >
+                        <i data-feather="refresh-cw"></i>
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <div
+                class="ai-chat-body"
+                id="aiChatBody"
+            >
+
+                {% if conversations %}
+
+                    {% for conversation in conversations|reverse %}
+
+                        <section class="ai-conversation-group">
+
+                            <div class="ai-conversation-label">
+
+                                <span>
+
+                                    <i
+                                        data-feather="message-square"
+                                        style="width:11px;height:11px;"
+                                    ></i>
+
+                                    {% if conversation.conversation_id %}
+                                        Conversation {{ conversation.conversation_id }}
+                                    {% else %}
+                                        Conversation
+                                    {% endif %}
+
+                                    {% if conversation.message_count is defined %}
+                                        • {{ conversation.message_count }} records
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            {% set ns = namespace(last_date='') %}
+
+
+                            {% for message in conversation.messages %}
+
+                                {% set user_text =
+                                    message.user_message
+                                    or message.question
+                                    or message.userMessage
+                                    or ''
+                                %}
+
+
+                                {% set ai_text =
+                                    message.assistant_message
+                                    or message.answer
+                                    or message.assistantMessage
+                                    or ''
+                                %}
+
+
+                                {% if not user_text and not ai_text and message.content %}
+
+                                    {% if message.role == 'assistant' or message.sender == 'assistant' %}
+
+                                        {% set ai_text = message.content %}
+
+                                    {% else %}
+
+                                        {% set user_text = message.content %}
+
+                                    {% endif %}
+
+                                {% endif %}
+
+
+                                {% set msg_date = message.date or '' %}
+
+
+                                {% if msg_date != ns.last_date %}
+
+                                    <div
+                                        class="ai-date-separator"
+                                        data-date="{{ msg_date }}"
+                                    >
+                                        <span>
+                                            {{ msg_date or 'Conversation' }}
+                                        </span>
+                                    </div>
+
+                                    {% set ns.last_date = msg_date %}
+
+                                {% endif %}
+
+
+                                <!-- =================================================
+                                     USER MESSAGE
+                                     ================================================= -->
+
+                                {% if user_text %}
+
+                                    <article
+                                        class="ai-message-row user"
+                                        data-created-at="{{ message.created_at_utc or message.created_at or message.activity_at or '' }}"
+                                        data-message-id="{{ message.id or message._id or '' }}"
+                                    >
+
+                                        <div class="ai-message-content">
+
+                                            <div class="ai-message-bubble">
+
+                                                <div class="ai-markdown message-markdown">
+
+                                                    <div class="ai-raw-message">
+                                                        {{ user_text }}
+                                                    </div>
+
+                                                </div>
+
+
+                                                <div class="ai-message-meta">
+
+                                                    <span class="js-message-time">
+                                                        {{ message.time or '' }}
+                                                    </span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <div class="ai-message-avatar user-avatar">
+
+                                            {% if selected_photo %}
+
+                                                {% if selected_photo.startswith('http://') or selected_photo.startswith('https://') or selected_photo.startswith('/') %}
+
+                                                    <img
+                                                        src="{{ selected_photo }}"
+                                                        alt="{{ selected_name }}"
+                                                    >
+
+                                                {% else %}
+
+                                                    <img
+                                                        src="{{ url_for('static', filename=selected_photo) }}"
+                                                        alt="{{ selected_name }}"
+                                                    >
+
+                                                {% endif %}
+
+                                            {% else %}
+
+                                                {{ selected_name[:1]|upper }}
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </article>
+
+                                {% endif %}
+
+
+                                <!-- =================================================
+                                     AI MESSAGE
+                                     ================================================= -->
+
+                                {% if ai_text %}
+
+                                    <article
+                                        class="ai-message-row assistant"
+                                        data-ai-message="true"
+                                        data-message-id="{{ message.id or message._id or '' }}"
+                                        data-created-at="{{ message.created_at_utc or message.created_at or message.activity_at or '' }}"
+                                    >
+
+                                        <div class="ai-message-avatar ai-avatar-small" title="AI Assistant" aria-label="AI Assistant">
+                                            <span aria-hidden="true">AI</span>
+                                        </div>
+
+
+                                        <div class="ai-message-content">
+
+                                            <div class="ai-message-bubble">
+
+                                                <div class="ai-markdown message-markdown">
+
+                                                    <div class="ai-raw-message">
+                                                        {{ ai_text }}
+                                                    </div>
+
+                                                </div>
+
+
+                                                <div class="ai-message-meta">
+
+                                                    <span>
+                                                        AI
+                                                    </span>
+
+                                                    <span>•</span>
+
+                                                    <span class="js-message-time">
+                                                        {{ message.time or '' }}
+                                                    </span>
+
+
+                                                    <div class="ai-message-actions">
+
+                                                        <button
+                                                            type="button"
+                                                            class="ai-message-action ai-edit-btn"
+                                                            title="Edit AI message"
+                                                            data-message-id="{{ message.id or message._id or '' }}"
+                                                        >
+                                                            <i data-feather="edit-3"></i>
+                                                        </button>
+
+
+                                                        <button
+                                                            type="button"
+                                                            class="ai-message-action delete ai-delete-btn"
+                                                            title="Delete AI message"
+                                                            data-message-id="{{ message.id or message._id or '' }}"
+                                                        >
+                                                            <i data-feather="trash-2"></i>
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </article>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </section>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="ai-empty-state">
+
+                        <div class="ai-empty-inner">
+
+                            <div class="ai-empty-icon">
+                                <i data-feather="message-circle"></i>
+                            </div>
+
+                            <h3>
+                                No AI messages
+                            </h3>
+
+                            <p>
+                                This user does not have any AI conversation history yet.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+        {% else %}
+
+            <main class="ai-empty-state">
+
+                <div class="ai-empty-inner">
+
+                    <div class="ai-empty-icon">
+                        <i data-feather="users"></i>
+                    </div>
+
+                    <h3>
+                        Select a user
+                    </h3>
+
+                    <p>
+                        Select a user from the left side to view their AI conversations.
+                    </p>
+
+                </div>
+
+            </main>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- =====================================================
+         RIGHT PROFILE
+         ===================================================== -->
+
+    <aside class="ai-profile-panel">
+
+        <div class="ai-profile-header">
+
+            <h2 class="ai-profile-title">
+                User Details
+            </h2>
+
+        </div>
+
+
+        {% if selected_user %}
+
+            {% set selected_name = selected_user.name or selected_user.fullname or selected_user.username or 'Unknown User' %}
+            {% set selected_role = selected_user.role or 'user' %}
+            {% set selected_photo = selected_user.profile_image or selected_user.photo or '' %}
+
+            <div class="ai-profile-body">
+
+                <div class="ai-profile-main">
+
+                    <div class="ai-profile-avatar">
+
+                        {% if selected_photo %}
+
+                            {% if selected_photo.startswith('http://') or selected_photo.startswith('https://') or selected_photo.startswith('/') %}
+
+                                <img
+                                    src="{{ selected_photo }}"
+                                    alt="{{ selected_name }}"
+                                >
+
+                            {% else %}
+
+                                <img
+                                    src="{{ url_for('static', filename=selected_photo) }}"
+                                    alt="{{ selected_name }}"
+                                >
+
+                            {% endif %}
+
+                        {% else %}
+
+                            {{ selected_name[:1]|upper }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <h3 class="ai-profile-name">
+                        {{ selected_name }}
+                    </h3>
+
+
+                    {% if selected_user.email %}
+
+                        <p class="ai-profile-email">
+                            {{ selected_user.email }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <span class="ai-role-badge">
+                        {{ selected_role|replace('_', ' ')|title }}
+                    </span>
+
+                </div>
+
+
+                <div class="ai-profile-stats">
+
+                    <div class="ai-profile-stat">
+
+                        <strong>
+                            {{ selected_user.message_count or total_messages or 0 }}
+                        </strong>
+
+                        <span>
+                            Messages
+                        </span>
+
+                    </div>
+
+
+                    <div class="ai-profile-stat">
+
+                        <strong>
+                            {{ selected_user.conversation_count or conversations|length or 0 }}
+                        </strong>
+
+                        <span>
+                            Conversations
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ai-detail-list">
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Full Name</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.fullname or selected_user.name or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Username</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.username or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Email</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.email or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Phone</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.phone or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Role</span>
+                        <span class="ai-detail-value">
+                            {{ selected_role|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">User ID</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.id or selected_user._id or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Last Activity</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.last_created_at_local
+                               or selected_user.last_created_at
+                               or selected_user.last_activity
+                               or '—' }}
+                        </span>
+                    </div>
+
+
+                    <div class="ai-detail-item">
+                        <span class="ai-detail-label">Created</span>
+                        <span class="ai-detail-value">
+                            {{ selected_user.created_at_local
+                               or selected_user.created_at
+                               or '—' }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="ai-profile-body">
+
+                <div class="ai-empty-inner">
+
+                    <div class="ai-empty-icon">
+                        <i data-feather="user"></i>
+                    </div>
+
+                    <h3>
+                        No user selected
+                    </h3>
+
+                    <p>
+                        Select a conversation to see user information.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </aside>
+
+</div>
+```
+
+</div>
+
+<div
+    class="ai-loading-overlay"
+    id="aiLoadingOverlay"
+>
+    <div class="ai-loader"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    "use strict";
+
+
+    /* =========================================================
+       ELEMENTS
+       ========================================================= */
+
+    const userSearch =
+        document.getElementById("aiUserSearch");
+
+    const clearSearch =
+        document.getElementById("aiClearSearch");
+
+    const userList =
+        document.getElementById("aiUserList");
+
+    const pagination =
+        document.getElementById("aiPagination");
+
+    const paginationInfo =
+        document.getElementById("aiPaginationInfo");
+
+    const refreshBtn =
+        document.getElementById("aiRefreshBtn");
+
+    const chatRefreshBtn =
+        document.getElementById("aiChatRefresh");
+
+    const sidebar =
+        document.getElementById("aiSidebar");
+
+    const overlay =
+        document.getElementById("aiSidebarOverlay");
+
+    const openSidebarBtn =
+        document.getElementById("aiOpenSidebar");
+
+    const loadingOverlay =
+        document.getElementById("aiLoadingOverlay");
+
+
+    /* =========================================================
+       FEATHER
+       ========================================================= */
+
+    function refreshIcons() {
+
+        if (
+            window.feather &&
+            typeof window.feather.replace === "function"
+        ) {
+            window.feather.replace();
+        }
+
+    }
+
+    refreshIcons();
+
+
+    /* =========================================================
+       MARKDOWN CLEAN
+       ========================================================= */
+
+    function cleanMarkdown(source) {
+
+        let text = String(source || "");
+
+        text = text.replace(
+            /\\([*_~])/g,
+            "$1"
+        );
+
+        text = text.replace(
+            /\r\n/g,
+            "\n"
+        );
+
+        text = text.replace(
+            /\r/g,
+            "\n"
+        );
+
+        /*
+         * Reduce excessive empty lines.
+         *
+         * 5 empty lines
+         * becomes
+         * 1 paragraph break.
+         */
+
+        text = text.replace(
+            /\n{3,}/g,
+            "\n\n"
+        );
+
+        return text;
+    }
+
+
+    /* =========================================================
+       MARKDOWN RENDER
+       ========================================================= */
+
+    function renderMarkdown() {
+
+        document
+            .querySelectorAll(".message-markdown")
+            .forEach(function (element) {
+
+                const rawElement =
+                    element.querySelector(
+                        ".ai-raw-message"
+                    );
+
+                if (!rawElement) {
+                    return;
+                }
+
+                const rawText =
+                    rawElement.textContent || "";
+
+                if (!rawText.trim()) {
+
+                    element.innerHTML = "";
+
+                    return;
+
+                }
+
+
+                const cleaned =
+                    cleanMarkdown(rawText);
+
+
+                if (
+                    window.marked &&
+                    typeof window.marked.parse === "function"
+                ) {
+
+                    try {
+
+                        const html =
+                            window.marked.parse(
+                                cleaned,
+                                {
+                                    gfm: true,
+                                    breaks: true
+                                }
+                            );
+
+
+                        if (
+                            window.DOMPurify &&
+                            typeof window.DOMPurify.sanitize === "function"
+                        ) {
+
+                            element.innerHTML =
+                                window.DOMPurify.sanitize(
+                                    html,
+                                    {
+                                        USE_PROFILES: {
+                                            html: true
+                                        }
+                                    }
+                                );
+
+                        } else {
+
+                            element.innerHTML =
+                                html;
+
+                        }
+
+                        return;
+
+                    } catch (error) {
+
+                        console.error(
+                            "Markdown render error:",
+                            error
+                        );
+
+                    }
+
+                }
+
+
+                element.innerHTML = "";
+
+                const fallback =
+                    document.createElement("div");
+
+                fallback.textContent =
+                    cleaned;
+
+                fallback.style.whiteSpace =
+                    "pre-wrap";
+
+                fallback.style.lineHeight =
+                    "1.42";
+
+                element.appendChild(
+                    fallback
+                );
+
+            });
+
+
+        refreshIcons();
+
+    }
+
+
+    renderMarkdown();
+
+
+    /* =========================================================
+       DATE
+       ========================================================= */
+
+    function parseDate(value) {
+
+        if (!value) {
+            return null;
+        }
+
+        const text =
+            String(value).trim();
+
+        if (!text) {
+            return null;
+        }
+
+        let date =
+            new Date(text);
+
+        if (!Number.isNaN(date.getTime())) {
+            return date;
+        }
+
+        if (text.includes(" ")) {
+
+            date =
+                new Date(
+                    text.replace(
+                        " ",
+                        "T"
+                    )
+                );
+
+            if (!Number.isNaN(date.getTime())) {
+                return date;
+            }
+
+        }
+
+        return null;
+    }
+
+
+    function startOfDay(date) {
+
+        return new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate()
+        );
+
+    }
+
+
+    function dateLabel(value) {
+
+        const date =
+            parseDate(value);
+
+        if (!date) {
+            return value || "Conversation";
+        }
+
+        const today =
+            startOfDay(
+                new Date()
+            );
+
+        const target =
+            startOfDay(date);
+
+        const diff =
+            Math.round(
+                (
+                    today - target
+                ) / 86400000
+            );
+
+
+        if (diff === 0) {
+            return "Today";
+        }
+
+        if (diff === 1) {
+            return "Yesterday";
+        }
+
+
+        return new Intl.DateTimeFormat(
+            undefined,
+            {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            }
+        ).format(date);
+
+    }
+
+
+    function timeLabel(value) {
+
+        const date =
+            parseDate(value);
+
+        if (!date) {
+            return value || "";
+        }
+
+        return new Intl.DateTimeFormat(
+            undefined,
+            {
+                hour: "numeric",
+                minute: "2-digit"
+            }
+        ).format(date);
+
+    }
+
+
+    /* =========================================================
+       DATE SEPARATORS
+       ========================================================= */
+
+    document
+        .querySelectorAll(
+            ".ai-date-separator"
+        )
+        .forEach(function (separator) {
+
+            const value =
+                separator.getAttribute(
+                    "data-date"
+                ) || "";
+
+            const span =
+                separator.querySelector(
+                    "span"
+                );
+
+            if (span && value) {
+
+                span.textContent =
+                    dateLabel(value);
+
+            }
+
+        });
+
+
+    /* =========================================================
+       MESSAGE TIMES
+       ========================================================= */
+
+    document
+        .querySelectorAll(
+            ".ai-message-row"
+        )
+        .forEach(function (row) {
+
+            const created =
+                row.getAttribute(
+                    "data-created-at"
+                );
+
+            if (!created) {
+                return;
+            }
+
+            const formatted =
+                timeLabel(created);
+
+            if (!formatted) {
+                return;
+            }
+
+            row
+                .querySelectorAll(
+                    ".js-message-time"
+                )
+                .forEach(function (element) {
+
+                    element.textContent =
+                        formatted;
+
+                });
+
+        });
+
+
+    /* =========================================================
+       USER TIMES
+       ========================================================= */
+
+    document
+        .querySelectorAll(
+            ".js-user-time"
+        )
+        .forEach(function (element) {
+
+            const value =
+                element.getAttribute(
+                    "data-time"
+                );
+
+            const formatted =
+                timeLabel(value);
+
+            if (formatted) {
+                element.textContent =
+                    formatted;
+            }
+
+        });
+
+
+    /* =========================================================
+       SEARCH + PAGINATION
+       ========================================================= */
+
+    let currentPage = 1;
+
+    const desktopPageSize = 10;
+    const mobilePageSize = 6;
+
+
+    function getPageSize() {
+
+        return window.innerWidth <= 820
+            ? mobilePageSize
+            : desktopPageSize;
+
+    }
+
+
+    function allUserItems() {
+
+        if (!userList) {
+            return [];
+        }
+
+        return Array.from(
+            userList.querySelectorAll(
+                ".ai-user-item"
+            )
+        );
+
+    }
+
+
+    function filteredUsers() {
+
+        const query =
+            String(
+                userSearch?.value || ""
+            )
+            .trim()
+            .toLowerCase();
+
+
+        const items =
+            allUserItems();
+
+
+        if (!query) {
+            return items;
+        }
+
+
+        return items.filter(
+            function (item) {
+
+                const searchable =
+                    String(
+                        item.getAttribute(
+                            "data-search"
+                        ) || ""
+                    )
+                    .replace(
+                        /\s+/g,
+                        " "
+                    )
+                    .toLowerCase();
+
+                return searchable.includes(
+                    query
+                );
+
+            }
+        );
+
+    }
+
+
+    function renderPagination() {
+
+        if (!userList || !pagination) {
+            return;
+        }
+
+
+        const allItems =
+            allUserItems();
+
+        const filtered =
+            filteredUsers();
+
+        const pageSize =
+            getPageSize();
+
+        const totalPages =
+            Math.max(
+                1,
+                Math.ceil(
+                    filtered.length /
+                    pageSize
+                )
+            );
+
+
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        if (currentPage < 1) {
+            currentPage = 1;
+        }
+
+
+        allItems.forEach(
+            function (item) {
+
+                item.style.display =
+                    "none";
+
+            }
+        );
+
+
+        const start =
+            (
+                currentPage - 1
+            ) * pageSize;
+
+        const end =
+            start + pageSize;
+
+
+        filtered
+            .slice(start, end)
+            .forEach(
+                function (item) {
+
+                    item.style.display =
+                        "flex";
+
+                }
+            );
+
+
+        if (paginationInfo) {
+
+            if (!filtered.length) {
+
+                paginationInfo.textContent =
+                    "No users found";
+
+            } else {
+
+                paginationInfo.textContent =
+                    `Showing ${start + 1}-${Math.min(
+                        end,
+                        filtered.length
+                    )} of ${filtered.length}`;
+
+            }
+
+        }
+
+
+        pagination.innerHTML = "";
+
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+
+        function createButton(
+            label,
+            page,
+            disabled,
+            active
+        ) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type = "button";
+
+            button.className =
+                "ai-page-btn" +
+                (
+                    active
+                        ? " active"
+                        : ""
+                );
+
+            button.textContent =
+                label;
+
+            button.disabled =
+                disabled;
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    currentPage =
+                        page;
+
+                    renderPagination();
+
+                    if (userList) {
+                        userList.scrollTop = 0;
+                    }
+
+                }
+            );
+
+            pagination.appendChild(
+                button
+            );
+
+        }
+
+
+        createButton(
+            "‹",
+            currentPage - 1,
+            currentPage <= 1,
+            false
+        );
+
+
+        let pages = [];
+
+
+        if (totalPages <= 7) {
+
+            for (
+                let i = 1;
+                i <= totalPages;
+                i++
+            ) {
+
+                pages.push(i);
+
+            }
+
+        } else {
+
+            pages = [
+                1,
+                2,
+                "...",
+                currentPage - 1,
+                currentPage,
+                currentPage + 1,
+                "...",
+                totalPages
+            ];
+
+        }
+
+
+        let previous = null;
+
+
+        pages.forEach(
+            function (page) {
+
+                if (page === "...") {
+
+                    if (previous === "...") {
+                        return;
+                    }
+
+                    const span =
+                        document.createElement(
+                            "span"
+                        );
+
+                    span.style.padding =
+                        "0 3px";
+
+                    span.style.color =
+                        "#8d97a9";
+
+                    span.style.fontSize =
+                        "10px";
+
+                    span.textContent =
+                        "…";
+
+                    pagination.appendChild(
+                        span
+                    );
+
+                    previous =
+                        page;
+
+                    return;
+
+                }
+
+
+                if (
+                    page < 1 ||
+                    page > totalPages
+                ) {
+                    return;
+                }
+
+
+                if (page === previous) {
+                    return;
+                }
+
+
+                createButton(
+                    String(page),
+                    page,
+                    false,
+                    page === currentPage
+                );
+
+                previous =
+                    page;
+
+            }
+        );
+
+
+        createButton(
+            "›",
+            currentPage + 1,
+            currentPage >= totalPages,
+            false
+        );
+
+    }
+
+
+    function updateClearButton() {
+
+        if (!clearSearch || !userSearch) {
+            return;
+        }
+
+        clearSearch.style.display =
+            userSearch.value.trim()
+                ? "flex"
+                : "none";
+
+    }
+
+
+    if (userSearch) {
+
+        userSearch.addEventListener(
+            "input",
+            function () {
+
+                currentPage = 1;
+
+                updateClearButton();
+
+                renderPagination();
+
+            }
+        );
+
+    }
+
+
+    if (clearSearch) {
+
+        clearSearch.addEventListener(
+            "click",
+            function () {
+
+                if (userSearch) {
+                    userSearch.value = "";
+                }
+
+                currentPage = 1;
+
+                updateClearButton();
+
+                renderPagination();
+
+                if (userSearch) {
+                    userSearch.focus();
+                }
+
+            }
+        );
+
+    }
+
+
+    window.addEventListener(
+        "resize",
+        function () {
+
+            renderPagination();
+
+        }
+    );
+
+
+    renderPagination();
+
+
+    /* =========================================================
+       REFRESH
+       ========================================================= */
+
+    function refreshPage() {
+
+        if (loadingOverlay) {
+            loadingOverlay.classList.add(
+                "show"
+            );
+        }
+
+        window.location.reload();
+
+    }
+
+
+    if (refreshBtn) {
+
+        refreshBtn.addEventListener(
+            "click",
+            refreshPage
+        );
+
+    }
+
+
+    if (chatRefreshBtn) {
+
+        chatRefreshBtn.addEventListener(
+            "click",
+            refreshPage
+        );
+
+    }
+
+
+    /* =========================================================
+       MOBILE SIDEBAR
+       ========================================================= */
+
+    function openSidebar() {
+
+        if (sidebar) {
+            sidebar.classList.add(
+                "open"
+            );
+        }
+
+        if (overlay) {
+            overlay.classList.add(
+                "show"
+            );
+        }
+
+    }
+
+
+    function closeSidebar() {
+
+        if (sidebar) {
+            sidebar.classList.remove(
+                "open"
+            );
+        }
+
+        if (overlay) {
+            overlay.classList.remove(
+                "show"
+            );
+        }
+
+    }
+
+
+    if (openSidebarBtn) {
+
+        openSidebarBtn.addEventListener(
+            "click",
+            openSidebar
+        );
+
+    }
+
+
+    if (overlay) {
+
+        overlay.addEventListener(
+            "click",
+            closeSidebar
+        );
+
+    }
+
+
+    document
+        .querySelectorAll(
+            ".ai-user-item"
+        )
+        .forEach(
+            function (item) {
+
+                item.addEventListener(
+                    "click",
+                    function () {
+
+                        closeSidebar();
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       EDIT AI MESSAGE
+       ========================================================= */
+
+    document.addEventListener(
+        "click",
+        async function (event) {
+
+            const button =
+                event.target.closest(
+                    ".ai-edit-btn"
+                );
+
+            if (!button) {
+                return;
+            }
+
+
+            const messageId =
+                button.getAttribute(
+                    "data-message-id"
+                );
+
+
+            if (!messageId) {
+
+                alert(
+                    "Message ID is missing."
+                );
+
+                return;
+
+            }
+
+
+            const row =
+                button.closest(
+                    ".ai-message-row"
+                );
+
+
+            if (!row) {
+                return;
+            }
+
+
+            const rawElement =
+                row.querySelector(
+                    ".ai-raw-message"
+                );
+
+
+            const currentText =
+                rawElement
+                    ? rawElement.textContent || ""
+                    : "";
+
+
+            const edited =
+                window.prompt(
+                    "Edit AI message:",
+                    currentText
+                );
+
+
+            if (
+                edited === null ||
+                edited === currentText
+            ) {
+                return;
+            }
+
+
+            const cleanValue =
+                edited.trim();
+
+
+            if (!cleanValue) {
+
+                alert(
+                    "Message cannot be empty."
+                );
+
+                return;
+
+            }
+
+
+            try {
+
+                button.disabled =
+                    true;
+
+
+                const response =
+                    await fetch(
+                        `/ai-assistant/message/${encodeURIComponent(messageId)}`,
+                        {
+                            method: "PUT",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+
+                                "Accept":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify({
+                                    message:
+                                        cleanValue,
+
+                                    timezone:
+                                        Intl
+                                            .DateTimeFormat()
+                                            .resolvedOptions()
+                                            .timeZone
+                                        || "Africa/Mogadishu",
+
+                                    locale:
+                                        navigator.language
+                                        || "en-US"
+                                })
+                        }
+                    );
+
+
+                const data =
+                    await response
+                        .json()
+                        .catch(
+                            function () {
+                                return {};
+                            }
+                        );
+
+
+                if (
+                    !response.ok ||
+                    data.success === false
+                ) {
+
+                    throw new Error(
+                        data.message ||
+                        data.error ||
+                        "Unable to update message."
+                    );
+
+                }
+
+
+                window.location.reload();
+
+
+            } catch (error) {
+
+                console.error(
+                    "AI edit error:",
+                    error
+                );
+
+                alert(
+                    error.message ||
+                    "Unable to update AI message."
+                );
+
+                button.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       DELETE AI MESSAGE
+       ========================================================= */
+
+    document.addEventListener(
+        "click",
+        async function (event) {
+
+            const button =
+                event.target.closest(
+                    ".ai-delete-btn"
+                );
+
+            if (!button) {
+                return;
+            }
+
+
+            const messageId =
+                button.getAttribute(
+                    "data-message-id"
+                );
+
+
+            if (!messageId) {
+
+                alert(
+                    "Message ID is missing."
+                );
+
+                return;
+
+            }
+
+
+            const confirmed =
+                window.confirm(
+                    "Are you sure you want to delete this AI message?"
+                );
+
+
+            if (!confirmed) {
+                return;
+            }
+
+
+            try {
+
+                button.disabled =
+                    true;
+
+
+                const response =
+                    await fetch(
+                        `/ai-assistant/message/${encodeURIComponent(messageId)}`,
+                        {
+                            method: "DELETE",
+
+                            headers: {
+                                "Accept":
+                                    "application/json"
+                            }
+                        }
+                    );
+
+
+                const data =
+                    await response
+                        .json()
+                        .catch(
+                            function () {
+                                return {};
+                            }
+                        );
+
+
+                if (
+                    !response.ok ||
+                    data.success === false
+                ) {
+
+                    throw new Error(
+                        data.message ||
+                        data.error ||
+                        "Unable to delete message."
+                    );
+
+                }
+
+
+                window.location.reload();
+
+
+            } catch (error) {
+
+                console.error(
+                    "AI delete error:",
+                    error
+                );
+
+                alert(
+                    error.message ||
+                    "Unable to delete AI message."
+                );
+
+                button.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       AUTO SCROLL
+       ========================================================= */
+
+    const chatBody =
+        document.getElementById(
+            "aiChatBody"
+        );
+
+
+    if (chatBody) {
+
+        setTimeout(
+            function () {
+
+                chatBody.scrollTop =
+                    chatBody.scrollHeight;
+
+            },
+            80
+        );
+
+    }
+
+
+    /* =========================================================
+       ESC SEARCH
+       ========================================================= */
+
+    if (userSearch) {
+
+        userSearch.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    userSearch.value =
+                        "";
+
+                    currentPage =
+                        1;
+
+                    updateClearButton();
+
+                    renderPagination();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       GLOBAL ESC
+       ========================================================= */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Escape"
+            ) {
+
+                closeSidebar();
+
+            }
+
+        }
+    );
+
+
+    refreshIcons();
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>403 - Access Denied</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+>
+
+
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-6">
+
+
+<main class="w-full max-w-lg">
+
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-10 text-center">
+
+        <!-- ICON -->
+        <div class="mx-auto mb-7 w-24 h-24 rounded-full bg-red-100 flex items-center justify-center">
+
+            <i class="fa-solid fa-shield-halved text-5xl text-red-600"></i>
+
+        </div>
+
+
+        <!-- ERROR CODE -->
+        <h1 class="text-7xl font-black text-slate-900 tracking-tight">
+            403
+        </h1>
+
+
+        <!-- TITLE -->
+        <h2 class="mt-4 text-2xl font-bold text-slate-800">
+            Access Denied
+        </h2>
+
+
+        <!-- MESSAGE -->
+        <p class="mt-4 text-slate-500 leading-7">
+            You do not have permission to access this page.
+            Please contact your administrator if you believe
+            this is a mistake.
+        </p>
+
+
+        <!-- USER INFO -->
+        {% if current_user.is_authenticated %}
+
+            <div class="mt-7 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left">
+
+                <div class="flex items-center gap-3">
+
+                    <div class="w-11 h-11 rounded-full bg-indigo-100 flex items-center justify-center">
+
+                        <i class="fa-solid fa-user text-indigo-600"></i>
+
+                    </div>
+
+                    <div>
+
+                        <p class="font-semibold text-slate-800">
+                            {{ current_user.username or current_user.email or "User" }}
+                        </p>
+
+                        <p class="text-sm text-slate-500">
+                            Role:
+                            {{ current_user.role or "Unknown" }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- ACTIONS -->
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+
+            <a
+                href="{{ url_for('main.login') }}"
+                class="flex-1 px-6 py-3.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition"
+            >
+                <i class="fa-solid fa-arrow-left mr-2"></i>
+                Back to Login
+            </a>
+
+
+            <a
+                href="{{ url_for('main.dashboard') }}"
+                class="flex-1 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition"
+            >
+                <i class="fa-solid fa-house mr-2"></i>
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <p class="text-center text-white/60 text-sm mt-6">
+        © {{ current_year or 2026 }} All rights reserved.
+    </p>
+
+</main>
+
+
+</body>
+</html>
