@@ -51,7 +51,16 @@ from flask import send_file
 
 from app.modal import Account, Category, PersonalTimeline, Saving, SavingTransaction, Transaction, User, UserRole, YearlyRate
 
+bp = Blueprint('main', __name__)
 
+#------------------------------------------
+#---- Function: 1 | Func Allowed Files  ---
+#------------------------------------------
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+ 
 # ---------------------------------------------------------------------------
 # PostgreSQL persistence adapter
 # ---------------------------------------------------------------------------
@@ -316,15 +325,7 @@ def init_postgresql_tables():
 
 
 
-bp = Blueprint('main', __name__)
 
-#------------------------------------------
-#---- Function: 1 | Func Allowed Files  ---
-#------------------------------------------
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
- 
 def create_guest_session(pg_store):
     if not session.get("guest_token"):
 
@@ -4338,12 +4339,6 @@ def init_postgresql_tables():
     """Run once inside Flask application context after importing this module."""
     db.create_all()
 
-bp = Blueprint('main', __name__)
-
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
- 
 def create_guest_session(pg_store):
     if not session.get("guest_token"):
 
@@ -63591,29 +63586,26 @@ def my_ai_conversations():
 
 
 #---------------------------------------------------
-#---- Route: 70 | Dashboard - Backend Template -----
+# Route: 70 | Dashboard - Backend Template
 #---------------------------------------------------
 @bp.route("/logout")
 def logout():
     if current_user.is_authenticated:
-
-        # Log the logout action
-       
-
-        # Only log out from Flask-Login
         logout_user()
 
-        # ✅ Do NOT clear session or delete DB session yet
-        # session.clear()  <-- remove this
-        # db.session.delete(user_session)  <-- remove this
+        flash(
+            "You have been logged out successfully!",
+            "success"
+        )
 
-        # Flash message
-        flash("You have been logged out! Your session record remains for inspection.", "success")
-
-    # Clear remember_token cookie to prevent auto-login
     resp = make_response(redirect(url_for("main.index")))
-    resp.set_cookie("remember_token", "", expires=0)
+    resp.set_cookie(
+        "remember_token",
+        "",
+        expires=0,
+        httponly=True,
+        secure=True,
+        samesite="Lax"
+    )
     return resp
-
-
 
