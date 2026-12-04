@@ -10260,320 +10260,179 @@ def change_password():
 # ACCOUNT SETTINGS
 # ============================================================
 
+from sqlalchemy import func, inspect as sqlalchemy_inspect
+
+
 @bp.route("/account-settings", methods=["GET", "POST"])
 @login_required
 def account_settings():
 
-    from datetime import datetime
+    TEMPLATE = (
+        "backend/pages/components/users/account_settings.html"
+    )
 
     # ========================================================
-    # CURRENT USER ID
+    # HELPER: GET USER FROM POSTGRESQL
     # ========================================================
 
     try:
-        current_user_id = ObjectId(str(current_user.id))
+        user_id = current_user.get_id()
+
+        user = db.session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            flash("User account not found.", "error")
+            return redirect(url_for("main.dashboard"))
+
     except Exception:
-        flash("Invalid user account.", "error")
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "ACCOUNT SETTINGS USER LOAD ERROR"
+        )
+
+        flash("Unable to load your account.", "error")
         return redirect(url_for("main.dashboard"))
 
     # ========================================================
-    # GET USER FROM POSTGRESQL
+    # GET ACTUAL MODEL COLUMNS
     # ========================================================
 
-    user = pg_store.db.users.find_one({
-        "_id": current_user_id
-    })
+    try:
+        model_columns = {
+            column.key
+            for column in sqlalchemy_inspect(User).column_attrs
+        }
 
-    if not user:
-        flash("User account not found.", "error")
+    except Exception:
+        current_app.logger.exception(
+            "USER MODEL INSPECTION ERROR"
+        )
+
+        flash("User database structure could not be loaded.", "error")
         return redirect(url_for("main.dashboard"))
 
     # ========================================================
-    # POST - UPDATE ACCOUNT
+    # GET
     # ========================================================
 
-    if request.method == "POST":
+    if request.method == "GET":
 
-        try:
+        return render_template(
+            TEMPLATE,
+            user=user
+        )
 
-            # ====================================================
-            # BASIC INFORMATION
-            # ====================================================
+    # ========================================================
+    # POST - BASIC INFORMATION
+    # ========================================================
 
-            fullname = request.form.get("fullname", "").strip()
-            username = request.form.get("username", "").strip()
+    try:
 
-            phone = request.form.get("phone", "").strip()
-            country = request.form.get("country", "").strip()
-            state = request.form.get("state", "").strip()
-            city = request.form.get("city", "").strip()
-            address = request.form.get("address", "").strip()
-            bio = request.form.get("bio", "").strip()
+        fullname = (
+            request.form.get("fullname", "") or ""
+        ).strip()
 
-            gender = request.form.get("gender", "").strip()
-            photo_visibility = request.form.get(
+        username = (
+            request.form.get("username", "") or ""
+        ).strip()
+
+        phone = (
+            request.form.get("phone", "") or ""
+        ).strip()
+
+        country = (
+            request.form.get("country", "") or ""
+        ).strip()
+
+        state = (
+            request.form.get("state", "") or ""
+        ).strip()
+
+        city = (
+            request.form.get("city", "") or ""
+        ).strip()
+
+        address = (
+            request.form.get("address", "") or ""
+        ).strip()
+
+        bio = (
+            request.form.get("bio", "") or ""
+        ).strip()
+
+        gender = (
+            request.form.get("gender", "") or ""
+        ).strip()
+
+        photo_visibility = (
+            request.form.get(
                 "photo_visibility",
                 "everyone"
-            ).strip()
+            ) or "everyone"
+        ).strip()
 
-            # ====================================================
-            # SOCIAL ACCOUNTS
-            # ====================================================
+        # ====================================================
+        # SOCIAL ACCOUNTS
+        # ====================================================
 
-            facebook = request.form.get("facebook", "").strip()
-            twitter = request.form.get("twitter", "").strip()
-            google = request.form.get("google", "").strip()
-            whatsapp = request.form.get("whatsapp", "").strip()
-            instagram = request.form.get("instagram", "").strip()
-            github = request.form.get("github", "").strip()
+        facebook = (
+            request.form.get("facebook", "") or ""
+        ).strip()
 
-            # ====================================================
-            # VALIDATION
-            # ====================================================
+        twitter = (
+            request.form.get("twitter", "") or ""
+        ).strip()
 
-            if not fullname:
-                flash("Full name is required.", "error")
-                return render_template(
-                    "backend/pages/components/users/account_settings.html",
-                    user=User(user)
-                )
+        google = (
+            request.form.get("google", "") or ""
+        ).strip()
 
-            if not username:
-                flash("Username is required.", "error")
-                return render_template(
-                    "backend/pages/components/users/account_settings.html",
-                    user=User(user)
-                )
+        whatsapp = (
+            request.form.get("whatsapp", "") or ""
+        ).strip()
 
-            # ====================================================
-            # USERNAME DUPLICATE CHECK
-            # ====================================================
+        instagram = (
+            request.form.get("instagram", "") or ""
+        ).strip()
 
-            existing_username = pg_store.db.users.find_one({
-                "username": username,
-                "_id": {
-                    "$ne": current_user_id
-                }
-            })
+        github = (
+            request.form.get("github", "") or ""
+        ).strip()
 
-            if existing_username:
+        # ====================================================
+        # VALIDATION
+        # ====================================================
 
-                flash(
-                    "This username is already taken.",
-                    "error"
-                )
+        if not fullname:
 
-                return render_template(
-                    "backend/pages/components/users/account_settings.html",
-                    user=User(user)
-                )
+            flash("Full name is required.", "error")
 
-            # ====================================================
-            # PHOTO VISIBILITY VALIDATION
-            # ====================================================
-
-            allowed_visibility = [
-                "everyone",
-                "friends",
-                "only_me"
-            ]
-
-            if photo_visibility not in allowed_visibility:
-                photo_visibility = "everyone"
-
-            # ====================================================
-            # UPDATE DATA
-            # ====================================================
-
-            data = {
-                "fullname": fullname,
-                "username": username,
-
-                "phone": phone,
-                "country": country,
-                "state": state,
-                "city": city,
-                "address": address,
-                "bio": bio,
-
-                "gender": gender,
-                "photo_visibility": photo_visibility,
-
-                # Social accounts
-                "facebook": facebook,
-                "twitter": twitter,
-                "google": google,
-                "whatsapp": whatsapp,
-                "instagram": instagram,
-                "github": github,
-
-                # Timestamp
-                "updated_at": datetime.utcnow()
-            }
-
-            # ====================================================
-            # PROFILE PHOTO
-            # ====================================================
-
-            file = request.files.get("photo")
-
-            if file and file.filename:
-
-                upload_result = cloudinary.uploader.upload(
-                    file,
-                    folder="users",
-                    resource_type="image"
-                )
-
-                photo_url = upload_result.get("secure_url")
-
-                if photo_url:
-                    data["photo"] = photo_url
-
-            # ====================================================
-            # UPDATE POSTGRESQL
-            # ====================================================
-
-            result = pg_store.db.users.update_one(
-                {
-                    "_id": current_user_id
-                },
-                {
-                    "$set": data
-                }
+            return render_template(
+                TEMPLATE,
+                user=user
             )
 
-            # ====================================================
-            # CHECK UPDATE
-            # ====================================================
+        if not username:
 
-            if result.matched_count == 0:
+            flash("Username is required.", "error")
 
-                flash(
-                    "User account could not be found.",
-                    "error"
-                )
-
-                return redirect(
-                    url_for("main.account_settings")
-                )
-
-            # ====================================================
-            # REFRESH CURRENT USER
-            # ====================================================
-
-            updated_user = pg_store.db.users.find_one({
-                "_id": current_user_id
-            })
-
-            if updated_user:
-
-                # Update Flask-Login current user object
-                current_user.data = updated_user
-
-                current_user.username = updated_user.get(
-                    "username"
-                )
-
-                current_user.fullname = updated_user.get(
-                    "fullname"
-                )
-
-                current_user.email = updated_user.get(
-                    "email"
-                )
-
-                current_user.phone = updated_user.get(
-                    "phone"
-                )
-
-                current_user.country = updated_user.get(
-                    "country"
-                )
-
-                current_user.state = updated_user.get(
-                    "state"
-                )
-
-                current_user.city = updated_user.get(
-                    "city"
-                )
-
-                current_user.address = updated_user.get(
-                    "address"
-                )
-
-                current_user.bio = updated_user.get(
-                    "bio"
-                )
-
-                current_user.gender = updated_user.get(
-                    "gender"
-                )
-
-                current_user.photo = updated_user.get(
-                    "photo"
-                )
-
-                current_user.photo_visibility = updated_user.get(
-                    "photo_visibility",
-                    "everyone"
-                )
-
-                current_user.facebook = updated_user.get(
-                    "facebook"
-                )
-
-                current_user.twitter = updated_user.get(
-                    "twitter"
-                )
-
-                current_user.google = updated_user.get(
-                    "google"
-                )
-
-                current_user.whatsapp = updated_user.get(
-                    "whatsapp"
-                )
-
-                current_user.instagram = updated_user.get(
-                    "instagram"
-                )
-
-                current_user.github = updated_user.get(
-                    "github"
-                )
-
-                current_user.updated_at = updated_user.get(
-                    "updated_at"
-                )
-
-            # ====================================================
-            # SUCCESS
-            # ====================================================
-
-            flash(
-                "Account updated successfully.",
-                "success"
+            return render_template(
+                TEMPLATE,
+                user=user
             )
 
-            return redirect(
-                url_for("main.account_settings")
-            )
+        if "username" not in model_columns:
 
-        # ========================================================
-        # POSTGRESQL ERROR
-        # ========================================================
-
-        except Exception as e:
-
-            print(
-                "ACCOUNT SETTINGS ERROR:",
-                repr(e)
+            current_app.logger.error(
+                "User model is missing username column"
             )
 
             flash(
-                "Something went wrong while updating your account.",
+                "Username field is missing from the database model.",
                 "error"
             )
 
@@ -10581,14 +10440,191 @@ def account_settings():
                 url_for("main.account_settings")
             )
 
-    # ============================================================
-    # GET
-    # ============================================================
+        # ====================================================
+        # USERNAME DUPLICATE CHECK
+        # Case-insensitive
+        # ====================================================
 
-    return render_template(
-        "backend/pages/components/users/account_settings.html",
-        user=User(user)
-    )
+        existing_username = (
+            User.query
+            .filter(
+                func.lower(User.username) == username.lower(),
+                User.id != user.id
+            )
+            .first()
+        )
+
+        if existing_username:
+
+            flash(
+                "This username is already taken.",
+                "error"
+            )
+
+            return render_template(
+                TEMPLATE,
+                user=user
+            )
+
+        # ====================================================
+        # PHOTO VISIBILITY
+        # ====================================================
+
+        allowed_visibility = {
+            "everyone",
+            "friends",
+            "only_me"
+        }
+
+        if photo_visibility not in allowed_visibility:
+            photo_visibility = "everyone"
+
+        # ====================================================
+        # PROFILE DATA
+        # ====================================================
+
+        data = {
+
+            "fullname": fullname,
+            "username": username,
+
+            "phone": phone,
+            "country": country,
+            "state": state,
+            "city": city,
+            "address": address,
+            "bio": bio,
+
+            "gender": gender,
+            "photo_visibility": photo_visibility,
+
+            "facebook": facebook,
+            "twitter": twitter,
+            "google": google,
+            "whatsapp": whatsapp,
+            "instagram": instagram,
+            "github": github,
+
+            "updated_at": datetime.now(timezone.utc)
+
+        }
+
+        # ====================================================
+        # ONLY UPDATE COLUMNS THAT EXIST IN USER MODEL
+        # ====================================================
+
+        missing_columns = []
+
+        for field, value in data.items():
+
+            if field in model_columns:
+
+                setattr(
+                    user,
+                    field,
+                    value
+                )
+
+            elif field != "updated_at":
+
+                missing_columns.append(field)
+
+        if missing_columns:
+
+            current_app.logger.warning(
+                "USER MODEL MISSING PROFILE COLUMNS: %s",
+                ", ".join(missing_columns)
+            )
+
+        # ====================================================
+        # PROFILE PHOTO UPLOAD
+        # ====================================================
+
+        photo_file = request.files.get("photo")
+
+        if photo_file and photo_file.filename:
+
+            if "photo" not in model_columns:
+
+                flash(
+                    "Photo field is missing from the database model.",
+                    "error"
+                )
+
+                return render_template(
+                    TEMPLATE,
+                    user=user
+                )
+
+            # Cloudinary upload
+            upload_result = cloudinary.uploader.upload(
+                photo_file,
+                folder="users",
+                resource_type="image"
+            )
+
+            photo_url = upload_result.get("secure_url")
+
+            if not photo_url:
+
+                raise ValueError(
+                    "Cloudinary did not return a secure image URL."
+                )
+
+            user.photo = photo_url
+
+        # ====================================================
+        # SAVE POSTGRESQL
+        # ====================================================
+
+        db.session.commit()
+
+        # ====================================================
+        # REFRESH USER OBJECT
+        # ====================================================
+
+        db.session.refresh(user)
+
+        # current_user and user refer to the same
+        # SQLAlchemy identity-managed object.
+        # No MongoDB dictionary assignment is needed.
+
+        # ====================================================
+        # SUCCESS
+        # ====================================================
+
+        flash(
+            "Account updated successfully.",
+            "success"
+        )
+
+        return redirect(
+            url_for("main.account_settings")
+        )
+
+    # ========================================================
+    # DATABASE / UPLOAD ERROR
+    # ========================================================
+
+    except Exception as e:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "ACCOUNT SETTINGS UPDATE ERROR: %s",
+            repr(e)
+        )
+
+        flash(
+            "Something went wrong while updating your account. "
+            "Please try again.",
+            "error"
+        )
+
+        return redirect(
+            url_for("main.account_settings")
+        )
+
 
 
 @bp.route('/add-user', methods=['GET', 'POST'])

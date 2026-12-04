@@ -132,9 +132,9 @@ def get_database_url():
 
 def configure_cloudinary():
 
-    cloud_name = os.getenv("CLOUDINARY_CLOUD_NAME")
-    api_key = os.getenv("CLOUDINARY_API_KEY")
-    api_secret = os.getenv("CLOUDINARY_API_SECRET")
+    cloud_name = os.getenv("rkis8ilu")
+    api_key = os.getenv("152552426532227")
+    api_secret = os.getenv("pzPI7Wc7mlFvd52ffgzeBttZ5xg")
 
     if all([cloud_name, api_key, api_secret]):
 
